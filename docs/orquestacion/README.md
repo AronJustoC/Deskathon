@@ -1,0 +1,85 @@
+# Orquestación de planes
+
+Estado: 2026-12-11. Concepto de trabajo para ejecutar planes. Fuente visual: diapositivas 06, 07, 09 y 11 de la charla de Pasho (Deskathon).
+
+Este documento fija cómo debe comportarse la ejecución de un plan antes de generarlo. Las imágenes están en `imagenes/`.
+
+## 1. Cuatro roles
+
+![Cuatro roles: orquestador, planificador, ejecutores en paralelo y validador](imagenes/slide-06-cuatro-roles.png)
+
+*Fuente: `imagenes/slide-06-cuatro-roles.png`.*
+
+| Rol | Hace | No hace |
+|---|---|---|
+| Orquestador | Decide y reparte. Es la conversación con la persona | Implementar |
+| Planificador | Investiga y arma el plan: pasos, archivos, dependencias | Escribir código del producto |
+| Ejecutor | Solo implementa una tarea acotada | Decidir alcance ni aprobar su propio trabajo |
+| Validador | Revisa que el resultado esté bien | Implementar la corrección él mismo |
+
+Regla: ningún ejecutor valida su propio trabajo.
+
+## 2. Paralelo cuando las tareas son independientes
+
+![En fila frente a en paralelo: tres tareas con tres agentes hijos terminan antes](imagenes/slide-07-en-paralelo.png)
+
+*Fuente: `imagenes/slide-07-en-paralelo.png`.*
+
+- Un plan se divide en tareas. Las que no dependen entre sí van en paralelo.
+- Las que dependen de otra van después, en fila.
+- En el plan se marca cada tarea con su dependencia (`depende_de`). Sin esa marca no se paraleliza.
+
+## 3. Loop hasta el resultado
+
+![Loop: intenta, revisa, ¿ya quedó? Si no, otra vez](imagenes/slide-09-loop.png)
+
+*Fuente: `imagenes/slide-09-loop.png`.*
+
+- Un ciclo repite intentar, revisar y verificar hasta cumplir el criterio de aceptación del plan.
+- El criterio se escribe antes de empezar, no al final. Sin criterio, el loop no sabe cuándo parar.
+- Cada harness lo implementa a su manera (`/loop`, `/goal`). En este entorno usamos los skills de ECC (ver sección 5).
+
+## 4. Orquestación + loop: el comportamiento objetivo
+
+![Orquestación con planificadores por tema, ejecutores y validador; si queda algo, regresa al orquestador](imagenes/slide-11-orquestacion-loop.png)
+
+*Fuente: `imagenes/slide-11-orquestacion-loop.png`.*
+
+Flujo al ejecutar un plan:
+
+1. **Orquestador** recibe el plan aprobado por la persona.
+2. Lo divide en **planificadores** por tema (por ejemplo: núcleo, UI, empaquetado). Cada uno arma sus tareas y dependencias.
+3. Las tareas independientes salen a **ejecutores en paralelo**. Cada ejecutor trabaja solo su tarea y devuelve evidencia (diff, prueba que pasa).
+4. El **validador** revisa el conjunto contra el criterio de aceptación.
+5. Si queda algo pendiente, **regresa al orquestador**, que reabre solo esas tareas. Si todo pasa, entrega el resultado.
+
+Límite: el loop tiene tope de intentos. Al llegar al tope, se detiene y reporta a la persona en vez de seguir.
+
+## 5. Agentes disponibles en este entorno
+
+Estos son los agentes y skills que existen hoy en el entorno. Se verificaron en la lista de agentes de la sesión del 2026-12-11.
+
+| Rol del diagrama | Agente o skill | Cuándo usarlo |
+|---|---|---|
+| Orquestador | Claude en la conversación; `ecc:orch-pipeline`, `ecc:team-agent-orchestration`, `ecc:dev-team` | Coordinar el plan y reabrir tareas pendientes |
+| Planificador | `ecc:planner`, `ecc:architect`, `ecc:prp-plan`, `ecc:plan-orchestrate` | Armar el plan con dependencias. `plan-orchestrate` lee un plan y genera cadenas de agentes |
+| Ejecutor (tarea acotada) | `general-purpose`, `caveman:cavecrew-builder` (1 o 2 archivos), `ecc:prp-implement` | Implementar una tarea del plan |
+| Ejecutor (segunda opinión o tarea larga) | `codex:codex-rescue`, `agy:agy-rescue`, `opencode-rescue` | Tareas acotadas que conviene sacar del contexto principal |
+| Validador | `ecc:code-reviewer`, `ecc:python-reviewer`, `ecc:fastapi-reviewer`, `ecc:react-reviewer`, `ecc:typescript-reviewer`, `ecc:security-reviewer`, `ecc:tdd-guide` | Revisar según el lenguaje y el riesgo |
+| Loop | `ecc:loop-start`, `ecc:loop-status`, `ecc:loop-operator`, `ecc:santa-loop` | Repetir hasta el criterio de aceptación |
+| Exploración | `Explore`, `caveman:cavecrew-investigator` | Localizar código sin modificarlo |
+
+Restricciones que aplican:
+- Los agentes de otro proveedor (`codex`, `agy`, `opencode`) solo se usan si la persona lo pide o si el orquestador lo decide con justificación.
+- Ningún agente sube cambios ni hace merge. Eso lo confirma la persona.
+
+## 6. Cómo se traduce a los planes del proyecto
+
+- Cada plan de `docs/` se descompone en tareas con: archivo(s), criterio de aceptación, dependencia y rol asignado.
+- Los planes de núcleo y UI de la etapa 1 (ADR 0009, 0010 y 0011) se ejecutan con esta estructura.
+- "Sprints" en este documento significan tandas de tareas paralelas separadas por una validación. No son sprints de calendario.
+
+## Pendiente
+
+- Confirmar con el equipo que el orquestador (la conversación) puede lanzar ejecutores en paralelo sobre el mismo repo sin conflictos. Hoy no está verificado: cada ejecutor debe trabajar en su propia rama o carpeta.
+- Verificar qué skill de ECC cubre el loop con tope de intentos. Hasta verificarlo, el tope se fija en el plan.
