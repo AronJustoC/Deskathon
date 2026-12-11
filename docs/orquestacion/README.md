@@ -87,13 +87,13 @@ Restricciones que aplican:
 
 | Rol | Modelo | Herramienta | Por qué |
 |---|---|---|---|
-| Orquestador | Opus, esfuerzo alto (`high`) | Claude Code | Toma las decisiones y reabre tareas; es el rol que más razona |
-| Planificador | Opus, esfuerzo bajo (`low`) | Claude Code | Investiga y deja el plan definido; con esfuerzo bajo basta |
+| Orquestador | Opus, esfuerzo extra alto (`xhigh`) | Claude Code | Toma las decisiones y reabre tareas; es el rol que más razona |
+| Planificador | Opus, esfuerzo medio (`medium`) | Claude Code | Investiga y deja el plan definido; con esfuerzo medio basta |
 | Ejecutor (tarea simple) | Haiku | Claude Code (`model: haiku`) | Tareas acotadas y baratas |
 | Ejecutor (tarea media) | Sonnet | Claude Code (`model: sonnet`) | Cambios de uno a tres archivos |
 | Ejecutor (alternativa gratuita) | `opencode/deepseek-v4.1-flash-free` | `opencode run -m ...` | Modelo gratuito de la familia DeepSeek; respondió en la prueba |
 | Ejecutor (respaldo gratuito) | `opencode/mimo-v2.6-flash-free` | `opencode run -m ...` | Otro modelo gratuito de tier flash; respondió en la prueba |
-| Validador | Opus, esfuerzo medio (`medium`) | Claude Code | Revisa vulnerabilidades y detalles; no se le recorta el razonamiento |
+| Validador | Opus, esfuerzo alto (`high`) | Claude Code | Revisa vulnerabilidades y detalles; no se le recorta el razonamiento |
 
 Reglas:
 - Un ejecutor gratuito solo recibe tareas acotadas, con criterio de aceptación explícito. Su salida la revisa el validador.
@@ -113,9 +113,9 @@ Cuando el rol no puede correr en Claude Code, se usa el equivalente del mismo ni
 
 | Rol | Claude Code | Antigravity (`agy`) | Codex |
 |---|---|---|---|
-| Orquestador | Opus, `high` | `gemini-4-hydrogen` con `--effort high` | `gpt-6-luna` con `model_reasoning_effort=high` |
-| Planificador | Opus, `low` | `gemini-4-hydrogen` con `--effort low` | `gpt-6-luna` con `low` |
-| Validador | Opus, `medium` | `gemini-4-hydrogen` con `--effort medium` | `gpt-6-luna` con `medium` |
+| Orquestador | Opus, `xhigh` | `gemini-4-hydrogen` con `--effort xhigh` | `gpt-6-luna` con `model_reasoning_effort=xhigh` |
+| Planificador | Opus, `medium` | `gemini-4-hydrogen` con `--effort medium` | `gpt-6-luna` con `medium` |
+| Validador | Opus, `high` | `gemini-4-hydrogen` con `--effort high` | `gpt-6-luna` con `high` |
 | Ejecutor ligero | Haiku | `gemini-4-hydrogen` con `--effort low` | `gpt-5.6-luna` con `low` |
 | Ejecutor medio | Sonnet | `gemini-4-hydrogen` con `--effort medium` | `gpt-5.6-luna` con `medium` |
 | Ejecutor gratuito | `opencode/deepseek-v4.1-flash-free` | — | — |
