@@ -1,0 +1,381 @@
+{
+  "$defs": {
+    "ApplyEntrada": {
+      "additionalProperties": false,
+      "properties": {
+        "confirmar": {
+          "const": true,
+          "title": "Confirmar",
+          "type": "boolean"
+        },
+        "plan_id": {
+          "title": "Plan Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "plan_id",
+        "confirmar"
+      ],
+      "title": "ApplyEntrada",
+      "type": "object"
+    },
+    "ApplySalida": {
+      "additionalProperties": false,
+      "properties": {
+        "plan_id": {
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "resultados": {
+          "items": {
+            "$ref": "#/$defs/ResultadoApply"
+          },
+          "title": "Resultados",
+          "type": "array"
+        }
+      },
+      "required": [
+        "plan_id",
+        "resultados"
+      ],
+      "title": "ApplySalida",
+      "type": "object"
+    },
+    "CodigoError": {
+      "enum": [
+        "plan_no_encontrado",
+        "ruta_protegida",
+        "accion_no_confirmada",
+        "acceso_denegado",
+        "fuera_de_disco",
+        "no_implementado"
+      ],
+      "title": "CodigoError",
+      "type": "string"
+    },
+    "Consecuencias": {
+      "properties": {
+        "procesos_abiertos": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ProcesoAbierto"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Procesos Abiertos"
+        },
+        "programas": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ProcesoAbierto"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Programas"
+        }
+      },
+      "required": [
+        "procesos_abiertos",
+        "programas"
+      ],
+      "title": "Consecuencias",
+      "type": "object"
+    },
+    "DetalleError": {
+      "additionalProperties": false,
+      "properties": {
+        "codigo": {
+          "$ref": "#/$defs/CodigoError"
+        },
+        "detalle": {
+          "additionalProperties": true,
+          "title": "Detalle",
+          "type": "object"
+        },
+        "mensaje": {
+          "title": "Mensaje",
+          "type": "string"
+        }
+      },
+      "required": [
+        "codigo",
+        "mensaje",
+        "detalle"
+      ],
+      "title": "DetalleError",
+      "type": "object"
+    },
+    "ElementoCuarentena": {
+      "additionalProperties": false,
+      "properties": {
+        "id_cuarentena": {
+          "title": "Id Cuarentena",
+          "type": "string"
+        },
+        "movido_en": {
+          "format": "date-time",
+          "title": "Movido En",
+          "type": "string"
+        },
+        "ruta_original": {
+          "title": "Ruta Original",
+          "type": "string"
+        },
+        "tamano_bytes": {
+          "title": "Tamano Bytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id_cuarentena",
+        "ruta_original",
+        "tamano_bytes",
+        "movido_en"
+      ],
+      "title": "ElementoCuarentena",
+      "type": "object"
+    },
+    "ElementoPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "accion": {
+          "const": "mover_a_cuarentena",
+          "title": "Accion",
+          "type": "string"
+        },
+        "consecuencias": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Consecuencias"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "destino": {
+          "title": "Destino",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "riesgo": {
+          "$ref": "#/$defs/Riesgo"
+        },
+        "ruta": {
+          "title": "Ruta",
+          "type": "string"
+        },
+        "tamano_bytes": {
+          "title": "Tamano Bytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "ruta",
+        "tamano_bytes",
+        "accion",
+        "destino",
+        "riesgo",
+        "consecuencias"
+      ],
+      "title": "ElementoPlan",
+      "type": "object"
+    },
+    "ErrorBody": {
+      "additionalProperties": false,
+      "properties": {
+        "error": {
+          "$ref": "#/$defs/DetalleError"
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "title": "ErrorBody",
+      "type": "object"
+    },
+    "PlanEntrada": {
+      "additionalProperties": false,
+      "properties": {
+        "recomendaciones": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Recomendaciones",
+          "type": "array"
+        }
+      },
+      "required": [
+        "recomendaciones"
+      ],
+      "title": "PlanEntrada",
+      "type": "object"
+    },
+    "PlanSalida": {
+      "additionalProperties": false,
+      "properties": {
+        "elementos": {
+          "items": {
+            "$ref": "#/$defs/ElementoPlan"
+          },
+          "title": "Elementos",
+          "type": "array"
+        },
+        "plan_id": {
+          "title": "Plan Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "plan_id",
+        "elementos"
+      ],
+      "title": "PlanSalida",
+      "type": "object"
+    },
+    "ProcesoAbierto": {
+      "properties": {
+        "nombre": {
+          "title": "Nombre",
+          "type": "string"
+        },
+        "pid": {
+          "title": "Pid",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pid",
+        "nombre"
+      ],
+      "title": "ProcesoAbierto",
+      "type": "object"
+    },
+    "QuarantineSalida": {
+      "additionalProperties": false,
+      "properties": {
+        "bytes_en_cuarentena": {
+          "title": "Bytes En Cuarentena",
+          "type": "integer"
+        },
+        "elementos": {
+          "items": {
+            "$ref": "#/$defs/ElementoCuarentena"
+          },
+          "title": "Elementos",
+          "type": "array"
+        }
+      },
+      "required": [
+        "elementos",
+        "bytes_en_cuarentena"
+      ],
+      "title": "QuarantineSalida",
+      "type": "object"
+    },
+    "RestoreEntrada": {
+      "additionalProperties": false,
+      "properties": {
+        "id_cuarentena": {
+          "title": "Id Cuarentena",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id_cuarentena"
+      ],
+      "title": "RestoreEntrada",
+      "type": "object"
+    },
+    "RestoreSalida": {
+      "additionalProperties": false,
+      "properties": {
+        "id_cuarentena": {
+          "title": "Id Cuarentena",
+          "type": "string"
+        },
+        "ruta_restaurada": {
+          "title": "Ruta Restaurada",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id_cuarentena",
+        "ruta_restaurada"
+      ],
+      "title": "RestoreSalida",
+      "type": "object"
+    },
+    "ResultadoApply": {
+      "additionalProperties": false,
+      "properties": {
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error"
+        },
+        "estado": {
+          "enum": [
+            "ok",
+            "error"
+          ],
+          "title": "Estado",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "id_cuarentena": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Id Cuarentena"
+        }
+      },
+      "required": [
+        "id",
+        "estado",
+        "id_cuarentena",
+        "error"
+      ],
+      "title": "ResultadoApply",
+      "type": "object"
+    },
+    "Riesgo": {
+      "enum": [
+        "bajo",
+        "medio",
+        "alto"
+      ],
+      "title": "Riesgo",
+      "type": "string"
+    }
+  }
+}
