@@ -1,15 +1,15 @@
 {
   "docs/adr/adr.py": {
-    "mtime": 1796978360.4672203,
-    "seen": 1797007662.2532392,
+    "mtime": 1797014259.1085048,
+    "seen": 1797014712.5475285,
     "ast_hash": "11f1894c8b9fe655e431369a8f02bc1f",
     "semantic_hash": "11f1894c8b9fe655e431369a8f02bc1f"
   },
   "CLAUDE.md": {
-    "mtime": 1797007492.946855,
-    "seen": 1797007662.2532446,
-    "ast_hash": "ccfc95016780a575f5ff96190471339f",
-    "semantic_hash": "ccfc95016780a575f5ff96190471339f"
+    "mtime": 1797014259.1045048,
+    "seen": 1797014712.5475745,
+    "ast_hash": "800eb110eab4097d95b7164cc4270c5b",
+    "semantic_hash": "800eb110eab4097d95b7164cc4270c5b"
   },
   "README.md": {
     "mtime": 1796978322.453288,
@@ -48,10 +48,10 @@
     "semantic_hash": "1b9a94cfd3b4e98fd99a9ed6989e2ff6"
   },
   "docs/adr/0005-companion-local-remoto.md": {
-    "mtime": 1797004739.9619844,
-    "seen": 1797007662.2532547,
-    "ast_hash": "a348eb65a3be04f5827140bce9d0fa7c",
-    "semantic_hash": "a348eb65a3be04f5827140bce9d0fa7c"
+    "mtime": 1797014259.1068609,
+    "seen": 1797014712.5475972,
+    "ast_hash": "e4ebb6a7e9976a3879598286310ad6da",
+    "semantic_hash": "e4ebb6a7e9976a3879598286310ad6da"
   },
   "docs/adr/0006-stack-frontend-escalable.md": {
     "mtime": 1797007492.946793,
@@ -69,12 +69,40 @@
     "mtime": 1797007492.967507,
     "seen": 1797007662.2532578,
     "ast_hash": "6761e42bc6e7c125f12fd10d2a1b8ff2",
-    "semantic_hash": "6761e42bc6e7c125f12fd10d2a1b8ff2"
+    "semantic_hash": ""
   },
   "docs/adr/plantilla.md": {
     "mtime": 1796978365.613178,
     "seen": 1797007801.798372,
     "ast_hash": "4994d7e1531347267c42be5fb69ce268",
     "semantic_hash": "4994d7e1531347267c42be5fb69ce268"
+  },
+  "docs/arquitectura/companion-arquitectura.browser-check.json": {
+    "mtime": 1797014259.1885042,
+    "seen": 1797014712.5475683,
+    "ast_hash": "10ce03e6a60aa6f1d1d9b1fa50dfb95b",
+    "semantic_hash": "10ce03e6a60aa6f1d1d9b1fa50dfb95b",
+    "ast_empty": true
+  },
+  "docs/arquitectura/companion-arquitectura.delivery.json": {
+    "mtime": 1797014259.1885042,
+    "seen": 1797014712.5475707,
+    "ast_hash": "96222a71575c88b9ee3633d443232238",
+    "semantic_hash": "96222a71575c88b9ee3633d443232238",
+    "ast_empty": true
+  },
+  "docs/arquitectura/companion-arquitectura.finalize-summary.json": {
+    "mtime": 1797014259.1885042,
+    "seen": 1797014712.547572,
+    "ast_hash": "ce4f246534c40dd2573b842be2abcabd",
+    "semantic_hash": "ce4f246534c40dd2573b842be2abcabd",
+    "ast_empty": true
+  },
+  "docs/arquitectura/companion-arquitectura.finalize.json": {
+    "mtime": 1797014259.1885042,
+    "seen": 1797014712.5475729,
+    "ast_hash": "9327ece4f1430a757fa201f204d18b0d",
+    "semantic_hash": "9327ece4f1430a757fa201f204d18b0d",
+    "ast_empty": true
   }
 }

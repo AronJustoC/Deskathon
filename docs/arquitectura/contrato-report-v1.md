@@ -1,0 +1,203 @@
+# Contrato `report@1`
+
+Estado: 2026-12-11. Contrato de datos entre el núcleo y la UI. Se cambia solo por PR acordado (ADR 0009).
+
+## Campos
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `schema` | string | Siempre `"report@1"` |
+| `generado_en` | string | Fecha ISO 8601 en UTC |
+| `machine_id` | string | UUID estable de la máquina |
+| `report_id` | string | UUID de este informe |
+| `so` | string | `linux`, `windows` o `macos` |
+| `cpu.porcentaje` | number | Uso total, 0 a 100 |
+| `cpu.nucleos` | integer | Núcleos lógicos |
+| `ram.usado_bytes` | integer | RAM usada |
+| `ram.total_bytes` | integer | RAM total |
+| `disco.libre_bytes` | integer | Espacio libre |
+| `disco.total_bytes` | integer | Espacio total |
+| `disco.punto_montaje` | string | Punto de montaje medido |
+| `procesos.total` | integer | Número de procesos |
+| `procesos.top[]` | array | Procesos con más consumo |
+| `procesos.top[].pid` | integer | PID |
+| `procesos.top[].nombre` | string | Nombre |
+| `procesos.top[].cpu_porcentaje` | number | CPU del proceso |
+| `procesos.top[].memoria_bytes` | integer | Memoria residente |
+| `procesos.top[].create_time` | string | Inicio, ISO 8601 UTC |
+| `recomendaciones[]` | array | Qué se puede mover a cuarentena |
+| `recomendaciones[].id` | string | Identificador de la recomendación |
+| `recomendaciones[].tipo` | string | `cache`, `instalador` o `archivo_grande` |
+| `recomendaciones[].ruta` | string | Ruta absoluta |
+| `recomendaciones[].tamano_bytes` | integer | Tamaño |
+| `recomendaciones[].riesgo` | string | `bajo`, `medio` o `alto` |
+| `recomendaciones[].beneficio_texto` | string | Beneficio en una frase |
+| `recomendaciones[].riesgo_texto` | string | Riesgo en una frase |
+| `recomendaciones[].consecuencias.procesos_abiertos` | array de `{pid, nombre}` | Procesos con el archivo abierto ahora (`pid` integer, `nombre` string) |
+| `recomendaciones[].consecuencias.programas` | array de `{pid, nombre}` | Solo procesos con el archivo abierto ahora; `[]` si no hay |
+| `cuarentena.bytes_en_cuarentena` | integer | Bytes que hay en cuarentena |
+| `cuarentena.elementos` | integer | Número de elementos en cuarentena |
+| `no_disponible` | object | Razón por cada campo `null` |
+
+## Reglas
+
+- Umbral de recomendación: 500 MB para cachés, instaladores y archivos grandes de Descargas (decisión 15 de 0008).
+- Cuarentena: nunca se borra sola; la persona la vacía a mano (decisión 8). Lo liberado se muestra como "en cuarentena", no como libre.
+- Cada campo puede ser `null`. Si lo es, `no_disponible` lleva la razón con la ruta del campo como clave (p. ej. macOS sin ciertos datos).
+- `machine_id` se genera una vez y se guarda como UUID local; no sale de psutil.
+- `open_files()` puede dar `AccessDenied` en macOS y Linux con procesos ajenos: el campo queda `null` y `no_disponible` lleva la razón `"acceso_denegado"`.
+- `open_files()` lista archivos, no carpetas: para cachés la coincidencia es por prefijo de ruta.
+- `cpu_porcentaje` (sistema y por proceso) necesita dos muestras: la primera llamada a psutil devuelve 0.0 y se descarta; se toma la lectura con un intervalo entre muestras y mientras tanto el campo es `null` con razón `"sin_muestra_previa"`.
+- Las consecuencias cubren solo lo abierto ahora; no incluyen dependencias pip/npm (decisión 19).
+- Sin VRAM en `report@1` (decisión 2).
+
+## Versión
+
+- Cambios compatibles (campo nuevo opcional) se quedan en `report@1`.
+- Cambios incompatibles (quitar, renombrar o cambiar el tipo de un campo) suben a `report@2`.
+- La UI debe rechazar un `schema` que no conozca.
+
+## Ejemplo
+
+```json
+{
+  "schema": "report@1",
+  "generado_en": "2026-12-11T15:04:05Z",
+  "machine_id": "3f2b8c1e-7a4d-4e0b-9d55-1c2a6b7e8f90",
+  "report_id": "a1c4e7d2-5b36-4f18-8c9a-0d3e2f1b4a67",
+  "so": "linux",
+  "cpu": { "porcentaje": 23.5, "nucleos": 8 },
+  "ram": { "usado_bytes": 9126805504, "total_bytes": 16777216000 },
+  "disco": {
+    "libre_bytes": 120259084288,
+    "total_bytes": 512110190592,
+    "punto_montaje": "/"
+  },
+  "procesos": {
+    "total": 312,
+    "top": [
+      {
+        "pid": 4821,
+        "nombre": "firefox",
+        "cpu_porcentaje": 12.4,
+        "memoria_bytes": 1073741824,
+        "create_time": "2026-12-11T09:12:00Z"
+      }
+    ]
+  },
+  "recomendaciones": [
+    {
+      "id": "rec-001",
+      "tipo": "cache",
+      "ruta": "/home/aron/.cache/pip",
+      "tamano_bytes": 2147483648,
+      "riesgo": "bajo",
+      "beneficio_texto": "Libera 2 GB; pip vuelve a descargar lo que necesite.",
+      "riesgo_texto": "Las próximas instalaciones serán más lentas.",
+      "consecuencias": {
+        "procesos_abiertos": [{ "pid": 5310, "nombre": "pip" }],
+        "programas": [{ "pid": 5310, "nombre": "pip" }]
+      }
+    }
+  ],
+  "cuarentena": { "bytes_en_cuarentena": 0, "elementos": 0 },
+  "no_disponible": {}
+}
+```
+
+Ejemplo con dato ausente:
+
+```json
+{ "ram": null, "no_disponible": { "ram": "no expuesto por el sistema" } }
+```
+
+```json
+{
+  "recomendaciones": [{ "id": "rec-002", "consecuencias": null }],
+  "no_disponible": { "recomendaciones[rec-002].consecuencias": "acceso_denegado" }
+}
+```
+
+## Endpoints de la API v1
+
+Todos bajo `127.0.0.1`, con cookie de sesión (ADR 0007).
+
+| Método | Ruta | Uso |
+|---|---|---|
+| GET | `/api/v1/snapshot` | Informe `report@1` actual |
+| GET | `/api/v1/stream` | SSE con snapshots cada 1 a 2 s |
+| POST | `/api/v1/plan` | Dry-run: lista exacta, riesgo y consecuencias. No toca nada |
+| POST | `/api/v1/apply` | Recibe `plan_id` confirmado y mueve a cuarentena con registro JSON |
+| POST | `/api/v1/restore` | Restaura desde cuarentena |
+| GET | `/api/v1/quarantine` | Lista lo que hay en cuarentena |
+| POST | `/api/v1/explain` | Stub hasta la etapa siguiente |
+
+## Cuerpos
+
+Todos son JSON.
+
+### POST `/api/v1/plan`
+
+Entrada: `{ "recomendaciones": ["rec-001", "rec-002"] }` (ids de recomendación).
+
+Salida:
+
+```json
+{
+  "plan_id": "9b1e...",
+  "elementos": [
+    {
+      "id": "rec-001",
+      "ruta": "/home/aron/.cache/pip",
+      "tamano_bytes": 2147483648,
+      "accion": "mover_a_cuarentena",
+      "destino": "<cuarentena>/rec-001",
+      "riesgo": "bajo",
+      "consecuencias": { "procesos_abiertos": [], "programas": [] }
+    }
+  ]
+}
+```
+
+`elementos` es el efecto exacto: lo único que `apply` tocará. No modifica nada.
+
+### POST `/api/v1/apply`
+
+Entrada: `{ "plan_id": "9b1e...", "confirmar": true }`. Sin `confirmar: true` responde 400.
+
+Salida:
+
+```json
+{
+  "plan_id": "9b1e...",
+  "resultados": [
+    { "id": "rec-001", "estado": "ok", "id_cuarentena": "q-001", "error": null }
+  ]
+}
+```
+
+`estado`: `ok` o `error` (con texto en `error`).
+
+### POST `/api/v1/restore`
+
+Entrada: `{ "id_cuarentena": "q-001" }`.
+
+Salida: `{ "id_cuarentena": "q-001", "ruta_restaurada": "/home/aron/.cache/pip" }`.
+
+### GET `/api/v1/quarantine`
+
+Salida:
+
+```json
+{
+  "elementos": [
+    {
+      "id_cuarentena": "q-001",
+      "ruta_original": "/home/aron/.cache/pip",
+      "tamano_bytes": 2147483648,
+      "movido_en": "2026-12-11T15:10:00Z"
+    }
+  ],
+  "bytes_en_cuarentena": 2147483648
+}
+```
