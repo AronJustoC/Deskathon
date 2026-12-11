@@ -8,7 +8,7 @@ relacionados: ["0005"]
 
 # Stack: React + Vite en la web local; Next.js fuera del MVP
 
-Base: `docs/adr/0005-companion-local-remoto.md` (conexión local y remota), `docs/plataforma-deska/analisis-paneles-ejemplo.md` (los 22 paneles de ejemplo son JS puro con módulos ES; ninguno usa React; el README declara "No build step").
+Base: `docs/adr/0005-companion-local-remoto.md` (conexión local y remota), los paneles de ejemplo de Deska (los 22 son JS puro con módulos ES; ninguno usa React; el README declara "No build step").
 
 ## Contexto
 

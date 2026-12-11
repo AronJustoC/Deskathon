@@ -8,7 +8,7 @@ relacionados: ["0001"]
 
 # Decisión: entorno de escultura 3D como panel de Deska
 
-Fecha: 2026-12-10. Base: `docs/investigacion/investigacion-escultura-3d.md` (INV), `docs/plataforma-deska/deska-paneles.md` (PAN), `docs/adr/0001-foros-vs-reels.md` (REELS), `docs/propuestas/propuestas-paneles-ecommerce.md` (PROP). Restricciones releídas hoy con WebFetch en: SBX = https://deska.dev/docs/panel-sandbox, MCP = https://deska.dev/docs/panel-mcp, MAN = https://deska.dev/docs/panel-manifest, SDK = https://deska.dev/docs/panel-sdk.
+Fecha: 2026-12-10. Base: `docs/plataforma-deska/deska-paneles.md` (PAN), `docs/adr/0001-foros-vs-reels.md` (REELS). Restricciones releídas hoy con WebFetch en: SBX = https://deska.dev/docs/panel-sandbox, MCP = https://deska.dev/docs/panel-mcp, MAN = https://deska.dev/docs/panel-manifest, SDK = https://deska.dev/docs/panel-sdk.
 
 ## 1. Veredicto
 

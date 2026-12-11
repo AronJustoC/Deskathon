@@ -8,7 +8,7 @@ relacionados: ["0001"]
 
 # Decisión: Next.js + backend independiente, y cómo se integra con Deska
 
-Fecha: 2026-12-10. Producto: **Recorte**. WebFetch hoy: SBX = https://deska.dev/docs/panel-sandbox, MAN = https://deska.dev/docs/panel-manifest, SIGN = https://deska.dev/docs/panel-sign-in. Locales en `docs/`: PAN (`plataforma-deska/deska-paneles`), REELS (`adr/0001-foros-vs-reels`), KPI (`propuestas/kpis-producto-end-to-end`), PRES (`propuestas/presentacion-2min-kpis`), INF (`reglas-concurso/informacion-elemental`).
+Fecha: 2026-12-10. Producto: **Recorte**. WebFetch hoy: SBX = https://deska.dev/docs/panel-sandbox, MAN = https://deska.dev/docs/panel-manifest, SIGN = https://deska.dev/docs/panel-sign-in. Locales en `docs/`: PAN (`plataforma-deska/deska-paneles`), REELS (`adr/0001-foros-vs-reels`), INF (`reglas-concurso/informacion-elemental`).
 
 ## 1. Respuesta directa
 

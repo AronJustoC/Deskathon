@@ -8,7 +8,7 @@ relacionados: []
 
 # Decisión: editor de foros vs creador de reels como panel de Deska
 
-Fecha: 2026-12-10. Base: `docs/investigacion/investigacion-foros-vs-reels.md` (INV), `docs/plataforma-deska/deska-paneles.md` (PAN), `docs/propuestas/propuestas-paneles-ecommerce.md` (PROP), `docs/propuestas/producto-agentes-no-tecnicos.md` (ENC). Restricciones releídas hoy con WebFetch en: MCP = https://deska.dev/docs/panel-mcp, SBX = https://deska.dev/docs/panel-sandbox, MAN = https://deska.dev/docs/panel-manifest, SDK = https://deska.dev/docs/panel-sdk.
+Fecha: 2026-12-10. Base: `docs/plataforma-deska/deska-paneles.md` (PAN). Restricciones releídas hoy con WebFetch en: MCP = https://deska.dev/docs/panel-mcp, SBX = https://deska.dev/docs/panel-sandbox, MAN = https://deska.dev/docs/panel-manifest, SDK = https://deska.dev/docs/panel-sdk.
 
 ## 1. Veredicto
 
