@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "5af3c208-033c-4390-92d1-45eeb28ef442",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/tmp/claude-1000/-home-aron-2027-Deskathon/64c45f8f-5542-4118-a2ed-b10cfef237bc/scratchpad/candidate.json",
+  "output": "/home/aron/2027/Deskathon/docs/arquitectura/companion-arquitectura.html",
+  "specification": {
+    "sha256": "435da28c19d4a554434705aeb72baafbb1119152819110ad7c893839baa4f136",
+    "bytes": 3746
+  },
+  "artifact": {
+    "sha256": "7158f17328a68fffbfb0af55d6ff4902baaac1c1df4c7ba32952a15f5cfc273c",
+    "bytes": 962995
+  }
+}

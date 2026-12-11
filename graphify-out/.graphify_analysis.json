@@ -12,7 +12,6 @@
       "docs_reglas_concurso_informacion_elemental_checklist_entrega",
       "docs_reglas_concurso_informacion_elemental_cierre_entregas",
       "docs_reglas_concurso_informacion_elemental_cierre_registro",
-      "docs_reglas_concurso_informacion_elemental_criterio_agentes",
       "docs_reglas_concurso_informacion_elemental_criterio_consumidor",
       "docs_reglas_concurso_informacion_elemental_criterio_extra_deska",
       "docs_reglas_concurso_informacion_elemental_criterio_originalidad",
@@ -26,12 +25,32 @@
       "docs_reglas_concurso_informacion_elemental_platicas",
       "docs_reglas_concurso_informacion_elemental_premiacion",
       "docs_reglas_concurso_informacion_elemental_premios",
-      "docs_reglas_concurso_informacion_elemental_registro_equipos",
-      "docs_reglas_concurso_informacion_elemental_reto",
-      "docs_reglas_concurso_pilar_agentes_para_todos_idea_equipo_investiga",
-      "docs_reglas_concurso_pilar_agentes_para_todos_regla_de_decision"
+      "docs_reglas_concurso_informacion_elemental_registro_equipos"
     ],
     "1": [
+      "docs_adr_0008_decisiones_grilling_mvp",
+      "docs_adr_0008_decisiones_grilling_mvp_acciones_panel_read_write",
+      "docs_adr_0008_decisiones_grilling_mvp_alcance_aviso",
+      "docs_adr_0008_decisiones_grilling_mvp_aviso_consecuencias",
+      "docs_adr_0008_decisiones_grilling_mvp_criterio_mvp_terminado",
+      "docs_adr_0008_decisiones_grilling_mvp_cuarentena_no_se_borra_sola",
+      "docs_adr_0008_decisiones_grilling_mvp_cuarentena_real",
+      "docs_adr_0008_decisiones_grilling_mvp_deska_sin_datos_en_vivo",
+      "docs_adr_0008_decisiones_grilling_mvp_flujo_repo",
+      "docs_adr_0008_decisiones_grilling_mvp_graficas",
+      "docs_adr_0008_decisiones_grilling_mvp_maquina_demo_linux",
+      "docs_adr_0008_decisiones_grilling_mvp_plan_b_informe",
+      "docs_adr_0008_decisiones_grilling_mvp_prueba_consumidor",
+      "docs_adr_0008_decisiones_grilling_mvp_puntos_abiertos",
+      "docs_adr_0008_decisiones_grilling_mvp_que_entra_a_cuarentena",
+      "docs_adr_0008_decisiones_grilling_mvp_readme_instalacion",
+      "docs_adr_0008_decisiones_grilling_mvp_riesgo_beneficio_ver_detalle",
+      "docs_adr_0008_decisiones_grilling_mvp_sin_vram",
+      "docs_adr_0008_decisiones_grilling_mvp_sistemas_operativos",
+      "docs_adr_0008_decisiones_grilling_mvp_umbral_500_mb",
+      "docs_adr_0008_decisiones_grilling_mvp_video_grabacion_real"
+    ],
+    "2": [
       "docs_arquitectura_idea_final_panel_deska_js_puro",
       "docs_plataforma_deska_cargar_panel_guia",
       "docs_plataforma_deska_cargar_panel_guia_errores_comunes",
@@ -51,7 +70,7 @@
       "docs_plataforma_deska_deska_paneles_sign_in_deska",
       "docs_reglas_concurso_pilar_agentes_para_todos_patron_con_agente"
     ],
-    "2": [
+    "3": [
       "docs_img_dia01_concept_100_puntos",
       "docs_img_dia01_concept_entrega_sabado_12",
       "docs_img_dia01_concept_entregables",
@@ -69,7 +88,7 @@
       "docs_img_slide_14_entrega_cierre",
       "docs_img_slide_14_entrega_entregables"
     ],
-    "3": [
+    "4": [
       "datetime",
       "docs_adr_adr",
       "docs_adr_adr_backlinks",
@@ -85,7 +104,7 @@
       "re",
       "sys"
     ],
-    "4": [
+    "5": [
       "archify",
       "docs_arquitectura_companion_arquitectura",
       "docs_arquitectura_companion_arquitectura_focus_chip",
@@ -100,7 +119,7 @@
       "docs_arquitectura_companion_arquitectura_ui",
       "jetbrains_mono"
     ],
-    "5": [
+    "6": [
       "docs_arquitectura_idea_final",
       "docs_arquitectura_idea_final_collector_descartado",
       "docs_arquitectura_idea_final_companion_de_recursos",
@@ -113,7 +132,7 @@
       "docs_arquitectura_idea_final_sse_post",
       "docs_arquitectura_idea_final_tunel_ssh"
     ],
-    "6": [
+    "7": [
       "companion_project",
       "docs_adr_0001_foros_vs_reels_md",
       "docs_adr_0002_escultura_3d_md",
@@ -125,7 +144,7 @@
       "pedestal_project",
       "recorte_project"
     ],
-    "7": [
+    "8": [
       "docs_arquitectura_companion_arquitectura_api",
       "docs_arquitectura_companion_arquitectura_auth",
       "docs_arquitectura_companion_arquitectura_bridge",
@@ -137,7 +156,7 @@
       "docs_arquitectura_companion_arquitectura_rules",
       "docs_arquitectura_companion_arquitectura_sens"
     ],
-    "8": [
+    "9": [
       "docs_img_dia01_mapa_niveles_png",
       "docs_reglas_concurso_charla_dia_01_entrega",
       "docs_reglas_concurso_charla_dia_01_entrega_checklist_proyecto",
@@ -145,9 +164,23 @@
       "docs_reglas_concurso_charla_dia_01_entrega_mismo_modelo",
       "docs_reglas_concurso_charla_dia_01_entrega_nivel1_ojos",
       "docs_reglas_concurso_charla_dia_01_entrega_noviembre",
-      "docs_reglas_concurso_charla_dia_01_entrega_sitio_deskathon"
+      "docs_reglas_concurso_charla_dia_01_entrega_sitio_deskathon",
+      "docs_reglas_concurso_informacion_elemental_criterio_agentes",
+      "docs_reglas_concurso_informacion_elemental_reto"
     ],
-    "9": [
+    "10": [
+      "docs_reglas_concurso_pilar_agentes_para_todos",
+      "docs_reglas_concurso_pilar_agentes_para_todos_criterios_revision",
+      "docs_reglas_concurso_pilar_agentes_para_todos_idea_equipo_investiga",
+      "docs_reglas_concurso_pilar_agentes_para_todos_paneles_existentes",
+      "docs_reglas_concurso_pilar_agentes_para_todos_regla_de_decision",
+      "docs_reglas_concurso_pilar_agentes_para_todos_resultado_terminado",
+      "readme",
+      "readme_cronograma",
+      "readme_normas",
+      "readme_sede_uniat"
+    ],
+    "11": [
       "docs_img_dia01_mismo_modelo",
       "docs_img_dia01_mismo_modelo_arnes_mejora_13_puntos",
       "docs_img_dia01_nivel1_ojos",
@@ -157,65 +190,61 @@
       "docs_img_dia01_sitio_deskathon",
       "docs_img_dia01_sitio_deskathon_cuatro_practicas"
     ],
-    "10": [
-      "docs_reglas_concurso_pilar_agentes_para_todos",
-      "docs_reglas_concurso_pilar_agentes_para_todos_criterios_revision",
-      "docs_reglas_concurso_pilar_agentes_para_todos_paneles_existentes",
-      "docs_reglas_concurso_pilar_agentes_para_todos_resultado_terminado",
-      "readme",
-      "readme_cronograma",
-      "readme_normas",
-      "readme_sede_uniat"
-    ],
-    "11": [
+    "12": [
       "claude_md",
       "docs_readme_md"
     ],
-    "12": [
+    "13": [
       "docs_adr_plantilla",
       "docs_adr_plantilla_estructura_adr"
     ],
-    "13": [
+    "14": [
       "docs_img_slide_09_reto",
       "docs_img_slide_09_reto_no_otro_chat"
     ],
-    "14": [
+    "15": [
       "docs_img_slide_16_dudas",
       "docs_img_slide_16_dudas_canales"
     ],
-    "15": [
+    "16": [
       "docs_img_slide_17_hoy",
       "docs_img_slide_17_hoy_agenda"
     ],
-    "16": [
+    "17": [
       "docs_reglas_concurso_pilar_agentes_para_todos_idea_recorte",
       "docs_reglas_concurso_pilar_agentes_para_todos_idea_vitrina"
     ],
-    "17": [
+    "18": [
       "docs_arquitectura_idea_final_alcance_sabado"
     ]
   },
   "cohesion": {
-    "0": 0.08620689655172414,
-    "1": 0.11764705882352941,
-    "2": 0.13333333333333333,
-    "3": 0.26373626373626374,
-    "4": 0.19230769230769232,
-    "5": 0.18181818181818182,
-    "6": 0.2222222222222222,
-    "7": 0.2,
-    "8": 0.2857142857142857,
-    "9": 0.25,
-    "10": 0.25,
-    "11": 1.0,
+    "0": 0.1,
+    "1": 0.1380952380952381,
+    "2": 0.11764705882352941,
+    "3": 0.13333333333333333,
+    "4": 0.26373626373626374,
+    "5": 0.19230769230769232,
+    "6": 0.18181818181818182,
+    "7": 0.2222222222222222,
+    "8": 0.2,
+    "9": 0.2222222222222222,
+    "10": 0.2,
+    "11": 0.25,
     "12": 1.0,
     "13": 1.0,
     "14": 1.0,
     "15": 1.0,
     "16": 1.0,
-    "17": 1.0
+    "17": 1.0,
+    "18": 1.0
   },
   "gods": [
+    {
+      "id": "docs_adr_0008_decisiones_grilling_mvp",
+      "label": "ADR 0008: Decisiones del grilling para el MVP del companion",
+      "degree": 20
+    },
     {
       "id": "docs_reglas_concurso_informacion_elemental",
       "label": "Deskathon: información elemental",
@@ -259,11 +288,6 @@
     {
       "id": "docs_arquitectura_idea_final_nucleo_fastapi",
       "label": "Nucleo por maquina (Python, FastAPI, bind 127.0.0.1)",
-      "degree": 6
-    },
-    {
-      "id": "docs_arquitectura_companion_arquitectura_ui",
-      "label": "Companion UI Components",
       "degree": 6
     }
   ],
@@ -327,8 +351,8 @@
   "questions": [
     {
       "type": "bridge_node",
-      "question": "Why does `Deskathon: información elemental` connect `Project Architecture ADRs` to `re`, `Database Indexing and Storage`?",
-      "why": "High betweenness centrality (0.180) - this node is a cross-community bridge."
+      "question": "Why does `Deskathon: información elemental` connect `Project Architecture ADRs` to `Plataforma Deska`, `re`, `Project Documentation`?",
+      "why": "High betweenness centrality (0.140) - this node is a cross-community bridge."
     },
     {
       "type": "verify_inferred",
@@ -338,27 +362,27 @@
     {
       "type": "isolated_nodes",
       "question": "What connects `Slide 16/18 '¿Dudas?' (Ayuda): Discord #deskathon-preguntas (preguntas para el stream, Pasho responde al aire); Discord #deskathon-dudas (reglas, entrega, proyecto); En la sede: pregúntale al staff; QR a deskathon.deska.dev/en-vivo`, `Slide 17/18 'Lo que sigue hoy' (jueves 10): 1:30 p.m. Trabaja con empresas de Estados Unidos desde Latinoamérica (Howdy); 2:00 p.m. Todo lo que necesitas saber para trabajar con IA (Pasho); 3:00 p.m. Comida (En la sede); 4:00 p.m. Lvl up your AI game (Markos Aguilar); 5:00 p.m. Efectividad antes que escalabilidad (Leonardo Daniel León Gutiérrez); 6:00 p.m. Cierra la sede y el registro (Sigues desde casa). 'Arma equipo en la mesa de ideas.'`, `Slide 09/18 'El reto' (file slide-10-no-chat.png): \"Construye un producto que una persona común pueda usar, donde uno o varios agentes de IA hagan un trabajo completo por ella. No solo que le respondan.\"` to the rest of the system?",
-      "why": "75 weakly-connected nodes found - possible documentation gaps or missing edges."
+      "why": "80 weakly-connected nodes found - possible documentation gaps or missing edges."
     },
     {
       "type": "low_cohesion",
       "question": "Should `Project Architecture ADRs` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.08620689655172414 - nodes in this community are weakly interconnected."
+      "why": "Cohesion score 0.1 - nodes in this community are weakly interconnected."
     },
     {
       "type": "bridge_node",
-      "question": "Why does `Construir paneles de Deska (community panels)` connect `System Integration and Interface` to `re`, `Database Indexing and Storage`?",
-      "why": "High betweenness centrality (0.110) - this node is a cross-community bridge."
+      "question": "Why does `Construir paneles de Deska (community panels)` connect `Architectural Semantic Presets` to `re`, `Project Documentation`?",
+      "why": "High betweenness centrality (0.086) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
       "question": "Should `System Integration and Interface` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected."
+      "why": "Cohesion score 0.1380952380952381 - nodes in this community are weakly interconnected."
     },
     {
       "type": "bridge_node",
-      "question": "Why does `Cinco niveles: Ojos, Sistema, Estados, Puerta, Video` connect `String Parsing and Regex` to `Architectural Semantic Presets`?",
-      "why": "High betweenness centrality (0.104) - this node is a cross-community bridge."
+      "question": "Why does `Cinco niveles: Ojos, Sistema, Estados, Puerta, Video` connect `Plataforma Deska` to `Python System Utilities`?",
+      "why": "High betweenness centrality (0.081) - this node is a cross-community bridge."
     }
   ]
 }
