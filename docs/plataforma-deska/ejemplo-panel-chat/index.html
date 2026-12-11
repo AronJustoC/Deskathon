@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat con harness</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <h1 id="titulo">Chat con harness</h1>
+
+  <ol id="chat" aria-live="polite"></ol>
+
+  <form id="formulario">
+    <label for="texto">Mensaje para el agente</label>
+    <textarea id="texto" rows="3" maxlength="4000" placeholder="Escribe qué quieres que haga"></textarea>
+    <button id="enviar" type="submit">Enviar a una tarea</button>
+  </form>
+
+  <p id="estado" role="status"></p>
+
+  <script src="/__deska/sdk.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel mínimo</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <h1 id="titulo">Panel mínimo</h1>
+
+  <section>
+    <p>Contador: <strong id="contador">0</strong></p>
+    <button id="sumar" type="button">Sumar 1</button>
+  </section>
+
+  <section>
+    <label for="texto">Texto a guardar</label>
+    <input id="texto" type="text" placeholder="Escribe algo">
+    <button id="guardar" type="button">Guardar</button>
+    <p id="estado" role="status"></p>
+    <pre id="salida"></pre>
+  </section>
+
+  <script src="/__deska/sdk.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

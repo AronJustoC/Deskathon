@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "ejemplo-panel-chat",
+  "name": "Chat con harness",
+  "version": "0.1.0",
+  "description": "Chat del panel con los agentes de Deska",
+  "author": "aron",
+  "icon": "icon.svg",
+  "category": "productivity",
+  "permissions": ["agent"],
+  "network": [],
+  "sdk": 8,
+  "agent": {
+    "summary": "Recibe mensajes del chat y escribe respuestas del agente en el panel.",
+    "actions": [
+      {
+        "name": "add_reply",
+        "description": "Agrega una respuesta del agente al chat del panel.",
+        "kind": "write",
+        "input": {
+          "type": "object",
+          "properties": {
+            "text": { "type": "string", "maxLength": 4000 }
+          },
+          "required": ["text"]
+        }
+      },
+      {
+        "name": "read_chat",
+        "description": "Devuelve los últimos mensajes del chat del panel.",
+        "kind": "read",
+        "input": { "type": "object", "properties": {} },
+        "output": {
+          "type": "object",
+          "properties": {
+            "messages": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "role": { "type": "string", "maxLength": 20 },
+                  "text": { "type": "string", "maxLength": 4000 }
+                },
+                "required": ["role", "text"]
+              }
+            }
+          },
+          "required": ["messages"]
+        }
+      }
+    ]
+  },
+  "contributes": {
+    "panel": {
+      "entry": "index.html",
+      "scope": "workspace",
+      "size": { "width": 420, "height": 460 }
+    }
+  }
+}

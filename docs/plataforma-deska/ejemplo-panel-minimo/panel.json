@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "ejemplo-panel-minimo",
+  "name": "Panel mínimo",
+  "version": "0.1.0",
+  "description": "Panel de prueba: guarda un texto y un contador",
+  "author": "aron",
+  "icon": "icon.svg",
+  "category": "other",
+  "permissions": [],
+  "network": [],
+  "sdk": 3,
+  "contributes": {
+    "panel": {
+      "entry": "index.html",
+      "scope": "workspace",
+      "size": { "width": 420, "height": 300 }
+    }
+  }
+}
