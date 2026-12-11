@@ -1,5 +1,13 @@
 # Deskathon
 
+## Pilar: Agentes para todos
+
+> Construye en tres días un producto que una persona común pueda usar, donde uno o varios agentes de IA hagan un trabajo completo por ella, no solo que le respondan.
+
+No queremos otro chat: alguien pide algo y recibe el resultado terminado. Detalle, criterios y candidatos en [docs/reglas-concurso/pilar-agentes-para-todos.md](docs/reglas-concurso/pilar-agentes-para-todos.md).
+
+---
+
 Hackathon de tres días organizado por [deska](https://deska.dev). Temática: **"Agentes para todos"**. Los equipos construyen un proyecto y lo entregan para que el jurado lo revise.
 
 - **Fechas:** del 10 al 12 de diciembre de 2026 (hora de México, UTC−6).
