@@ -5,24 +5,11 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
+from companion.contract.report_v1 import Consecuencias, Riesgo
+
 
 class _Cuerpo(BaseModel):
     model_config = ConfigDict(extra="forbid")
-
-
-Riesgo = Literal["bajo", "medio", "alto"]
-
-
-# ponytail: depende de report_v1 (T2), integrar al unir ramas (reusar sus Proceso/Consecuencias)
-class ProcesoAbierto(_Cuerpo):
-    pid: int
-    nombre: str
-
-
-# ponytail: depende de report_v1 (T2), integrar al unir ramas
-class ConsecuenciasPlan(_Cuerpo):
-    procesos_abiertos: list[ProcesoAbierto]
-    programas: list[ProcesoAbierto]
 
 
 class PlanEntrada(_Cuerpo):
@@ -36,7 +23,7 @@ class ElementoPlan(_Cuerpo):
     accion: Literal["mover_a_cuarentena"]
     destino: str
     riesgo: Riesgo
-    consecuencias: ConsecuenciasPlan
+    consecuencias: Consecuencias
 
 
 class PlanSalida(_Cuerpo):
