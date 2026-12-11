@@ -22,5 +22,7 @@ Las fuentes que sustentan cada ADR están en su propio archivo (sección "Base")
 | [0001](0001-foros-vs-reels.md) | 2026-12-10 | aceptada | Decisión: editor de foros vs creador de reels como panel de Deska | — | 0002, 0003 |
 | [0002](0002-escultura-3d.md) | 2026-12-10 | aceptada | Decisión: entorno de escultura 3D como panel de Deska | 0001 | — |
 | [0003](0003-arquitectura-web-backend.md) | 2026-12-10 | aceptada | Decisión: Next.js + backend independiente, y cómo se integra con Deska | 0001 | 0004 |
-| [0004](0004-agente-recursos.md) | 2026-12-11 | propuesta | Decisión: agente de optimización de recursos | 0003 | — |
+| [0004](0004-agente-recursos.md) | 2026-12-11 | propuesta | Decisión: agente de optimización de recursos | 0003 | 0005 |
+| [0005](0005-companion-local-remoto.md) | 2026-12-11 | propuesta | Companion: local primero, remoto después con el mismo contrato | 0004 | 0006 |
+| [0006](0006-stack-frontend-escalable.md) | 2026-12-11 | propuesta | Stack: React + Vite en la web local; Next.js fuera del MVP | 0005 | — |
 <!-- adr-index:end -->
