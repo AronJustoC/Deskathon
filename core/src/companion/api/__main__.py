@@ -1,15 +1,9 @@
-"""Arranque local: escucha solo en 127.0.0.1. COMPANION_MACHINE_ID es obligatorio."""
-
-import os
-from uuid import UUID
+"""Arranque local: escucha solo en 127.0.0.1. El machine_id vive en ~/.config/companion/machine_id."""
 
 import uvicorn
 
+from companion.adapters.machine_id_archivo import cargar_o_crear
 from companion.adapters.sensor_psutil import PsutilSensor
 from companion.api.app import crear_app
 
-raw = os.environ.get("COMPANION_MACHINE_ID")
-if not raw:
-    raise SystemExit("Falta la variable de entorno COMPANION_MACHINE_ID (UUID).")
-
-uvicorn.run(crear_app(PsutilSensor(), UUID(raw)), host="127.0.0.1", port=8765)
+uvicorn.run(crear_app(PsutilSensor(), cargar_o_crear()), host="127.0.0.1", port=8765)
