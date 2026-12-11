@@ -73,7 +73,33 @@ Restricciones que aplican:
 - Los agentes de otro proveedor (`codex`, `agy`, `opencode`) solo se usan si la persona lo pide o si el orquestador lo decide con justificación.
 - Ningún agente sube cambios ni hace merge. Eso lo confirma la persona.
 
-## 6. Cómo se traduce a los planes del proyecto
+## 6. Modelo por rol
+
+![Validador: tras cada vuelta, lo que falta regresa al orquestador](imagenes/slide-12-validador.png)
+
+*Fuente: `imagenes/slide-12-validador.png`.*
+
+![Modelo sugerido por rol de la charla](imagenes/slide-13-modelo-por-rol.png)
+
+*Fuente: `imagenes/slide-13-modelo-por-rol.png`. Los nombres de la diapositiva (Fable, Opus, Terra, DeepSeek) son ejemplos; esta tabla fija lo que usamos en el proyecto.*
+
+| Rol | Modelo | Herramienta | Por qué |
+|---|---|---|---|
+| Orquestador | Opus, esfuerzo extra alto (`xhigh`) | Claude Code | Toma las decisiones y reabre tareas; es el rol que más razona |
+| Planificador | Opus, esfuerzo medio (`medium`) | Claude Code | Investiga y deja el plan definido; con esfuerzo medio basta |
+| Ejecutor (tarea simple) | Haiku | Claude Code (`model: haiku`) | Tareas acotadas y baratas |
+| Ejecutor (tarea media) | Sonnet | Claude Code (`model: sonnet`) | Cambios de uno a tres archivos |
+| Ejecutor (alternativa gratuita) | `opencode/deepseek-v4.1-flash-free` | `opencode run -m ...` | Modelo gratuito de la familia DeepSeek; respondió en la prueba |
+| Ejecutor (respaldo gratuito) | `opencode/mimo-v2.6-flash-free` | `opencode run -m ...` | Otro modelo gratuito de tier flash; respondió en la prueba |
+| Validador | Opus, esfuerzo alto (`high`) | Claude Code | Revisa vulnerabilidades y detalles; no se le recorta el razonamiento |
+
+Reglas:
+- Un ejecutor gratuito solo recibe tareas acotadas, con criterio de aceptación explícito. Su salida la revisa el validador.
+- El validador nunca es el mismo modelo que escribió el código, cuando sea posible.
+- Los modelos gratuitos de opencode pueden cambiar o desaparecer. Antes de usarlos en un plan, se vuelve a probar con `opencode models` y una prueba corta.
+- Los modelos gratuitos listados por opencode con sufijo `-free` son: `deepseek-v4.1-flash-free`, `mimo-v2.6-flash-free`, `hy4-flash-free`, `iceman-free`, `flint-v1.1-free`, `muse-ember-1.1-free`, `nemotron-3.5-lightning-free`, `nemotron-3.5-super-vl-free`, `seaglass-alpha-free`, `subq-savant-1.4-free` y `tidepool-alpha-free`. Solo se probaron los dos primeros.
+
+## 7. Cómo se traduce a los planes del proyecto
 
 - Cada plan de `docs/` se descompone en tareas con: archivo(s), criterio de aceptación, dependencia y rol asignado.
 - Los planes de núcleo y UI de la etapa 1 (ADR 0009, 0010 y 0011) se ejecutan con esta estructura.
