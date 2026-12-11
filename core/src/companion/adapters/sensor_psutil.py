@@ -64,25 +64,33 @@ class PsutilSensor:
                 try:
                     with p.oneshot():
                         nombre = p.name()
-                        try:
-                            cpu = p.cpu_percent(interval=None) if p.pid in self._procs else None
-                        except psutil.AccessDenied:
-                            cpu = None
+                        cpu, r_cpu = None, None
+                        if p.pid not in self._procs:
+                            r_cpu = "sin_muestra_previa"
+                        else:
+                            try:
+                                cpu = p.cpu_percent(interval=None)
+                            except psutil.AccessDenied:
+                                r_cpu = _DENEGADO
+                        mem, r_mem = None, None
                         try:
                             mem = p.memory_info().rss
                         except psutil.AccessDenied:
-                            mem = None
+                            r_mem = _DENEGADO
+                        ct, r_ct = None, None
                         try:
                             ct = datetime.fromtimestamp(p.create_time(), tz=UTC)
                         except psutil.AccessDenied:
-                            ct = None
-                    lecturas.append(LecturaProceso(p.pid, nombre, cpu, mem, ct))
+                            r_ct = _DENEGADO
+                    lecturas.append(
+                        LecturaProceso(p.pid, nombre, cpu, mem, ct, r_cpu, r_mem, r_ct)
+                    )
                 except psutil.NoSuchProcess:
                     vivos.pop(p.pid, None)
                 except psutil.AccessDenied:
                     continue
             self._procs = vivos
-            lecturas.sort(key=lambda x: (x.memoria_bytes or 0), reverse=True)
+            lecturas.sort(key=lambda x: x.memoria_bytes or 0, reverse=True)
             return LecturaProcesos(len(lecturas), lecturas[: max(n, 0)])
         except (psutil.Error, OSError):
             return LecturaProcesos(None, None, "no_disponible")

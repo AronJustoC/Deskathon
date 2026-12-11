@@ -36,6 +36,9 @@ class LecturaProceso:
     cpu_porcentaje: float | None
     memoria_bytes: int | None
     create_time: datetime | None
+    razon_cpu: str | None = None
+    razon_memoria: str | None = None
+    razon_create_time: str | None = None
 
 
 @dataclass(frozen=True)

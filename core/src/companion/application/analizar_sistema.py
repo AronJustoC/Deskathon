@@ -48,10 +48,15 @@ class AnalizarSistema:
         if p.top is not None:
             top = []
             for i, x in enumerate(p.top):
-                # ponytail: el puerto da una sola razón por grupo; se reutiliza para cada campo None del proceso.
-                marca(f"procesos.top[{i}].cpu_porcentaje", x.cpu_porcentaje, p.razon)
-                marca(f"procesos.top[{i}].memoria_bytes", x.memoria_bytes, p.razon)
-                marca(f"procesos.top[{i}].create_time", x.create_time, p.razon)
+                marca(
+                    f"procesos.top[{i}].cpu_porcentaje", x.cpu_porcentaje, x.razon_cpu
+                )
+                marca(
+                    f"procesos.top[{i}].memoria_bytes", x.memoria_bytes, x.razon_memoria
+                )
+                marca(
+                    f"procesos.top[{i}].create_time", x.create_time, x.razon_create_time
+                )
                 top.append(
                     ProcesoTop(
                         pid=x.pid,
@@ -71,7 +76,9 @@ class AnalizarSistema:
             cpu=Cpu(porcentaje=c.porcentaje, nucleos=c.nucleos),
             ram=Ram(usado_bytes=r.usado_bytes, total_bytes=r.total_bytes),
             disco=Disco(
-                libre_bytes=d.libre_bytes, total_bytes=d.total_bytes, punto_montaje=d.punto_montaje
+                libre_bytes=d.libre_bytes,
+                total_bytes=d.total_bytes,
+                punto_montaje=d.punto_montaje,
             ),
             procesos=Procesos(total=p.total, top=top),
             recomendaciones=None,
