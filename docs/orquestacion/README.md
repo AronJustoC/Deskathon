@@ -4,6 +4,8 @@ Estado: 2026-12-11. Concepto de trabajo para ejecutar planes. Fuente visual: dia
 
 Este documento fija cómo debe comportarse la ejecución de un plan antes de generarlo. Las imágenes están en `imagenes/`.
 
+El prompt de orquestación del autor, sus roles y las diferencias con la tabla de este proyecto están en `prompt-de-referencia.md`.
+
 ## 1. Cuatro roles
 
 ![Cuatro roles: orquestador, planificador, ejecutores en paralelo y validador](imagenes/slide-06-cuatro-roles.png)
