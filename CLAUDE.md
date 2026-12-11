@@ -2,7 +2,7 @@
 
 ## Consultar primero el grafo
 
-Antes de responder sobre el concurso (bases, criterios, horarios, reglas, entrega), la plataforma Deska, la investigación, las propuestas o las decisiones (ADR), consulta el grafo de conocimiento:
+Antes de responder sobre el concurso (bases, criterios, horarios, reglas, entrega), la plataforma Deska, la arquitectura o las decisiones (ADR), consulta el grafo de conocimiento:
 
 ```bash
 graphify query "<pregunta>"     # BFS, contexto amplio
@@ -21,4 +21,4 @@ Si el grafo y un documento se contradicen, gana el documento fuente y se corrige
 
 ## Fuentes de verdad
 
-- Horario de cierre de entregas: el documento `docs/reglas-concurso/informacion-elemental.md` dice 12:00 p.m. El cronograma publicado en la imagen de la agenda dice 1:00 p.m. Planear con 12:00 p.m. hasta confirmar con los organizadores.
+- Cierre de entregas: sábado 12 de diciembre, 12:00 p.m. Fuentes: `docs/reglas-concurso/informacion-elemental.md` y la diapositiva `docs/img/dia01-entrega.png` (charla día 01). La captura de agenda con "1:00 p.m." no está en el repo; se trata como dato no confirmado. Para responder, consulta primero el grafo.
