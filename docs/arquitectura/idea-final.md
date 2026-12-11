@@ -21,7 +21,7 @@ Protegido: PID 1, servicios del sistema, `~/.ssh`, `~/.claude`, `~/.codex`, repo
 - **Acceso remoto por túnel SSH** (`ssh -L`) al núcleo del servidor. Sin puertos públicos.
 - **Emparejamiento de un solo uso** que da una sesión revocable (30 días sin uso, según doc de T3; no verificado en código), en cookie `HttpOnly` con `SameSite=Strict`. Sin token fijo. Se valida la cabecera `Host`.
 - **SSE + POST, sin WebSocket.** Razón: snapshot cada 1 a 2 s y pocas acciones; `EventSource` reconecta solo y autentica por cookie. T3 usa WebSocket por su RPC intenso. Se reabre si entra terminal en vivo.
-- **Rutas:** `GET /api/snapshot`, `GET /api/stream` (SSE), `POST /api/plan`, `POST /api/apply`, `POST /api/explain`. Contrato de datos `report@1` (Pydantic, `machine_id`, `report_id`).
+- **Rutas:** `GET /api/v1/snapshot`, `GET /api/v1/stream` (SSE), `POST /api/v1/plan`, `POST /api/v1/apply`, `POST /api/v1/explain`. Contrato de datos `report@1` (Pydantic, `machine_id`, `report_id`).
 - **Frontend React + Vite**, build estático `dist/` servido por el mismo núcleo. No ejecuta comandos ni lee archivos: solo llama a la API. Next.js queda fuera.
 - **Sensores:** psutil. VRAM fuera del MVP (ADR 0008).
 - **Puente con IA:** el núcleo llama `claude -p --output-format stream-json` por `subprocess`, sin `shell=True`. Entrada: el snapshot. Salida: la explicación. Sin sesión persistente: si el CLI falla, la recomendación por reglas sigue visible.
@@ -31,9 +31,9 @@ Protegido: PID 1, servicios del sistema, `~/.ssh`, `~/.claude`, `~/.codex`, repo
 ## 3. Flujo de interacción
 
 1. **Analizar:** el frontend pide el snapshot y abre el SSE.
-2. **Explicar:** `POST /api/explain` y el núcleo consulta a `claude -p`.
-3. **Liberar:** `POST /api/plan` hace un dry-run con la lista exacta, el riesgo y el beneficio. No toca nada.
-4. **Aplicar:** la persona confirma y `POST /api/apply` recibe el `plan_id`. El núcleo mueve a cuarentena y escribe el registro JSON.
+2. **Explicar:** `POST /api/v1/explain` y el núcleo consulta a `claude -p`.
+3. **Liberar:** `POST /api/v1/plan` hace un dry-run con la lista exacta, el riesgo y el beneficio. No toca nada.
+4. **Aplicar:** la persona confirma y `POST /api/v1/apply` recibe el `plan_id`. El núcleo mueve a cuarentena y escribe el registro JSON.
 
 Reglas: ninguna acción sin `plan_id` confirmado; solo sale red por el CLI de Claude.
 
@@ -87,3 +87,5 @@ Fuera: collector, `--lan`, flota, multi-tenant, limpieza de cachés por comando,
 - /home/aron/2027/Deskathon/docs/adr/0007-arquitectura-tipo-t3.md
 - /home/aron/2027/Deskathon/docs/reglas-concurso/informacion-elemental.md
 - /home/aron/2027/Deskathon/docs/plataforma-deska/deska-paneles.md
+
+Endpoints v1 en docs/arquitectura/contrato-report-v1.md

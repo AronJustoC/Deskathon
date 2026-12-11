@@ -25,6 +25,7 @@ Las fuentes que sustentan cada ADR están en su propio archivo (sección "Base")
 | [0004](0004-agente-recursos.md) | 2026-12-11 | propuesta | Decisión: agente de optimización de recursos | 0003 | 0005 |
 | [0005](0005-companion-local-remoto.md) | 2026-12-11 | propuesta | Companion: local primero, remoto después con el mismo contrato | 0004 | 0006, 0007, 0008 |
 | [0006](0006-stack-frontend-escalable.md) | 2026-12-11 | propuesta | Stack: React + Vite en la web local; Next.js fuera del MVP | 0005 | 0007, 0008 |
-| [0007](0007-arquitectura-tipo-t3.md) | 2026-12-11 | propuesta | Arquitectura del companion tipo T3 Code: un núcleo por máquina | 0005, 0006 | 0008 |
-| [0008](0008-decisiones-grilling-mvp.md) | 2026-12-11 | propuesta | Decisiones del grilling para el MVP del companion | 0005, 0006, 0007 | — |
+| [0007](0007-arquitectura-tipo-t3.md) | 2026-12-11 | propuesta | Arquitectura del companion tipo T3 Code: un núcleo por máquina | 0005, 0006 | 0008, 0009 |
+| [0008](0008-decisiones-grilling-mvp.md) | 2026-12-11 | propuesta | Decisiones del grilling para el MVP del companion | 0005, 0006, 0007 | 0009 |
+| [0009](0009-plan-etapa-1.md) | 2026-12-11 | propuesta | Plan etapa 1: companion sin integración con Deska | 0007, 0008 | — |
 <!-- adr-index:end -->
