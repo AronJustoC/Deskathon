@@ -25,11 +25,12 @@ Paralelo: S3 y S4 en paralelo (ambos dependen de S2). S6 con S5. S7 después de 
 
 ## 3. Bloqueos
 
-| Decisión | ¿Bloquea H2? | Por qué |
+| Decisión | Estado | Por qué |
 |---|---|---|
-| Campos de identidad no nulos (H1) | No | Afecta solo a `report_v1`; H2 usa el modelo tal como está |
-| Ruta del `machine_id` local | Sí, a S4 | Propuesta: `~/.config/companion/machine_id`. Pendiente de confirmar |
-| Adaptador psutil en CI | No | Solo corre en la matriz de SO (H6), según la decisión 5 de ADR 0010 |
+| Campos de identidad no nulos (H1) | Decidido: no nulos | Corrección del contrato en PR aparte (`docs/contrato-identidad`). El modelo ya era no nulo |
+| Ruta del `machine_id` local | Decidido: `~/.config/companion/machine_id` | Se crea una vez con uuid4 y se reutiliza. Reemplaza la variable `COMPANION_MACHINE_ID` |
+| Errores 404 y 422 de FastAPI | Decidido: fuera del contrato | Son respuestas del framework, no de la API. La UI solo llama a rutas que existen. Sin código nuevo en `CodigoError` |
+| Adaptador psutil en CI | No bloquea | Solo corre en la matriz de SO (H6), según la decisión 5 de ADR 0010 |
 
 ## 4. Fuera de H2
 
