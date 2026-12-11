@@ -105,6 +105,34 @@ Reglas:
 - Los planes de núcleo y UI de la etapa 1 (ADR 0009, 0010 y 0011) se ejecutan con esta estructura.
 - "Sprints" en este documento significan tandas de tareas paralelas separadas por una validación. No son sprints de calendario.
 
+## 8. Modelos equivalentes en otros harness
+
+Cuando el rol no puede correr en Claude Code, se usa el equivalente del mismo nivel en otro harness. La equivalencia es de **nivel de razonamiento**, no de marca.
+
+| Rol | Claude Code | Antigravity (`agy`) | Codex |
+|---|---|---|---|
+| Orquestador | Opus, `xhigh` | `gemini-4-hydrogen` con `--effort xhigh` | `gpt-6-luna` con `model_reasoning_effort=xhigh` |
+| Planificador | Opus, `medium` | `gemini-4-hydrogen` con `--effort medium` | `gpt-6-luna` con `medium` |
+| Validador | Opus, `high` | `gemini-4-hydrogen` con `--effort high` | `gpt-6-luna` con `high` |
+| Ejecutor ligero | Haiku | `gemini-4-hydrogen` con `--effort low` | `gpt-5.6-luna` con `low` |
+| Ejecutor medio | Sonnet | `gemini-4-hydrogen` con `--effort medium` | `gpt-5.6-luna` con `medium` |
+| Ejecutor gratuito | `opencode/deepseek-v4.1-flash-free` | — | — |
+
+Comandos probados (2026-12-11), con prompt de prueba `Responde solo: ok`:
+
+```bash
+agy -p "<prompt>" --model gemini-4-hydrogen-low --effort low
+agy -p "<prompt>" --model gemini-4-hydrogen-xhigh --effort xhigh
+codex exec -m gpt-5.6-luna -c model_reasoning_effort=low "<prompt>"
+codex exec -m gpt-6-luna -c model_reasoning_effort=xhigh "<prompt>"
+```
+
+Notas:
+- `agy models` solo lista la familia Gemini 4 Hydrogen para esta cuenta. El archivo `~/.gemini/antigravity-cli/settings.json` tiene configurado `Gemini 3.8 Flash (Medium)`, que no aparece en esa lista. Antes de usarlo en un plan, se confirma qué modelo responde.
+- Codex: `gpt-5.6-terra` y `gpt-reserve` están ocultos (`visibility: hide`); no se usan en los planes.
+- Los modelos equivalentes se validan igual que los de Claude: el validador revisa la salida del ejecutor, sin importar el harness.
+- La equivalencia es una aproximación de nivel. No hay tabla oficial que relacione Opus con Gemini o GPT; cuando un plan dependa de un comportamiento concreto, se prueba antes.
+
 ## Pendiente
 
 - Confirmar con el equipo que el orquestador (la conversación) puede lanzar ejecutores en paralelo sobre el mismo repo sin conflictos. Hoy no está verificado: cada ejecutor debe trabajar en su propia rama o carpeta.
