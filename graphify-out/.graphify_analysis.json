@@ -1,6 +1,37 @@
 {
   "communities": {
     "0": [
+      "docs_adr_0009_plan_etapa_1_doc",
+      "docs_adr_0009_plan_etapa_1_etapa_1",
+      "docs_adr_0009_plan_etapa_1_fuera_etapa",
+      "docs_adr_0009_plan_etapa_1_hitos",
+      "docs_adr_0009_plan_etapa_1_paso_0",
+      "docs_adr_0009_plan_etapa_1_reparto_capas",
+      "docs_adr_0009_plan_etapa_1_riesgos",
+      "docs_arquitectura_contrato_report_v1_cuarentena",
+      "docs_arquitectura_contrato_report_v1_doc",
+      "docs_arquitectura_contrato_report_v1_endpoints",
+      "docs_arquitectura_contrato_report_v1_muestreo_cpu",
+      "docs_arquitectura_contrato_report_v1_no_disponible",
+      "docs_arquitectura_contrato_report_v1_plan_apply",
+      "docs_arquitectura_contrato_report_v1_recomendaciones",
+      "docs_arquitectura_contrato_report_v1_report_1",
+      "docs_arquitectura_contrato_report_v1_versionado",
+      "docs_arquitectura_idea_final_companion",
+      "docs_arquitectura_idea_final_cuarentena",
+      "docs_arquitectura_idea_final_doc",
+      "docs_arquitectura_idea_final_frontend",
+      "docs_arquitectura_idea_final_no_verificado",
+      "docs_arquitectura_idea_final_nucleo",
+      "docs_arquitectura_idea_final_panel_deska",
+      "docs_arquitectura_idea_final_plazo",
+      "docs_arquitectura_idea_final_protegido",
+      "docs_arquitectura_idea_final_puente_ia",
+      "docs_arquitectura_idea_final_sesion",
+      "docs_arquitectura_idea_final_sse_post",
+      "docs_arquitectura_idea_final_tunel_ssh"
+    ],
+    "1": [
       "docs_reglas_concurso_charla_dia_01_entrega_cierre_entregas",
       "docs_reglas_concurso_charla_dia_01_entrega_descripcion_5_partes",
       "docs_reglas_concurso_charla_dia_01_entrega_entrega_proyecto",
@@ -12,6 +43,7 @@
       "docs_reglas_concurso_informacion_elemental_checklist_entrega",
       "docs_reglas_concurso_informacion_elemental_cierre_entregas",
       "docs_reglas_concurso_informacion_elemental_cierre_registro",
+      "docs_reglas_concurso_informacion_elemental_criterio_agentes",
       "docs_reglas_concurso_informacion_elemental_criterio_consumidor",
       "docs_reglas_concurso_informacion_elemental_criterio_extra_deska",
       "docs_reglas_concurso_informacion_elemental_criterio_originalidad",
@@ -25,9 +57,10 @@
       "docs_reglas_concurso_informacion_elemental_platicas",
       "docs_reglas_concurso_informacion_elemental_premiacion",
       "docs_reglas_concurso_informacion_elemental_premios",
-      "docs_reglas_concurso_informacion_elemental_registro_equipos"
+      "docs_reglas_concurso_informacion_elemental_registro_equipos",
+      "docs_reglas_concurso_informacion_elemental_reto"
     ],
-    "1": [
+    "2": [
       "docs_adr_0008_decisiones_grilling_mvp",
       "docs_adr_0008_decisiones_grilling_mvp_acciones_panel_read_write",
       "docs_adr_0008_decisiones_grilling_mvp_alcance_aviso",
@@ -50,8 +83,8 @@
       "docs_adr_0008_decisiones_grilling_mvp_umbral_500_mb",
       "docs_adr_0008_decisiones_grilling_mvp_video_grabacion_real"
     ],
-    "2": [
-      "docs_arquitectura_idea_final_panel_deska_js_puro",
+    "3": [
+      "docs_adr_0005",
       "docs_plataforma_deska_cargar_panel_guia",
       "docs_plataforma_deska_cargar_panel_guia_errores_comunes",
       "docs_plataforma_deska_cargar_panel_guia_load_a_folder",
@@ -70,7 +103,7 @@
       "docs_plataforma_deska_deska_paneles_sign_in_deska",
       "docs_reglas_concurso_pilar_agentes_para_todos_patron_con_agente"
     ],
-    "3": [
+    "4": [
       "docs_img_dia01_concept_100_puntos",
       "docs_img_dia01_concept_entrega_sabado_12",
       "docs_img_dia01_concept_entregables",
@@ -88,7 +121,7 @@
       "docs_img_slide_14_entrega_cierre",
       "docs_img_slide_14_entrega_entregables"
     ],
-    "4": [
+    "5": [
       "datetime",
       "docs_adr_adr",
       "docs_adr_adr_backlinks",
@@ -104,71 +137,20 @@
       "re",
       "sys"
     ],
-    "5": [
-      "archify",
-      "docs_arquitectura_companion_arquitectura",
-      "docs_arquitectura_companion_arquitectura_focus_chip",
-      "docs_arquitectura_companion_arquitectura_overview_map",
-      "docs_arquitectura_companion_arquitectura_presets",
-      "docs_arquitectura_companion_arquitectura_radar",
-      "docs_arquitectura_companion_arquitectura_region_0",
-      "docs_arquitectura_companion_arquitectura_route_probe",
-      "docs_arquitectura_companion_arquitectura_semantic_lens",
-      "docs_arquitectura_companion_arquitectura_semantic_passport",
-      "docs_arquitectura_companion_arquitectura_toolbar",
-      "docs_arquitectura_companion_arquitectura_ui",
-      "jetbrains_mono"
-    ],
     "6": [
-      "docs_arquitectura_idea_final",
-      "docs_arquitectura_idea_final_collector_descartado",
-      "docs_arquitectura_idea_final_companion_de_recursos",
-      "docs_arquitectura_idea_final_contrato_report_1",
-      "docs_arquitectura_idea_final_cuarentena",
-      "docs_arquitectura_idea_final_flujo_plan_apply",
-      "docs_arquitectura_idea_final_frontend_react_vite",
-      "docs_arquitectura_idea_final_nucleo_fastapi",
-      "docs_arquitectura_idea_final_puente_claude_cli",
-      "docs_arquitectura_idea_final_sse_post",
-      "docs_arquitectura_idea_final_tunel_ssh"
+      "docs_arquitectura_companion_arquitectura_browser",
+      "docs_arquitectura_companion_arquitectura_ci",
+      "docs_arquitectura_companion_arquitectura_claude",
+      "docs_arquitectura_companion_arquitectura_core",
+      "docs_arquitectura_companion_arquitectura_dagent",
+      "docs_arquitectura_companion_arquitectura_dstorage",
+      "docs_arquitectura_companion_arquitectura_panel",
+      "docs_arquitectura_companion_arquitectura_persona",
+      "docs_arquitectura_companion_arquitectura_quarantine",
+      "docs_arquitectura_companion_arquitectura_remote",
+      "docs_arquitectura_companion_arquitectura_sensors"
     ],
     "7": [
-      "companion_project",
-      "docs_adr_0001_foros_vs_reels_md",
-      "docs_adr_0002_escultura_3d_md",
-      "docs_adr_0003_arquitectura_web_backend_md",
-      "docs_adr_0004_agente_recursos_md",
-      "docs_adr_0005_companion_local_remoto_md",
-      "docs_adr_0006_stack_frontend_escalable_md",
-      "docs_adr_0007_arquitectura_tipo_t3_md",
-      "pedestal_project",
-      "recorte_project"
-    ],
-    "8": [
-      "docs_arquitectura_companion_arquitectura_api",
-      "docs_arquitectura_companion_arquitectura_auth",
-      "docs_arquitectura_companion_arquitectura_bridge",
-      "docs_arquitectura_companion_arquitectura_claude",
-      "docs_arquitectura_companion_arquitectura_deska",
-      "docs_arquitectura_companion_arquitectura_dry",
-      "docs_arquitectura_companion_arquitectura_front",
-      "docs_arquitectura_companion_arquitectura_persona",
-      "docs_arquitectura_companion_arquitectura_rules",
-      "docs_arquitectura_companion_arquitectura_sens"
-    ],
-    "9": [
-      "docs_img_dia01_mapa_niveles_png",
-      "docs_reglas_concurso_charla_dia_01_entrega",
-      "docs_reglas_concurso_charla_dia_01_entrega_checklist_proyecto",
-      "docs_reglas_concurso_charla_dia_01_entrega_cinco_niveles",
-      "docs_reglas_concurso_charla_dia_01_entrega_mismo_modelo",
-      "docs_reglas_concurso_charla_dia_01_entrega_nivel1_ojos",
-      "docs_reglas_concurso_charla_dia_01_entrega_noviembre",
-      "docs_reglas_concurso_charla_dia_01_entrega_sitio_deskathon",
-      "docs_reglas_concurso_informacion_elemental_criterio_agentes",
-      "docs_reglas_concurso_informacion_elemental_reto"
-    ],
-    "10": [
       "docs_reglas_concurso_pilar_agentes_para_todos",
       "docs_reglas_concurso_pilar_agentes_para_todos_criterios_revision",
       "docs_reglas_concurso_pilar_agentes_para_todos_idea_equipo_investiga",
@@ -180,7 +162,27 @@
       "readme_normas",
       "readme_sede_uniat"
     ],
-    "11": [
+    "8": [
+      "docs_arquitectura_companion_arquitectura_archify_finder",
+      "docs_arquitectura_companion_arquitectura_archify_focus",
+      "docs_arquitectura_companion_arquitectura_archify_guide",
+      "docs_arquitectura_companion_arquitectura_archify_intenttrace",
+      "docs_arquitectura_companion_arquitectura_archify_radar",
+      "docs_arquitectura_companion_arquitectura_archify_routeprobe",
+      "docs_arquitectura_companion_arquitectura_archify_semanticlens",
+      "docs_arquitectura_companion_arquitectura_archify_view"
+    ],
+    "9": [
+      "docs_img_dia01_mapa_niveles_png",
+      "docs_reglas_concurso_charla_dia_01_entrega",
+      "docs_reglas_concurso_charla_dia_01_entrega_checklist_proyecto",
+      "docs_reglas_concurso_charla_dia_01_entrega_cinco_niveles",
+      "docs_reglas_concurso_charla_dia_01_entrega_mismo_modelo",
+      "docs_reglas_concurso_charla_dia_01_entrega_nivel1_ojos",
+      "docs_reglas_concurso_charla_dia_01_entrega_noviembre",
+      "docs_reglas_concurso_charla_dia_01_entrega_sitio_deskathon"
+    ],
+    "10": [
       "docs_img_dia01_mismo_modelo",
       "docs_img_dia01_mismo_modelo_arnes_mejora_13_puntos",
       "docs_img_dia01_nivel1_ojos",
@@ -190,54 +192,84 @@
       "docs_img_dia01_sitio_deskathon",
       "docs_img_dia01_sitio_deskathon_cuatro_practicas"
     ],
+    "11": [
+      "companion_project",
+      "docs_adr_0001_foros_vs_reels_md",
+      "docs_adr_0002_escultura_3d_md",
+      "docs_adr_0003_arquitectura_web_backend_md",
+      "docs_adr_0004_agente_recursos_md",
+      "pedestal_project",
+      "recorte_project"
+    ],
     "12": [
-      "claude_md",
-      "docs_readme_md"
+      "docs_adr_0006_stack_frontend_escalable_md",
+      "docs_adr_0007_arquitectura_tipo_t3_md"
     ],
     "13": [
       "docs_adr_plantilla",
       "docs_adr_plantilla_estructura_adr"
     ],
     "14": [
+      "docs_arquitectura_companion_arquitectura_archify_readerlayout",
+      "docs_arquitectura_companion_arquitectura_archify_viewerchromelayout"
+    ],
+    "15": [
       "docs_img_slide_09_reto",
       "docs_img_slide_09_reto_no_otro_chat"
     ],
-    "15": [
+    "16": [
       "docs_img_slide_16_dudas",
       "docs_img_slide_16_dudas_canales"
     ],
-    "16": [
+    "17": [
       "docs_img_slide_17_hoy",
       "docs_img_slide_17_hoy_agenda"
     ],
-    "17": [
+    "18": [
       "docs_reglas_concurso_pilar_agentes_para_todos_idea_recorte",
       "docs_reglas_concurso_pilar_agentes_para_todos_idea_vitrina"
     ],
-    "18": [
-      "docs_arquitectura_idea_final_alcance_sabado"
+    "19": [
+      "claude_md"
+    ],
+    "20": [
+      "docs_arquitectura_companion_arquitectura_archify"
+    ],
+    "21": [
+      "docs_arquitectura_companion_arquitectura_archify_outline"
+    ],
+    "22": [
+      "docs_arquitectura_companion_arquitectura_archify_presentation"
+    ],
+    "23": [
+      "docs_readme_md"
     ]
   },
   "cohesion": {
-    "0": 0.1,
-    "1": 0.1380952380952381,
-    "2": 0.11764705882352941,
-    "3": 0.13333333333333333,
-    "4": 0.26373626373626374,
-    "5": 0.19230769230769232,
-    "6": 0.18181818181818182,
-    "7": 0.2222222222222222,
-    "8": 0.2,
-    "9": 0.2222222222222222,
-    "10": 0.2,
-    "11": 0.25,
+    "0": 0.08866995073891626,
+    "1": 0.09401709401709402,
+    "2": 0.1380952380952381,
+    "3": 0.11764705882352941,
+    "4": 0.13333333333333333,
+    "5": 0.26373626373626374,
+    "6": 0.21818181818181817,
+    "7": 0.2,
+    "8": 0.2857142857142857,
+    "9": 0.2857142857142857,
+    "10": 0.25,
+    "11": 0.2857142857142857,
     "12": 1.0,
     "13": 1.0,
     "14": 1.0,
     "15": 1.0,
     "16": 1.0,
     "17": 1.0,
-    "18": 1.0
+    "18": 1.0,
+    "19": 1.0,
+    "20": 1.0,
+    "21": 1.0,
+    "22": 1.0,
+    "23": 1.0
   },
   "gods": [
     {
@@ -251,14 +283,19 @@
       "degree": 12
     },
     {
-      "id": "docs_arquitectura_companion_arquitectura",
-      "label": "Companion Arquitectura",
-      "degree": 9
-    },
-    {
       "id": "docs_reglas_concurso_informacion_elemental_criterios_jurado",
       "label": "Criterios del jurado: 100 puntos + 10 extra",
       "degree": 8
+    },
+    {
+      "id": "docs_arquitectura_contrato_report_v1_report_1",
+      "label": "Esquema report@1",
+      "degree": 7
+    },
+    {
+      "id": "docs_arquitectura_idea_final_nucleo",
+      "label": "Núcleo por máquina (Python, FastAPI, bind 127.0.0.1)",
+      "degree": 7
     },
     {
       "id": "docs_reglas_concurso_informacion_elemental_entrega",
@@ -276,18 +313,13 @@
       "degree": 7
     },
     {
-      "id": "docs_plataforma_deska_deska_paneles_agent_actions",
-      "label": "Agentes y acciones MCP (agent.actions read/write)",
-      "degree": 6
+      "id": "docs_arquitectura_companion_arquitectura_core",
+      "label": "Core",
+      "degree": 7
     },
     {
-      "id": "docs_plataforma_deska_deska_paneles",
-      "label": "Construir paneles de Deska (community panels)",
-      "degree": 6
-    },
-    {
-      "id": "docs_arquitectura_idea_final_nucleo_fastapi",
-      "label": "Nucleo por maquina (Python, FastAPI, bind 127.0.0.1)",
+      "id": "docs_adr_0009_plan_etapa_1_etapa_1",
+      "label": "Etapa 1 (companion sin Deska)",
       "degree": 6
     }
   ],
@@ -315,6 +347,17 @@
       "why": "crosses file types (doc ↔ image); peripheral node `dia01-mapa-niveles.png: slide 'EL MAPA - Cinco niveles para que funcione sin...': 1 Ojos: Que el agente vea lo que construyó; 2 Sistema: Tu gusto, por escrito; 3 Estados: Lo que pasa cuando no estás; 4 Puerta: Un repo público, y nada abierto; 5 Video: Dos minutos que se explican solos.` unexpectedly reaches hub `Cinco niveles: Ojos, Sistema, Estados, Puerta, Video`"
     },
     {
+      "source": "Cuarentena con registro JSON y restauración",
+      "target": "Cuarentena (nunca se borra sola)",
+      "source_files": [
+        "docs/arquitectura/idea-final.md",
+        "docs/arquitectura/contrato-report-v1.md"
+      ],
+      "confidence": "INFERRED",
+      "relation": "semantically_similar_to",
+      "why": "inferred connection - not explicitly stated in source; semantically similar concepts with no structural link"
+    },
+    {
       "source": "Cierre de entregas 12:00 p.m. sábado 12 dic 2026 (charla)",
       "target": "Cierre de entregas 12:00 p.m. (sábado 12 dic 2026)",
       "source_files": [
@@ -335,54 +378,44 @@
       "confidence": "INFERRED",
       "relation": "conceptually_related_to",
       "why": "inferred connection - not explicitly stated in source; peripheral node `Descripción en 5 partes de 20 a 400 caracteres` unexpectedly reaches hub `La entrega (slide 14): repo público, video máx 2 min, descripción`"
-    },
-    {
-      "source": "Entrega del proyecto (charla día 01)",
-      "target": "La entrega (slide 14): repo público, video máx 2 min, descripción",
-      "source_files": [
-        "docs/reglas-concurso/charla-dia-01-entrega.md",
-        "docs/reglas-concurso/informacion-elemental.md"
-      ],
-      "confidence": "INFERRED",
-      "relation": "semantically_similar_to",
-      "why": "inferred connection - not explicitly stated in source; semantically similar concepts with no structural link"
     }
   ],
   "questions": [
     {
-      "type": "bridge_node",
-      "question": "Why does `Deskathon: información elemental` connect `Project Architecture ADRs` to `Plataforma Deska`, `re`, `Project Documentation`?",
-      "why": "High betweenness centrality (0.140) - this node is a cross-community bridge."
+      "type": "ambiguous_edge",
+      "question": "What is the exact relationship between `Core` and `Agente de Deska`?",
+      "why": "Edge tagged AMBIGUOUS (relation: calls) - confidence is low.",
+      "low_confidence": true
     },
     {
-      "type": "verify_inferred",
-      "question": "Are the 3 inferred relationships involving `La entrega (slide 14): repo público, video máx 2 min, descripción` (e.g. with `Descripción en 5 partes de 20 a 400 caracteres` and `Entrega del proyecto (charla día 01)`) actually correct?",
-      "why": "`La entrega (slide 14): repo público, video máx 2 min, descripción` has 3 INFERRED edges - model-reasoned connections that need verification."
+      "type": "bridge_node",
+      "question": "Why does `Deskathon: información elemental` connect `System Integration and Interface` to `Python System Utilities`, `Plataforma Deska Documentation`?",
+      "why": "High betweenness centrality (0.085) - this node is a cross-community bridge."
     },
     {
       "type": "isolated_nodes",
       "question": "What connects `Slide 16/18 '¿Dudas?' (Ayuda): Discord #deskathon-preguntas (preguntas para el stream, Pasho responde al aire); Discord #deskathon-dudas (reglas, entrega, proyecto); En la sede: pregúntale al staff; QR a deskathon.deska.dev/en-vivo`, `Slide 17/18 'Lo que sigue hoy' (jueves 10): 1:30 p.m. Trabaja con empresas de Estados Unidos desde Latinoamérica (Howdy); 2:00 p.m. Todo lo que necesitas saber para trabajar con IA (Pasho); 3:00 p.m. Comida (En la sede); 4:00 p.m. Lvl up your AI game (Markos Aguilar); 5:00 p.m. Efectividad antes que escalabilidad (Leonardo Daniel León Gutiérrez); 6:00 p.m. Cierra la sede y el registro (Sigues desde casa). 'Arma equipo en la mesa de ideas.'`, `Slide 09/18 'El reto' (file slide-10-no-chat.png): \"Construye un producto que una persona común pueda usar, donde uno o varios agentes de IA hagan un trabajo completo por ella. No solo que le respondan.\"` to the rest of the system?",
-      "why": "80 weakly-connected nodes found - possible documentation gaps or missing edges."
+      "why": "84 weakly-connected nodes found - possible documentation gaps or missing edges."
     },
     {
       "type": "low_cohesion",
       "question": "Should `Project Architecture ADRs` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.1 - nodes in this community are weakly interconnected."
+      "why": "Cohesion score 0.08866995073891626 - nodes in this community are weakly interconnected."
     },
     {
       "type": "bridge_node",
-      "question": "Why does `Construir paneles de Deska (community panels)` connect `Architectural Semantic Presets` to `re`, `Project Documentation`?",
-      "why": "High betweenness centrality (0.086) - this node is a cross-community bridge."
+      "question": "Why does `Cinco niveles: Ojos, Sistema, Estados, Puerta, Video` connect `Plataforma Deska` to `Core Application Functions`?",
+      "why": "High betweenness centrality (0.057) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
       "question": "Should `System Integration and Interface` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.1380952380952381 - nodes in this community are weakly interconnected."
+      "why": "Cohesion score 0.09401709401709402 - nodes in this community are weakly interconnected."
     },
     {
       "type": "bridge_node",
-      "question": "Why does `Cinco niveles: Ojos, Sistema, Estados, Puerta, Video` connect `Plataforma Deska` to `Python System Utilities`?",
-      "why": "High betweenness centrality (0.081) - this node is a cross-community bridge."
+      "question": "Why does `Construir paneles de Deska (community panels)` connect `Python System Utilities` to `Plataforma Deska Documentation`?",
+      "why": "High betweenness centrality (0.056) - this node is a cross-community bridge."
     }
   ]
 }
