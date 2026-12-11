@@ -12,7 +12,7 @@ Base: `docs/adr/0005-companion-local-remoto.md`, `docs/adr/0006-stack-frontend-e
 
 ## Contexto
 
-El grilling recorre las decisiones pendientes del MVP, una pregunta a la vez. Este ADR registra las 20 decisiones del grilling. Termina el recorrido.
+El grilling recorre las decisiones pendientes del MVP, una pregunta a la vez. Este ADR registra las 19 decisiones del grilling. La pregunta 1 (horas por persona) no tuvo respuesta y no genera decisión.
 
 ## Decisiones
 
