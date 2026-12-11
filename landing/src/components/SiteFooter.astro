@@ -1,0 +1,39 @@
+---
+const columnas = [
+  {
+    titulo: 'Producto',
+    enlaces: [
+      { href: '#como', texto: 'Cómo funciona' },
+      { href: '#seguridad', texto: 'Seguridad' },
+      { href: '#preguntas', texto: 'Preguntas' },
+    ],
+  },
+  {
+    titulo: 'Concurso',
+    enlaces: [
+      { href: 'https://deskathon.deska.dev/', texto: 'Deskathon' },
+      { href: '#video', texto: 'Video de 2 minutos' },
+    ],
+  },
+];
+---
+
+<footer class="bg-white">
+  <div class="mx-auto max-w-[1120px] px-4 py-12 md:py-16">
+    <div class="grid grid-cols-2 gap-x-6 gap-y-10 text-sm md:grid-cols-[1.6fr_1fr_1fr]">
+      <div class="col-span-2 flex max-w-xs flex-col gap-2 md:col-span-1">
+        <strong class="text-base font-semibold tracking-tight">Companion</strong>
+        <p class="text-muted-foreground">Un agente local que libera espacio y rendimiento en tu computadora, solo con tu aprobación.</p>
+      </div>
+      {columnas.map((c) => (
+        <div class="flex flex-col gap-3">
+          <h2 class="font-medium">{c.titulo}</h2>
+          <ul class="text-muted-foreground flex flex-col gap-0">
+            {c.enlaces.map((e) => <li><a href={e.href} class="hover:text-foreground inline-flex min-h-11 items-center transition-colors md:min-h-6">{e.texto}</a></li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <p class="text-muted-foreground mt-12 text-xs">© 2026 Companion · Proyecto para Deskathon</p>
+  </div>
+</footer>

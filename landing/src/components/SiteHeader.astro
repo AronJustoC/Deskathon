@@ -1,0 +1,21 @@
+---
+import { buttonVariants } from '@/components/ui/button';
+
+const enlaces = [
+  { href: '#como', texto: 'Cómo funciona' },
+  { href: '#agentes', texto: 'Agentes' },
+  { href: '#seguridad', texto: 'Seguridad' },
+  { href: '#video', texto: 'Video' },
+  { href: '#preguntas', texto: 'Preguntas' },
+];
+---
+
+<header class="sticky top-3 z-20 mx-4 mt-3">
+  <div class="mx-auto flex max-w-[1120px] items-center justify-between gap-6 rounded-2xl border border-black/[0.06] bg-white/70 py-2 pr-2 pl-5 backdrop-blur-xl">
+    <a href="/" class="text-base font-semibold tracking-tight">Companion</a>
+    <nav aria-label="Secciones" class="text-muted-foreground hidden gap-6 text-sm font-medium min-[760px]:flex">
+      {enlaces.map((e) => <a href={e.href} class="hover:text-foreground focus-visible:ring-ring rounded-md py-2 transition-colors focus-visible:ring-2">{e.texto}</a>)}
+    </nav>
+    <a href="#video" class={buttonVariants({ size: 'sm' })}>Ver demo</a>
+  </div>
+</header>
