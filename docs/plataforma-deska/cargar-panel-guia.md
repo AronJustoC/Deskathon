@@ -63,10 +63,6 @@ Ruta exacta: `/__deska/sdk.js`. Se carga como script clásico (sin `type="module
 - Repositorio de ejemplos (MIT): https://github.com/0xPasho/deska-panels-examples
 - Panel de ejemplo más simple del repo (sin permisos ni red): https://github.com/0xPasho/deska-panels-examples/tree/main/panels/team-clocks
 
-## Estado del panel de prueba
-
-`docs/plataforma-deska/ejemplo-panel-minimo/` cumple la lista: tiene `panel.json` (schema 1, id válido, version semver, sdk 3, `contributes.panel.entry` = `index.html`), `index.html`, `app.js`, `app.css` e `icon.svg`. Todos los archivos referenciados existen. No ha sido probado en la app todavía.
-
 ## Discrepancias en la documentación
 
 - `sdk`: el ejemplo de MCP dice 8, pero la referencia de `panel.json` llega a 6 (ver `docs/plataforma-deska/deska-paneles.md`).

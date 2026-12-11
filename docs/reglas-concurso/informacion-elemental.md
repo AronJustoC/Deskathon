@@ -56,11 +56,11 @@ Detalle del extra (de la versión anterior de este documento; no aparece complet
 Puntos que más pesan: **resultado terminado (30)** y **agentes que actúan (25)**. Un chat que solo responde pierde ahí.
 
 Recomendaciones para puntuar (aplicadas a nuestro proyecto):
-- **30 pts:** el video muestra un pedido completo, con el resultado final visible. Los KPIs del producto (`docs/propuestas/kpis-producto-end-to-end.md`, K1 y K2) sirven de evidencia de que el resultado llega.
+- **30 pts:** el video muestra un pedido completo, con el resultado final visible.
 - **25 pts:** el panel declara acciones `read` o `write` reales y el video muestra que el agente las ejecuta. Sin esto, el panel parece un chat.
 - **20 pts:** probar el panel con una persona que no programa antes de grabar. Si necesita explicación, el criterio no se cumple.
 - **15 pts:** justificar en la descripción qué hace distinto, en una frase.
-- **10 pts:** el video responde qué es, para quién y cómo funciona, en ese orden, en menos de 2 minutos (ver `docs/propuestas/presentacion-2min-kpis.md`).
+- **10 pts:** el video responde qué es, para quién y cómo funciona, en ese orden, en menos de 2 minutos.
 - **+10 pts:** integrar como panel de Deska y documentar la instalación en el README.
 
 Otras reglas:

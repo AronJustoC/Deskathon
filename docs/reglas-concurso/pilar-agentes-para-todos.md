@@ -1,6 +1,6 @@
 # Pilar del proyecto: Agentes para todos
 
-Fecha: 2026-12-10. Base: `plataforma-deska/analisis-paneles-ejemplo.md` (ANA), `plataforma-deska/deska-paneles.md` (PAN), `reglas-concurso/informacion-elemental.md` (INF), `propuestas/propuestas-paneles-ecommerce.md` (PROP), `adr/0001-foros-vs-reels.md` (REELS), `adr/0002-escultura-3d.md` (3D).
+Fecha: 2026-12-10. Base: `plataforma-deska/deska-paneles.md` (PAN), `reglas-concurso/informacion-elemental.md` (INF), `adr/0001-foros-vs-reels.md` (REELS), `adr/0002-escultura-3d.md` (3D).
 
 ## 1. Pilar
 
@@ -86,10 +86,8 @@ Pedestal (3D con Blender) queda como complemento de Vitrina [3D].
 ## 8. Fuentes
 
 Locales:
-- /home/aron/2027/Deskathon/docs/plataforma-deska/analisis-paneles-ejemplo.md
 - /home/aron/2027/Deskathon/docs/plataforma-deska/deska-paneles.md
 - /home/aron/2027/Deskathon/docs/reglas-concurso/informacion-elemental.md
-- /home/aron/2027/Deskathon/docs/propuestas/propuestas-paneles-ecommerce.md
 - /home/aron/2027/Deskathon/docs/adr/0001-foros-vs-reels.md
 - /home/aron/2027/Deskathon/docs/adr/0002-escultura-3d.md
 
