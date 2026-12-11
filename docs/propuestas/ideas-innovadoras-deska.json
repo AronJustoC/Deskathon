@@ -1,0 +1,194 @@
+[
+  {
+    "nombre": "Cuentas Claras",
+    "promesa": "Dale tu estado de cuenta y recibe tu presupuesto del mes y las cartas de baja de las suscripciones que no usas, listas para enviar.",
+    "usuario": "Persona asalariada o familia que paga varias suscripciones y no sabe en qué se le va el dinero; no usa hojas de cálculo.",
+    "flujo": [
+      "Deja el CSV o PDF del banco en la carpeta de la tarea y escribe ingreso mensual y meta de ahorro.",
+      "Pulsa \"Revisar mis cuentas\" → \"Send to task\" → confirma.",
+      "Recibe gastos por categoría, cargos recurrentes con su ahorro y cartas de baja copiables; exporta .md y .csv."
+    ],
+    "agentes": "Lector (normaliza movimientos), Clasificador (categorías y recurrentes), Asesor (presupuesto según la meta), Redactor (cartas de baja de lo marcado).",
+    "integracion": "Permisos agent, notify, clipboard-write; sin network. Acciones write: set_status, add_movements (lotes ≤100), add_recurring, set_budget, add_cancel_letter, finish_job. Segundo offer solo con suscripciones marcadas. files.save para .md y .csv.",
+    "kpi": "Ahorro mensual aceptado (suma de recurring_accepted) y precisión de categoría = 1 − recategorizados/total.",
+    "riesgo": "Datos bancarios sensibles salen hacia el modelo si es en la nube; cada banco tiene un PDF distinto.",
+    "verificar": "Que el agente lea un CSV real en la carpeta de la tarea y envíe 300 movimientos en lotes sin pasar 64 KB por llamada.",
+    "viabilidad": "alta"
+  },
+  {
+    "nombre": "Cápsula",
+    "promesa": "Escribe de qué quieres hablar y recibe un MP3 de 3 a 5 minutos con voz, música y notas del episodio.",
+    "usuario": "Emprendedor, docente o creador pequeño que quiere publicar audio sin saber grabar ni editar.",
+    "flujo": [
+      "Escribe tema, tono y duración.",
+      "Pulsa \"Producir episodio\" → \"Send to task\" → confirma.",
+      "Ve guion y etapas; al final recibe ruta del MP3, portada y notas del episodio en .md."
+    ],
+    "agentes": "Guionista (investiga y escribe por bloques), Locutor (TTS local), Editor (mezcla con ffmpeg), Redactor (título, capítulos, portada).",
+    "integracion": "Permisos agent, notify, clipboard-write. Acciones write: set_status, set_script (≤30 bloques), set_episode (portada por ruta, NV), set_show_notes, finish_job. Extras con la etapa actual; notify al terminar.",
+    "kpi": "Bloques aceptados sin reescribir y |duración real − pedida| / pedida.",
+    "riesgo": "Voz TTS local robótica arruina la demo; TTS es otra dependencia a instalar.",
+    "verificar": "Qué TTS hay en la máquina de la demo y cuánto tarda 4 minutos de audio.",
+    "viabilidad": "media"
+  },
+  {
+    "nombre": "Álbum",
+    "promesa": "Señala la carpeta de fotos del viaje y recibe un PDF de fotolibro con las mejores fotos por día y pies de foto.",
+    "usuario": "Familia o viajero con cientos de fotos en el celular que nunca llega a imprimir un álbum.",
+    "flujo": [
+      "Copia las fotos a la carpeta de la tarea y escribe nombre del viaje y número de páginas.",
+      "Pulsa \"Armar álbum\" → \"Send to task\" → confirma.",
+      "Ve miniaturas por día, quita las que no quiere y recibe la ruta del PDF y un texto para compartir."
+    ],
+    "agentes": "Curador (EXIF, descarta borrosas y duplicadas), Narrador (pies e introducciones), Maquetador (genera el PDF).",
+    "integracion": "Permisos agent, notify, clipboard-write. Acciones write: set_status, add_page (≤6 fotos), set_thumbnail (imagen por ruta, NV), finish_job. Las fotos no pasan por deska.files.",
+    "kpi": "Fotos descartadas por la persona / fotos elegidas por el agente y minutos ahorrados contra línea base manual.",
+    "riesgo": "Si las miniaturas no llegan al panel, se pierde el valor visual.",
+    "verificar": "Imagen por ruta en una acción write y generador de PDF disponible.",
+    "viabilidad": "media"
+  },
+  {
+    "nombre": "Trámite Listo",
+    "promesa": "Fotografía la carta, multa o cobro que no entiendes y recibe qué significa, la fecha límite y el reclamo ya redactado.",
+    "usuario": "Adulto que recibe cartas formales de bancos, municipios o servicios y no entiende el lenguaje (incluye adultos mayores y sus hijos).",
+    "flujo": [
+      "Elige hasta 6 fotos del documento y marca reclamar, pagar o entender.",
+      "Pulsa \"Resolver\" → \"Send to task\" (fotos en offer.files) → confirma.",
+      "Recibe ficha con resumen simple, monto, fecha límite, pasos y escrito listo para copiar o exportar."
+    ],
+    "agentes": "Lector (extrae datos), Verificador (cruza montos y busca canal oficial), Redactor (escrito), Planificador (pasos con fechas).",
+    "integracion": "Permisos agent, notify, clipboard-write. Acciones write: set_status, set_summary, add_flag, set_letter, add_steps (≤20), finish_job. files.save del expediente; sin recordatorios (Automations NV).",
+    "kpi": "Campos corregidos por la persona y trámites con escrito aceptado sin editar.",
+    "riesgo": "Que el agente invente datos legales o el canal de reclamo.",
+    "verificar": "Que <input type=\"file\"> alimente offer.files.",
+    "viabilidad": "media"
+  },
+  {
+    "nombre": "Relevo",
+    "promesa": "Pide un encargo grande y mira en un tablero cómo varios agentes se pasan el trabajo hasta entregarte el plan con presupuesto y mensajes listos.",
+    "usuario": "Persona que organiza algo grande por primera vez (mudanza, cumpleaños, viaje familiar) sin tiempo para investigar.",
+    "flujo": [
+      "Elige un encargo y llena 5 campos.",
+      "Pulsa \"Empezar\" → \"Send to task\" → confirma; al terminar cada etapa pulsa \"Pasar al siguiente\".",
+      "Recibe cronograma, presupuesto, tareas y mensajes para proveedores en .md y .csv."
+    ],
+    "agentes": "Investigador (opciones y precios), Presupuestador (elige combinación), Redactor (mensajes y tareas), Crítico (revisa contra restricciones).",
+    "integracion": "Permisos agent, notify. Acciones write: write_stage, set_status. El panel arma el offer de la etapa siguiente (≤8.000 caracteres); alternativa: plan de Dex de hasta 8 pasos (NV que escriba en cada paso).",
+    "kpi": "Traspasos completados sin reintento y problemas del Crítico corregidos antes de entregar.",
+    "riesgo": "Se parece a Encargos y a un documento de chat; los clics por traspaso cansan en video.",
+    "verificar": "Si 3-4 offers caben en un video de 2 minutos y si Dex escribe en el panel en cada paso.",
+    "viabilidad": "media"
+  },
+  {
+    "nombre": "Clase Lista",
+    "promesa": "Escribe tema y grado y recibe la hoja de ejercicios con solucionario; luego fotografía las respuestas y recibe la corrección.",
+    "usuario": "Padre, madre o maestro de primaria/secundaria que prepara práctica para un niño o un aula.",
+    "flujo": [
+      "Escribe tema, grado y número de ejercicios.",
+      "Pulsa \"Preparar hoja\" → \"Send to task\" → confirma; recibe hoja y solucionario.",
+      "Sube hasta 6 fotos de respuestas en \"Corregir\" y recibe nota, errores y refuerzo."
+    ],
+    "agentes": "Diseñador (ejercicios graduados), Verificador (resuelve y descarta los que no cuadran), Corrector (lee fotos y puntúa), Tutor (refuerzo).",
+    "integracion": "Permisos agent, notify, clipboard-write. Acciones write: set_status, add_exercises (≤30), set_files, set_grade, add_practice (≤5), finish_job. Fotos por offer.files (NV).",
+    "kpi": "Ejercicios descartados por el Verificador y acuerdo entre nota del agente y del adulto.",
+    "riesgo": "Errores matemáticos del modelo; mercado con muchos competidores.",
+    "verificar": "Fotos por offer.files y lectura de escritura a mano con el modelo de la demo.",
+    "viabilidad": "media"
+  },
+  {
+    "nombre": "Menú de la Semana",
+    "promesa": "Escribe qué tienes en la refri, cuántos comen y tu presupuesto, y recibe menú de 7 días, recetas y lista de compras por pasillo con costo estimado.",
+    "usuario": "Persona que cocina para la casa con presupuesto ajustado y se cansa de decidir qué cocinar.",
+    "flujo": [
+      "Marca lo que tiene, cuántos comen, restricciones y presupuesto semanal.",
+      "Pulsa \"Armar mi semana\" → \"Send to task\" → confirma.",
+      "Recibe calendario con recetas, lista de compras por pasillo con total estimado y lo que se aprovecha de la despensa."
+    ],
+    "agentes": "Despensero (prioriza lo que vence), Chef (menú que reutiliza ingredientes), Comprador (lista por pasillo y costo), Revisor (presupuesto y restricciones; devuelve días al Chef).",
+    "integracion": "Permisos agent, notify, clipboard-write; sin network. Acciones write: set_status, set_day, set_shopping_list, set_reuse, finish_job. \"Cambiar este plato\" lanza un offer corto; \"Copiar lista\" con clipboard-write; Dex puede rehacer la semana con set_day.",
+    "kpi": "Ingredientes de la despensa usados / marcados y platos cambiados por la persona; costo estimado vs presupuesto.",
+    "riesgo": "Precios inventados o desactualizados que el panel no puede validar.",
+    "verificar": "Que set_shopping_list con 20 pasillos quepa en 64 KB y en 4 niveles de esquema.",
+    "viabilidad": "alta"
+  },
+  {
+    "nombre": "Postula",
+    "promesa": "Pega tu CV y hasta 5 avisos de empleo y recibe un CV y una carta ajustados a cada aviso, más un tablero de seguimiento.",
+    "usuario": "Persona que busca trabajo (primer empleo, cambio de rubro o mayor de 40) y manda el mismo CV a todos lados.",
+    "flujo": [
+      "Pega su CV y el texto de los avisos (o deja el CV en PDF en la carpeta de la tarea).",
+      "Pulsa \"Preparar postulaciones\" → \"Send to task\" → confirma.",
+      "Recibe por aviso coincidencia, brechas, CV ajustado, carta y respuestas de entrevista; mueve cada tarjeta en el tablero."
+    ],
+    "agentes": "Analista (requisitos vs CV), Redactor (CV ajustado sin inventar), Auditor de veracidad (marca datos nuevos), Entrenador (carta y entrevista).",
+    "integracion": "Permisos agent, notify, clipboard-write. Acciones write: set_status, add_application, set_cv (≤4.000, en 2 llamadas si hace falta), set_letter, add_flags, add_interview, finish_job. Tablero en deska.storage; avisos pegados (sin network).",
+    "kpi": "Postulaciones movidas a \"Enviado\" por sesión y frases marcadas por el Auditor aceptadas o borradas.",
+    "riesgo": "Que el agente infle el CV con experiencia falsa.",
+    "verificar": "Que 5 avisos quepan en los 8.000 caracteres del offer y que un CV de 2 páginas entre en 2 llamadas a set_cv.",
+    "viabilidad": "alta"
+  },
+  {
+    "nombre": "Cobro Amable",
+    "promesa": "Dale tu lista de clientes que te deben y recibe el mensaje de cobro adecuado para cada uno y un calendario de seguimiento.",
+    "usuario": "Dueño de bodega, costurera, profesor particular o freelancer que fía y pierde dinero por vergüenza de cobrar.",
+    "flujo": [
+      "Pega o deja en la carpeta de la tarea la lista: cliente, monto, fecha y trato (tú/usted).",
+      "Pulsa \"Cobrar\" → \"Send to task\" → confirma.",
+      "Recibe deudores priorizados, mensaje listo por cliente, plan de cuotas para montos altos y marca \"Enviado\" y \"Pagó\"."
+    ],
+    "agentes": "Contador (antigüedad y prioridad), Negociador (tono y cuotas), Redactor (mensajes), Seguimiento (cuándo volver a escribir).",
+    "integracion": "Permisos agent, notify, clipboard-write; sin open-url (incompatible con agent), se copia el mensaje. Acciones write: set_status, add_debtors (≤100), set_message, set_plan, set_followup, finish_job. Estado en deska.storage; otro agente puede llamar a add_debtors.",
+    "kpi": "Monto marcado como cobrado / monto adeudado (debt_paid) y mensajes copiados sin editar.",
+    "riesgo": "El KPI depende de que la persona vuelva a marcar \"Pagó\"; en 3 días puede quedar incompleto.",
+    "verificar": "Que deska.storage conserve la lista entre reinicios del panel en 2.11.0.",
+    "viabilidad": "alta"
+  },
+  {
+    "nombre": "Botiquín",
+    "promesa": "Escribe o fotografía recetas y cajas de medicamentos y recibe un horario de tomas en letra grande, interacciones marcadas y preguntas para el médico.",
+    "usuario": "Hijo o hija que cuida a un padre mayor que toma 5 o más medicamentos de distintos médicos.",
+    "flujo": [
+      "Escribe cada medicamento o elige hasta 6 fotos de recetas o cajas.",
+      "Pulsa \"Ordenar medicamentos\" → \"Send to task\" → confirma.",
+      "Recibe horario por franja con íconos, alertas con fuente y preguntas para la consulta; exporta para imprimir."
+    ],
+    "agentes": "Lector (nombre, principio, dosis), Farmacéutico (interacciones y duplicados con fuente), Organizador (horario con ayunas y separaciones), Redactor (preguntas, nunca órdenes).",
+    "integracion": "Permisos agent, notify, clipboard-write. Acciones write: set_status, set_meds (≤30), set_schedule, add_alert (con fuente), set_questions, finish_job. Casilla \"Tomado\" en deska.storage; notify solo con el panel abierto.",
+    "kpi": "Alertas con fuente / alertas totales y tomas marcadas como hechas por día.",
+    "riesgo": "Información médica incorrecta con consecuencias reales.",
+    "verificar": "Que el agente cite fuentes reales con 3 pares de interacción conocidos; fotos por offer.files.",
+    "viabilidad": "media"
+  },
+  {
+    "nombre": "Casa en Orden",
+    "promesa": "Deja boletas, garantías y manuales en una carpeta y recibe un inventario con garantías y un calendario de mantenimiento.",
+    "usuario": "Persona que acaba de mudarse o compró varios equipos y no sabe qué sigue en garantía ni cuándo darles mantenimiento.",
+    "flujo": [
+      "Copia boletas y manuales a la carpeta de la tarea.",
+      "Pulsa \"Ordenar mi casa\" → \"Send to task\" → confirma.",
+      "Recibe inventario con fin de garantía, calendario anual con pasos y lista de lo que vence pronto; exporta .md y .csv."
+    ],
+    "agentes": "Archivista (extrae equipo, modelo, fecha), Garantías (calcula vencimiento y cómo reclamar), Técnico (tareas del manual en 3 pasos), Planificador (reparte en el año).",
+    "integracion": "Permisos agent, notify, clipboard-write. Acciones write: set_status, add_items (≤100), add_tasks (≤100), set_calendar (12 meses), finish_job. Semáforo de garantía y \"Hecho\" por tarea; otro agente puede llamar a add_items.",
+    "kpi": "Archivos leídos con todos los campos / archivos totales y tareas marcadas \"Hecho\" en el mes.",
+    "riesgo": "Boletas borrosas o en formatos raros dejan el inventario incompleto.",
+    "verificar": "Que el agente lea PDF e imágenes dentro de la carpeta de la tarea.",
+    "viabilidad": "media"
+  },
+  {
+    "nombre": "Cajón",
+    "promesa": "Señala tu carpeta de documentos desordenada y recibe los archivos renombrados, agrupados en carpetas con sentido y un índice buscable.",
+    "usuario": "Cualquier persona con años de PDF y fotos sin nombre que no encuentra su partida o contrato cuando lo necesita.",
+    "flujo": [
+      "Copia la carpeta desordenada a la carpeta de la tarea y elige el estilo de nombres.",
+      "Pulsa \"Ordenar\" → \"Send to task\" → confirma; revisa el plan y pulsa \"Aplicar\" (segundo offer).",
+      "Recibe la carpeta ordenada, un índice buscable y la lista de documentos por vencer."
+    ],
+    "agentes": "Lector (qué documento y de qué fecha), Bibliotecario (estructura, nombres, duplicados), Ejecutor (copia con nombre nuevo y archivo de deshacer), Vigilante (vencimientos).",
+    "integracion": "Permisos agent, notify, clipboard-write. Acciones write: set_status, add_plan (lotes ≤100), set_applied, add_expiring (≤50), finish_job. \"Aplicar\" hace un segundo offer solo con filas aprobadas; índice en deska.storage; el panel nunca toca archivos.",
+    "kpi": "Filas del plan aprobadas sin cambios / propuestas, duplicados encontrados y tiempo para encontrar un documento antes vs después.",
+    "riesgo": "Pérdida de archivos si el agente mueve en vez de copiar.",
+    "verificar": "Que el agente pueda renombrar y crear carpetas en la carpeta de la tarea y que un plan de 300 archivos quepa en deska.storage.",
+    "viabilidad": "alta"
+  }
+]
