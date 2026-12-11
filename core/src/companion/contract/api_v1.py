@@ -1,9 +1,9 @@
 """Cuerpos JSON de la API v1 (docs/arquitectura/contrato-report-v1.md)."""
 
-from datetime import datetime
+from enum import StrEnum
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import AwareDatetime, BaseModel, ConfigDict, model_validator
 
 from companion.contract.report_v1 import Consecuencias, Riesgo
 
@@ -23,7 +23,7 @@ class ElementoPlan(_Cuerpo):
     accion: Literal["mover_a_cuarentena"]
     destino: str
     riesgo: Riesgo
-    consecuencias: Consecuencias
+    consecuencias: Consecuencias | None
 
 
 class PlanSalida(_Cuerpo):
@@ -33,14 +33,20 @@ class PlanSalida(_Cuerpo):
 
 class ApplyEntrada(_Cuerpo):
     plan_id: str
-    confirmar: bool = False  # sin confirmar=true la API responde 400
+    confirmar: Literal[True]  # sin confirmar=true no valida: la API responde accion_no_confirmada
 
 
 class ResultadoApply(_Cuerpo):
     id: str
     estado: Literal["ok", "error"]
-    id_cuarentena: str | None = None
-    error: str | None = None
+    id_cuarentena: str | None
+    error: str | None
+
+    @model_validator(mode="after")
+    def _error_si_fallo(self) -> "ResultadoApply":
+        if self.estado == "error" and not self.error:
+            raise ValueError("estado=error exige texto en error")
+        return self
 
 
 class ApplySalida(_Cuerpo):
@@ -61,7 +67,7 @@ class ElementoCuarentena(_Cuerpo):
     id_cuarentena: str
     ruta_original: str
     tamano_bytes: int
-    movido_en: datetime
+    movido_en: AwareDatetime
 
 
 class QuarantineSalida(_Cuerpo):
@@ -69,6 +75,21 @@ class QuarantineSalida(_Cuerpo):
     bytes_en_cuarentena: int
 
 
+class CodigoError(StrEnum):
+    PLAN_NO_ENCONTRADO = "plan_no_encontrado"
+    RUTA_PROTEGIDA = "ruta_protegida"
+    ACCION_NO_CONFIRMADA = "accion_no_confirmada"
+    ACCESO_DENEGADO = "acceso_denegado"
+    FUERA_DE_DISCO = "fuera_de_disco"
+    NO_IMPLEMENTADO = "no_implementado"
+
+
+class DetalleError(_Cuerpo):
+    codigo: CodigoError
+    mensaje: str
+    detalle: dict[str, object]
+
+
 class ErrorBody(_Cuerpo):
-    # El contrato no define cuerpo de error; forma mínima provisional.
-    error: str
+    # Forma de docs/arquitectura/especificacion-backend.md, sección 5.
+    error: DetalleError

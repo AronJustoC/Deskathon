@@ -1,16 +1,16 @@
 """Modelos Pydantic de report@1 (docs/arquitectura/contrato-report-v1.md).
 
-Cada campo puede ser None; la razón va en `no_disponible` (clave = ruta del campo).
+Cada campo va presente, aunque su valor sea None; la razón va en `no_disponible`
+(clave = ruta del campo).
 """
 
 from __future__ import annotations
 
-from datetime import datetime
 from enum import StrEnum
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
 class So(StrEnum):
@@ -36,32 +36,32 @@ class _Modelo(BaseModel):
 
 
 class Cpu(_Modelo):
-    porcentaje: float | None = Field(default=None, ge=0, le=100)
-    nucleos: int | None = None
+    porcentaje: float | None = Field(ge=0, le=100)
+    nucleos: int | None
 
 
 class Ram(_Modelo):
-    usado_bytes: int | None = None
-    total_bytes: int | None = None
+    usado_bytes: int | None
+    total_bytes: int | None
 
 
 class Disco(_Modelo):
-    libre_bytes: int | None = None
-    total_bytes: int | None = None
-    punto_montaje: str | None = None
+    libre_bytes: int | None
+    total_bytes: int | None
+    punto_montaje: str | None
 
 
 class ProcesoTop(_Modelo):
     pid: int
     nombre: str
-    cpu_porcentaje: float | None = None
-    memoria_bytes: int | None = None
-    create_time: datetime | None = None
+    cpu_porcentaje: float | None
+    memoria_bytes: int | None
+    create_time: AwareDatetime | None
 
 
 class Procesos(_Modelo):
-    total: int | None = None
-    top: list[ProcesoTop] | None = None
+    total: int | None
+    top: list[ProcesoTop] | None
 
 
 class ProcesoAbierto(_Modelo):
@@ -70,8 +70,8 @@ class ProcesoAbierto(_Modelo):
 
 
 class Consecuencias(_Modelo):
-    procesos_abiertos: list[ProcesoAbierto] | None = None
-    programas: list[ProcesoAbierto] | None = None
+    procesos_abiertos: list[ProcesoAbierto] | None
+    programas: list[ProcesoAbierto] | None
 
 
 class Recomendacion(_Modelo):
@@ -82,25 +82,25 @@ class Recomendacion(_Modelo):
     riesgo: Riesgo
     beneficio_texto: str
     riesgo_texto: str
-    consecuencias: Consecuencias | None = None
+    consecuencias: Consecuencias | None
 
 
 class Cuarentena(_Modelo):
-    bytes_en_cuarentena: int | None = None
-    elementos: int | None = None
+    bytes_en_cuarentena: int | None
+    elementos: int | None
 
 
 class ReportV1(_Modelo):
     # `schema` choca con BaseModel.schema: atributo `schema_` con alias.
     schema_: Literal["report@1"] = Field(alias="schema")
-    generado_en: datetime
+    generado_en: AwareDatetime
     machine_id: UUID
     report_id: UUID
     so: So
-    cpu: Cpu | None = None
-    ram: Ram | None = None
-    disco: Disco | None = None
-    procesos: Procesos | None = None
-    recomendaciones: list[Recomendacion] | None = None
-    cuarentena: Cuarentena | None = None
-    no_disponible: dict[str, str] = Field(default_factory=dict)
+    cpu: Cpu | None
+    ram: Ram | None
+    disco: Disco | None
+    procesos: Procesos | None
+    recomendaciones: list[Recomendacion] | None
+    cuarentena: Cuarentena | None
+    no_disponible: dict[str, str]
