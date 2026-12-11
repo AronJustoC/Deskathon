@@ -38,22 +38,30 @@ No quieren otro chat. Ejemplos de lo esperado:
 
 Lo que importa: que funcione para alguien que no programa.
 
-## Cómo se califica (slide 12): prioridad alta
+## Cómo se califica (criterios del jurado): prioridad alta
 
-Cada entrega suma hasta **100 puntos**, más hasta **10 extra**.
+Fuente: diapositiva "Cómo se ganan los 100 puntos" (charla día 01, cierre). Imagen: `docs/img/dia01-criterios-jurado.png`. Los criterios están publicados en deskathon.deska.dev: 100 puntos, más hasta 10 de extra por integrarse a Deska.
 
-| Criterio | Pts | Qué significa |
-|---|---|---|
-| Resultado de punta a punta | **30** | Pide algo y recibe el resultado terminado. |
-| Los agentes hacen el trabajo | **25** | Deciden y actúan: herramientas, archivos o APIs. |
-| Para el consumidor | **20** | Lo usaría alguien que no programa. |
-| Originalidad | **15** | Algo que no habíamos visto. No es otro chat. |
-| Video y descripción | **10** | En 2 minutos se entiende qué es y cómo funciona. |
-| **Extra: integrado a Deska** | **+10** | Como community panel. Por encima de los 100. |
+| Criterio | Pts | Texto de la diapositiva | Qué demostrar |
+|---|---|---|---|
+| Resultado de punta a punta | **30** | En el video, alguien pide algo y recibe el resultado terminado. | Un pedido real, de inicio a fin, en el video. |
+| Los agentes hacen el trabajo | **25** | El agente decide y actúa con herramientas, archivos o APIs. | Que el agente ejecute acciones reales, no solo responda texto. |
+| Para el consumidor | **20** | Lo usaría alguien que no programa, sin explicación. | Una persona que no programa usa el producto sin que se le explique. |
+| Originalidad | **15** | Una idea que no habíamos visto. No otro chat. | Un enfoque que no sea un chat con respuestas. |
+| Video y descripción | **10** | En 2 minutos: qué es, para quién y cómo funciona. | Video de 2 minutos o menos con esas tres respuestas. |
+| **Extra: integrado a Deska** | **+10** | Como community panel, con acciones que… | Panel integrado. La diapositiva está cortada en pantalla; la descripción completa va en deskathon.deska.dev. |
 
-Detalle del extra: hasta 7 pts como community panel y 3 pts si otros agentes en Deska pueden usar sus acciones. El README del proyecto debe explicar cómo instalarlo.
+Detalle del extra (de la versión anterior de este documento; no aparece completo en la diapositiva nueva): hasta 7 pts como community panel y 3 pts si otros agentes en Deska pueden usar sus acciones. El README del proyecto debe explicar cómo instalarlo.
 
 Puntos que más pesan: **resultado terminado (30)** y **agentes que actúan (25)**. Un chat que solo responde pierde ahí.
+
+Recomendaciones para puntuar (aplicadas a nuestro proyecto):
+- **30 pts:** el video muestra un pedido completo, con el resultado final visible. Los KPIs del producto (`docs/propuestas/kpis-producto-end-to-end.md`, K1 y K2) sirven de evidencia de que el resultado llega.
+- **25 pts:** el panel declara acciones `read` o `write` reales y el video muestra que el agente las ejecuta. Sin esto, el panel parece un chat.
+- **20 pts:** probar el panel con una persona que no programa antes de grabar. Si necesita explicación, el criterio no se cumple.
+- **15 pts:** justificar en la descripción qué hace distinto, en una frase.
+- **10 pts:** el video responde qué es, para quién y cómo funciona, en ese orden, en menos de 2 minutos (ver `docs/propuestas/presentacion-2min-kpis.md`).
+- **+10 pts:** integrar como panel de Deska y documentar la instalación en el README.
 
 Otras reglas:
 - Las calificaciones del jurado no se publican.
