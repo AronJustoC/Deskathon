@@ -21,9 +21,9 @@ ui/
 
 ## 2. Contrato y tipos
 
-- Fuente: `contracts/report_v1.schema.json`, generado por el núcleo desde Pydantic.
-- Tipos TypeScript: generados desde ese schema hacia `src/contrato/`.
-- Validación: zod generado del mismo schema hacia `src/contrato/`.
+- Fuentes: `contracts/report_v1.schema.json` (informe) y `contracts/api_v1.schema.json` (cuerpos de `plan`, `apply`, `restore`, `quarantine` y error), ambos generados por el núcleo desde Pydantic.
+- Tipos TypeScript: generados desde esos dos schemas hacia `src/contrato/`.
+- Validación: zod generado de los mismos schemas hacia `src/contrato/`.
 - La UI rechaza cualquier `schema` distinto de `report@1` con un mensaje de versión no soportada.
 - Job de CI: regenera tipos y zod y falla si el resultado difiere de lo versionado.
 

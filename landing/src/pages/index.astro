@@ -1,0 +1,165 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import SiteHeader from '@/components/SiteHeader.astro';
+import SiteFooter from '@/components/SiteFooter.astro';
+import { buttonVariants } from '@/components/ui/button';
+
+const pasos = [
+  { n: '1', titulo: 'Mide', texto: 'Revisa CPU, RAM, disco y procesos de tu computadora, sin enviar tus archivos a ningún lado.' },
+  { n: '2', titulo: 'Recomienda', texto: 'Te muestra qué puedes liberar, con el riesgo y el beneficio de cada cosa en una frase.' },
+  { n: '3', titulo: 'Confirmas', texto: 'Ve la lista exacta de lo que se movería. Nada se toca hasta que lo apruebas.' },
+  { n: '4', titulo: 'Restauras', texto: 'Lo movido queda en cuarentena. Si te hace falta, lo regresas con un solo comando.' },
+];
+
+const agente = [
+  { tipo: 'Lectura', titulo: 'Lee el estado', texto: 'Consulta la medición de la máquina y la lista de lo que hay en cuarentena. No cambia nada.' },
+  { tipo: 'Escritura con aprobación', titulo: 'Prepara un plan', texto: 'Arma la lista exacta de lo que se movería, con su riesgo y sus consecuencias. Todavía no toca nada.' },
+  { tipo: 'Escritura con aprobación', titulo: 'Aplica lo aprobado', texto: 'Mueve a cuarentena solo lo que confirmaste, y deja un registro de cada movimiento.' },
+  { tipo: 'Escritura con aprobación', titulo: 'Restaura', texto: 'Regresa a su lugar original cualquier elemento que tengas en cuarentena.' },
+];
+
+const seguridad = [
+  { titulo: 'Nunca borra solo', texto: 'Todo lo liberado se mueve a cuarentena, con un registro. No hay borrado automático en ningún paso.' },
+  { titulo: 'Protege lo que no toca', texto: 'PID 1, servicios del sistema, tus claves SSH, la configuración de tus agentes, repositorios git y bases de datos quedan fuera de cualquier plan.' },
+  { titulo: 'Te avisa de las consecuencias', texto: 'Si un archivo lo está usando un programa en este momento, lo ves antes de aprobar.' },
+];
+
+const preguntas = [
+  { p: '¿Borra mis archivos?', r: 'No. Solo mueve a cuarentena lo que apruebas, con un registro, y puedes restaurarlo.' },
+  { p: '¿Para quién es?', r: 'Para cualquier persona con una computadora lenta que no sabe qué puede liberar. No hace falta programar para usarlo.' },
+  { p: '¿Envía mis archivos a internet?', r: 'No. La medición y las acciones corren en tu máquina.' },
+  { p: '¿En qué sistemas funciona?', r: 'Está probado en Linux. Windows y macOS están en verificación; no lo damos por listo ahí todavía.' },
+  { p: '¿Ya está terminado?', r: 'La etapa 1 es el núcleo local y el panel en el navegador. La integración con el panel de Deska es la etapa siguiente.' },
+];
+---
+
+<Layout
+  title="Companion: libera espacio en tu computadora con tu aprobación"
+  description="Un agente local que mide tu computadora, recomienda qué liberar con su riesgo y beneficio, y solo actúa cuando lo apruebas. Nunca borra: todo queda en cuarentena."
+>
+  <SiteHeader />
+
+  <main>
+    <section class="mx-auto grid max-w-[1120px] items-center gap-12 px-4 pt-20 pb-24 md:grid-cols-2 md:pt-28">
+      <div class="flex flex-col gap-7">
+        <h1 class="display text-5xl sm:text-6xl">
+          Tu computadora va lenta. <span class="tone-2">Companion te dice qué liberar y lo hace contigo.</span>
+        </h1>
+        <p class="text-muted-foreground max-w-xl text-lg leading-relaxed">
+          Mide CPU, RAM, disco y procesos. Recomienda qué mover, con el riesgo y el beneficio de cada cosa. Solo actúa cuando apruebas la lista exacta, y nunca borra: todo queda en cuarentena para que lo recuperes.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a href="#video" class={buttonVariants({ size: 'lg' })}>Ver la demo</a>
+          <a href="#como" class={buttonVariants({ variant: 'secondary', size: 'lg' })}>Cómo funciona</a>
+        </div>
+      </div>
+
+      <figure class="rounded-3xl bg-white p-6 shadow-sm">
+        <figcaption class="text-muted-foreground mb-4 text-sm">Ejemplo ilustrativo de una recomendación</figcaption>
+        <ul class="flex flex-col gap-3">
+          <li class="flex items-start justify-between gap-4 rounded-2xl border border-black/[0.06] p-4">
+            <div>
+              <p class="font-medium">Caché de pip</p>
+              <p class="text-muted-foreground text-sm">Libera 2,0 GB. Las próximas instalaciones tardan un poco más.</p>
+            </div>
+            <span class="text-sm font-medium">Riesgo bajo</span>
+          </li>
+          <li class="flex items-start justify-between gap-4 rounded-2xl border border-black/[0.06] p-4">
+            <div>
+              <p class="font-medium">Instalador antiguo en Descargas</p>
+              <p class="text-muted-foreground text-sm">Libera 1,1 GB. Nada lo usa en este momento.</p>
+            </div>
+            <span class="text-sm font-medium">Riesgo bajo</span>
+          </li>
+          <li class="flex items-start justify-between gap-4 rounded-2xl border border-black/[0.06] p-4">
+            <div>
+              <p class="font-medium">Archivo grande en Descargas</p>
+              <p class="text-muted-foreground text-sm">Libera 3,4 GB. Un programa lo tiene abierto: lo ves antes de aprobar.</p>
+            </div>
+            <span class="text-sm font-medium">Revisar</span>
+          </li>
+        </ul>
+      </figure>
+    </section>
+
+    <section id="como" class="bg-white py-24">
+      <div class="mx-auto max-w-[1120px] px-4">
+        <h2 class="display text-4xl md:text-5xl">Cómo funciona. <span class="tone-2">Cuatro pasos.</span></h2>
+        <ol class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          {pasos.map((s) => (
+            <li class="bg-background rounded-2xl p-6">
+              <span class="text-muted-foreground text-sm font-medium">{s.n}</span>
+              <h3 class="mt-6 text-xl font-medium">{s.titulo}</h3>
+              <p class="text-muted-foreground mt-2 leading-relaxed">{s.texto}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section id="agentes" class="py-24">
+      <div class="mx-auto max-w-[1120px] px-4">
+        <h2 class="display text-4xl md:text-5xl">Qué hace el agente. <span class="tone-2">Y qué no.</span></h2>
+        <p class="text-muted-foreground mt-6 max-w-2xl text-lg leading-relaxed">
+          El agente tiene cuatro acciones. Dos solo leen; las otras cambian algo únicamente después de tu confirmación.
+        </p>
+        <ul class="mt-12 grid gap-6 md:grid-cols-2">
+          {agente.map((a) => (
+            <li class="bg-white rounded-2xl p-6">
+              <p class="text-muted-foreground text-sm">{a.tipo}</p>
+              <h3 class="mt-3 text-xl font-medium">{a.titulo}</h3>
+              <p class="text-muted-foreground mt-2 leading-relaxed">{a.texto}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="text-muted-foreground mt-8 text-sm">
+          Explicar en lenguaje natural lo que recomienda está en desarrollo: en la etapa 1 esa acción responde “no implementado”.
+        </p>
+      </div>
+    </section>
+
+    <section id="seguridad" class="bg-white py-24">
+      <div class="mx-auto max-w-[1120px] px-4">
+        <h2 class="display text-4xl md:text-5xl">Nunca borra. <span class="tone-2">Lo que se mueve, se puede recuperar.</span></h2>
+        <ul class="mt-12 grid gap-6 md:grid-cols-3">
+          {seguridad.map((s) => (
+            <li class="bg-background rounded-2xl p-6">
+              <h3 class="text-xl font-medium">{s.titulo}</h3>
+              <p class="text-muted-foreground mt-2 leading-relaxed">{s.texto}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-10 max-w-2xl text-lg leading-relaxed">
+          Otros limpiadores te dicen qué borrar. Companion te dice qué se rompe si lo haces, y te deja deshacerlo.
+        </p>
+      </div>
+    </section>
+
+    <section id="video" class="py-24">
+      <div class="mx-auto max-w-[1120px] px-4">
+        <h2 class="display text-4xl md:text-5xl">Video de dos minutos. <span class="tone-2">Qué es, para quién y cómo funciona.</span></h2>
+        <div class="bg-white mt-12 flex aspect-video items-center justify-center rounded-3xl p-8 text-center">
+          <p class="text-muted-foreground max-w-md">
+            Video pendiente. Aquí va el enlace de YouTube, Loom, Drive o Vimeo, visible sin cuenta, con un pedido completo de inicio a fin.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="preguntas" class="bg-white py-24">
+      <div class="mx-auto max-w-[1120px] px-4">
+        <h2 class="display text-4xl md:text-5xl">Preguntas. <span class="tone-2">Respuestas directas.</span></h2>
+        <dl class="mt-12 grid gap-6 md:grid-cols-2">
+          {preguntas.map((q) => (
+            <div class="bg-background rounded-2xl p-6">
+              <dt class="text-lg font-medium">{q.p}</dt>
+              <dd class="text-muted-foreground mt-2 leading-relaxed">{q.r}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</Layout>

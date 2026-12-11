@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-11T21:53:13.281Z",
+        "reason": "user confirmed: Inter elegida por el usuario en el proyecto de referencia (CotizadorDemo, ADR 003: Inter en todo, Space Grotesk descartado); copia en landing/docs/adr-estilo/003-inter-ligera-sin-fuente-condensada.md"
+      }
+    ]
+  }
+}

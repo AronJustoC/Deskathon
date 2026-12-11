@@ -102,7 +102,7 @@ Según ADR 0007 / idea-final:
 | api | Endpoints con `TestClient`, formato de error, `confirmar` | no |
 | adapters | Sensores y cuarentena reales | sí, solo matriz |
 
-**[nuestra]** El test de contrato compara el esquema generado con `report_v1.schema.json` versionado: si difiere y `schema` sigue en `report@1`, falla.
+**[nuestra]** El test de contrato compara los esquemas generados con `report_v1.schema.json` y `api_v1.schema.json` versionados: si difieren y `schema` sigue en `report@1`, falla.
 
 ## 8. CI
 
@@ -111,7 +111,7 @@ Según ADR 0007 / idea-final:
 
 ## 9. Python
 
-Por fijar. Recomendación: 3.12.
+**Decidido: Python 3.12.** `requires-python` en `core/pyproject.toml`; `uv` descarga el intérprete.
 
 ## 10. No verificado
 

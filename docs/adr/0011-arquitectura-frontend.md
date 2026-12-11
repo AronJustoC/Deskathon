@@ -22,7 +22,7 @@ React + Vite + TypeScript en `ui/`, con tipos y validación generados desde el m
 
 | # | Decisión | Porqué | Alternativa descartada | Consecuencia |
 |---|---|---|---|---|
-| 1 | Tipos TypeScript desde `contracts/report_v1.schema.json` | Es el mismo archivo que valida el backend en CI; un cambio de contrato rompe la UI al compilar | Tipos desde OpenAPI de FastAPI: exige arrancar el servidor para generar | La CI compara que los tipos estén al día |
+| 1 | Tipos TypeScript desde `contracts/report_v1.schema.json` y `contracts/api_v1.schema.json` | Son los mismos archivos que valida el backend en CI; un cambio de contrato rompe la UI al compilar. `api_v1` cubre los cuerpos de `plan`, `apply`, `restore` y `quarantine` | Tipos desde OpenAPI de FastAPI: exige arrancar el servidor para generar | La CI compara que los tipos estén al día |
 | 2 | Validación en tiempo de ejecución con zod generado del mismo schema | Los tipos no existen al ejecutar; un informe pegado o un SSE malformado debe fallar con error claro | Solo tipos: una respuesta distinta rompe la pantalla sin aviso | Dependencia de generación de zod; herramienta por elegir |
 | 3 | Estado con hook SSE y `fetch`, sin librería | El flujo es lineal: un informe vivo y acciones puntuales | TanStack Query o Zustand: capas que el MVP no pide | Si el flujo crece, se reevalúa |
 | 4 | Stream SSE solo mientras la pestaña está visible | El companion no emite a una pestaña oculta; la UI no distorsiona la CPU que mide | Stream siempre abierto: gasto inútil | Al volver a la pestaña hay un snapshot inicial antes del stream |
