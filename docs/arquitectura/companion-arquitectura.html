@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark light">
   <meta name="generator" content="archify 3.3.4">
   <meta name="archify-reader-contract" content="declared-wide-v1">
-  <title>Companion tipo T3: un núcleo por máquina · Diagrama</title>
+  <title>Companion de recursos: arquitectura del MVP · Diagrama</title>
   <script>
     // Resolve the theme before first paint so light-preference users don't
     // see a dark flash. The toolbar script below re-applies with UI state.
@@ -6209,7 +6209,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
            data-preset-badge-blueprint="PLANO / REV 01"
            data-preset-badge-editorial="EDITORIAL / NOTA DE CAMPO">
         <div class="pulse-dot"></div>
-        <h1>Companion tipo T3: un núcleo por máquina</h1>
+        <h1>Companion de recursos: arquitectura del MVP</h1>
       </div>
     </div>
 
@@ -6220,8 +6220,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <!-- Main Diagram -->
     <div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / LÁMINA 04">
-      <svg viewBox="0 0 1014 982" role="img" lang="es" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
-        <title id="archify-diagram-title">Companion tipo T3: un núcleo por máquina</title>
+      <svg viewBox="0 0 1014 752" role="img" lang="es" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
+        <title id="archify-diagram-title">Companion de recursos: arquitectura del MVP</title>
         <desc id="archify-diagram-description">Un diagrama de arquitectura generado por Archify.</desc>
         <!-- Definitions -->
         <defs>
@@ -6267,259 +6267,274 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <rect width="100%" height="100%" fill="url(#grid)" />
 
         <!-- Boundaries (behind everything) -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="Núcleo companion (un proceso por máquina; el remoto es el mismo nodo en otra máquina)" x="48" y="316" width="925.6" height="428" rx="12" class="c-region" stroke-width="1"/>
+
 
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 510.8 108 L 510.8 176" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="persona" data-edge-to="front" data-edge-label="clic" data-edge-key="0" data-edge-id="c1" data-composition-points="510.8,108;510.8,176" data-composition-crossover="halo" data-composition-independent="true" d="M 510.8 108 L 510.8 176" class="a-emphasis" data-animate="edge" style="--step:0" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 638 336 L 638 390" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="persona" data-edge-to="browser" data-edge-label="usa" data-edge-key="0" data-edge-id="p-ui" data-composition-points="638,336;638,390" data-composition-crossover="halo" data-composition-independent="true" d="M 638 336 L 638 390" class="a-emphasis" data-animate="edge" style="--step:0" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 495.75 248 L 495.75 289 Q 495.75 297 487.75 297 L 198 297 Q 190 297 190 305 L 190 346" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="front" data-edge-to="api" data-edge-label="POST plan, apply, explain" data-edge-key="1" data-edge-id="c2" data-composition-points="495.75,248;495.75,297;190,297;190,346" data-composition-crossover="halo" data-composition-independent="true" d="M 495.75 248 L 495.75 289 Q 495.75 297 487.75 297 L 198 297 Q 190 297 190 305 L 190 346" class="a-emphasis" data-animate="edge" style="--step:1" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 538 434 L 466 434 Q 458 434 458 442 L 458 504" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="browser" data-edge-to="core" data-edge-label="SSE + POST" data-edge-key="1" data-edge-id="ui-core" data-composition-points="538,434;458,434;458,504" data-composition-crossover="halo" data-composition-independent="true" d="M 538 434 L 466 434 Q 458 434 458 442 L 458 504" class="a-emphasis" data-animate="edge" style="--step:1" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 162 346 L 162 234 Q 162 226 170 226 L 382.8 226" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="api" data-edge-to="front" data-edge-label="SSE snapshot cada 1-2 s" data-edge-key="2" data-edge-id="c3" data-composition-points="162,346;162,226;382.8,226" data-composition-crossover="halo" data-composition-independent="true" d="M 162 346 L 162 234 Q 162 226 170 226 L 382.8 226" class="a-dashed" data-animate="edge" style="--step:2" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 382 564 L 382 612" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="core" data-edge-to="sensors" data-edge-label="lee" data-edge-key="2" data-edge-id="core-sens" data-composition-points="382,564;382,612" data-composition-crossover="halo" data-composition-independent="true" d="M 382 564 L 382 612" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 510.8 248 L 510.8 320 Q 510.8 328 502.8 328 L 326 328 Q 318 328 318 336 L 318 652" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="front" data-edge-to="auth" data-edge-label="emparejar" data-edge-key="3" data-edge-id="c4" data-composition-points="510.8,248;510.8,328;318,328;318,652" data-composition-crossover="halo" data-composition-independent="true" d="M 510.8 248 L 510.8 320 Q 510.8 328 502.8 328 L 326 328 Q 318 328 318 336 L 318 652" class="a-security" data-animate="edge" style="--step:3" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 474 548 L 498 548 Q 506 548 506 556 L 506 640 Q 506 648 514 648 L 538 648" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="core" data-edge-to="quarantine" data-edge-label="mueve tras aprobar" data-edge-key="3" data-edge-id="core-q" data-composition-points="474,548;506,548;506,648;538,648" data-composition-crossover="halo" data-composition-independent="true" d="M 474 548 L 498 548 Q 506 548 506 556 L 506 640 Q 506 648 514 648 L 538 648" class="a-security" data-animate="edge" style="--step:3" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
-          <path data-graph-role="automatic-crossover-underlay" d="M 246 388 L 337 388" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="api" data-edge-to="rules" data-edge-label="plan" data-edge-key="4" data-edge-id="c5" data-composition-points="246,388;337,388" data-composition-crossover="halo" data-composition-independent="true" d="M 246 388 L 337 388" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 290 548 L 202 548 Q 194 548 194 556 L 194 618" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="core" data-edge-to="claude" data-edge-label="subprocess" data-edge-key="4" data-edge-id="core-claude" data-composition-points="290,548;194,548;194,618" data-composition-crossover="halo" data-composition-independent="true" d="M 290 548 L 202 548 Q 194 548 194 556 L 194 618" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:5">
-          <path data-graph-role="automatic-crossover-underlay" d="M 593 396 L 695.6 396 Q 703.6 396 703.6 404 L 703.6 508" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="rules" data-edge-to="sens" data-edge-label="lee" data-edge-key="5" data-edge-id="c6" data-composition-points="593,396;703.6,396;703.6,508" data-composition-crossover="halo" data-composition-independent="true" d="M 593 396 L 695.6 396 Q 703.6 396 703.6 404 L 703.6 508" class="a-default" data-animate="edge" style="--step:5" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 738 420 L 814 420" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="browser" data-edge-to="remote" data-edge-label="túnel ssh -L" data-edge-key="5" data-edge-id="ui-remote" data-composition-points="738,420;814,420" data-composition-crossover="halo" data-composition-independent="true" d="M 738 420 L 814 420" class="a-dashed" data-animate="edge" style="--step:5" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:6">
-          <path data-graph-role="automatic-crossover-underlay" d="M 593 375 L 707.6 375" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="rules" data-edge-to="dry" data-edge-label="apply: mueve" data-edge-key="6" data-edge-id="c7" data-composition-points="593,375;707.6,375" data-composition-crossover="halo" data-composition-independent="true" d="M 593 375 L 707.6 375" class="a-security" data-animate="edge" style="--step:6" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 538 530 L 474 530" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ci" data-edge-to="core" data-edge-label="prueba" data-edge-key="6" data-edge-id="ci-core" data-composition-points="538,530;474,530" data-composition-crossover="halo" data-composition-independent="true" d="M 538 530 L 474 530" class="a-dashed" data-animate="edge" style="--step:6" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:7">
-          <path data-graph-role="automatic-crossover-underlay" d="M 230 418 L 230 536 Q 230 544 238 544 L 337 544" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="api" data-edge-to="bridge" data-edge-label="explain" data-edge-key="7" data-edge-id="c8" data-composition-points="230,418;230,544;337,544" data-composition-crossover="halo" data-composition-independent="true" d="M 230 418 L 230 536 Q 230 544 238 544 L 337 544" class="a-default" data-animate="edge" style="--step:7" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 542 292 L 466 292 Q 458 292 458 284 L 458 222" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="persona" data-edge-to="panel" data-edge-label="pulsa Analizar" data-edge-key="7" data-edge-id="p-panel" data-composition-points="542,292;458,292;458,222" data-composition-crossover="halo" data-composition-independent="true" d="M 542 292 L 466 292 Q 458 292 458 284 L 458 222" class="a-default" data-animate="edge" style="--step:7" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:8">
-          <path data-graph-role="automatic-crossover-underlay" d="M 465 580 L 465 774" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="bridge" data-edge-to="claude" data-edge-label="subprocess" data-edge-key="8" data-edge-id="c9" data-composition-points="465,580;465,774" data-composition-crossover="halo" data-composition-independent="true" d="M 465 580 L 465 774" class="a-dashed" data-animate="edge" style="--step:8" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 290 192 L 134 192 Q 126 192 126 200 L 126 384" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="panel" data-edge-to="dagent" data-edge-label="read / write" data-edge-key="8" data-edge-id="panel-agent" data-composition-points="290,192;126,192;126,384" data-composition-crossover="halo" data-composition-independent="true" d="M 290 192 L 134 192 Q 126 192 126 200 L 126 384" class="a-security" data-animate="edge" style="--step:8" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:9">
-          <path data-graph-role="automatic-crossover-underlay" d="M 382.8 198 L 142 198 Q 134 198 134 206 L 134 346" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="front" data-edge-to="api" data-edge-label="ssh -L PUERTO:127.0.0.1:PUERTO" data-edge-key="9" data-edge-id="c10" data-composition-points="382.8,198;134,198;134,346" data-composition-crossover="halo" data-composition-independent="true" d="M 382.8 198 L 142 198 Q 134 198 134 206 L 134 346" class="a-dashed" data-animate="edge" style="--step:9" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 210 440 L 298 440 Q 306 440 306 448 L 306 504" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="dagent" data-edge-to="core" data-edge-label="lee la máquina (no verificado)" data-edge-key="9" data-edge-id="agent-core" data-composition-points="210,440;306,440;306,504" data-composition-crossover="halo" data-composition-independent="true" d="M 210 440 L 298 440 Q 306 440 306 448 L 306 504" class="a-dashed" data-animate="edge" style="--step:9" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:10">
-          <path data-graph-role="automatic-crossover-underlay" d="M 78 382 L 68 382 Q 60 382 60 390 L 60 870 Q 60 878 68 878 L 386.8 878" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="api" data-edge-to="deska" data-edge-label="JSON exportado o pegado, lo maneja la persona" data-edge-key="10" data-edge-id="c11" data-composition-points="78,382;60,382;60,878;386.8,878" data-composition-crossover="halo" data-composition-independent="true" d="M 78 382 L 68 382 Q 60 382 60 390 L 60 870 Q 60 878 68 878 L 386.8 878" class="a-dashed" data-animate="edge" style="--step:10" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 382 162 L 382 108" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="panel" data-edge-to="dstorage" data-edge-label="historial" data-edge-key="10" data-edge-id="panel-store" data-composition-points="382,162;382,108" data-composition-crossover="halo" data-composition-independent="true" d="M 382 162 L 382 108" class="a-default" data-animate="edge" style="--step:10" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:11">
+          <path data-graph-role="automatic-crossover-underlay" d="M 382 504 L 382 222" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="core" data-edge-to="panel" data-edge-label="informe JSON pegado (plan B)" data-edge-key="11" data-edge-id="core-panel" data-composition-points="382,504;382,222" data-composition-crossover="halo" data-composition-independent="true" d="M 382 504 L 382 222" class="a-dashed" data-animate="edge" style="--step:11" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
 
         <!-- Components -->
-        <g id="node-persona" data-node-id="persona" data-node-label="Persona" tabindex="0" role="button" aria-label="Enfocar Persona, Analizar, Explicar, Liberar, Componente de arquitectura" aria-pressed="false" data-node-kind="external" data-node-sublabel="Analizar, Explicar, Liberar" data-node-context="Componente de arquitectura">
-          <title>Persona · Analizar, Explicar, Liberar · Componente de arquitectura</title>
-          <rect x="382.8" y="48" width="256" height="60" rx="8" class="c-mask"/>
-          <rect x="382.8" y="48" width="256" height="60" rx="8" class="c-external" data-animate="node" style="--step:0" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(388.8 54) scale(0.6875)">
+        <g id="node-persona" data-node-id="persona" data-node-label="Persona" tabindex="0" role="button" aria-label="Enfocar Persona, aprueba cada acción, Componente de arquitectura" aria-pressed="false" data-node-kind="external" data-node-sublabel="aprueba cada acción" data-node-context="Componente de arquitectura">
+          <title>Persona · aprueba cada acción · Componente de arquitectura</title>
+          <rect x="542" y="276" width="192" height="60" rx="8" class="c-mask"/>
+          <rect x="542" y="276" width="192" height="60" rx="8" class="c-external" data-animate="node" style="--step:0" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(548 282) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="510.8" y="76" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Persona</text>
-        <text data-detail="context" x="510.8" y="92" class="t-muted" font-size="10.5" text-anchor="middle">Analizar, Explicar, Liberar</text>
+          <text data-node-label="" data-detail-anchor="" x="638" y="304" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Persona</text>
+        <text data-detail="context" x="638" y="320" class="t-muted" font-size="9" text-anchor="middle">aprueba cada acción</text>
         </g>
 
-        <g id="node-front" data-node-id="front" data-node-label="Navegador: React + Vite" tabindex="0" role="button" aria-label="Enfocar Navegador: React + Vite, EventSource, no ejecuta comandos, Componente de arquitectura" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="EventSource, no ejecuta comandos" data-node-tag="dist/ estático" data-node-context="Componente de arquitectura">
-          <title>Navegador: React + Vite · EventSource, no ejecuta comandos · Componente de arquitectura · dist/ estático</title>
-          <rect x="382.8" y="176" width="256" height="72" rx="8" class="c-mask"/>
-          <rect x="382.8" y="176" width="256" height="72" rx="8" class="c-frontend" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(388.8 182) scale(0.6875)">
+        <g id="node-browser" data-node-id="browser" data-node-label="UI del navegador" tabindex="0" role="button" aria-label="Enfocar UI del navegador, 127.0.0.1 · React + Vite, Componente de arquitectura" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="127.0.0.1 · React + Vite" data-node-context="Componente de arquitectura">
+          <title>UI del navegador · 127.0.0.1 · React + Vite · Componente de arquitectura</title>
+          <rect x="538" y="390" width="200" height="60" rx="8" class="c-mask"/>
+          <rect x="538" y="390" width="200" height="60" rx="8" class="c-frontend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(544 396) scale(0.6875)">
             <rect x="2" y="3" width="12" height="10" rx="2"/>
             <path d="M2 6.5h12"/>
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="510.8" y="210" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Navegador: React + Vite</text>
-        <text data-detail="context" x="510.8" y="226" class="t-muted" font-size="10.5" text-anchor="middle">EventSource, no ejecuta comandos</text>
-        <text data-detail="fine" x="510.8" y="240" class="t-frontend" font-size="7" text-anchor="middle">dist/ estático</text>
+          <text data-node-label="" data-detail-anchor="" x="638" y="418" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">UI del navegador</text>
+        <text data-detail="context" x="638" y="434" class="t-muted" font-size="10.5" text-anchor="middle">127.0.0.1 · React + Vite</text>
         </g>
 
-        <g id="node-api" data-node-id="api" data-node-label="API y SSE" tabindex="0" role="button" aria-label="Enfocar API y SSE, sirve el frontend estático, Núcleo companion (un proceso por máquina; el remoto es el mismo nodo en otra máquina)" aria-pressed="false" data-node-kind="backend" data-node-sublabel="sirve el frontend estático" data-node-tag="bind 127.0.0.1; 0.0.0.0 solo con --lan" data-node-context="Núcleo companion (un proceso por máquina; el remoto es el mismo nodo en otra máquina)">
-          <title>API y SSE · sirve el frontend estático · Núcleo companion (un proceso por máquina; el remoto es el mismo nodo en otra máquina) · bind 127.0.0.1; 0.0.0.0 solo con --lan</title>
-          <rect x="78" y="346" width="168" height="72" rx="8" class="c-mask"/>
-          <rect x="78" y="346" width="168" height="72" rx="8" class="c-backend" data-animate="node" style="--step:2" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(84 352) scale(0.6875)">
+        <g id="node-core" data-node-id="core" data-node-label="Núcleo por máquina" tabindex="0" role="button" aria-label="Enfocar Núcleo por máquina, Python FastAPI · 127.0.0.1, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Python FastAPI · 127.0.0.1" data-node-context="Componente de arquitectura">
+          <title>Núcleo por máquina · Python FastAPI · 127.0.0.1 · Componente de arquitectura</title>
+          <rect x="290" y="504" width="184" height="60" rx="8" class="c-mask"/>
+          <rect x="290" y="504" width="184" height="60" rx="8" class="c-backend" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(296 510) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="162" y="380" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">API y SSE</text>
-        <text data-detail="context" x="162" y="396" class="t-muted" font-size="9" text-anchor="middle">sirve el frontend estático</text>
-        <text data-detail="fine" x="162" y="410" class="t-backend" font-size="7" text-anchor="middle">bind 127.0.0.1; 0.0.0.0 solo con --lan</text>
+          <text data-node-label="" data-detail-anchor="" x="382" y="532" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Núcleo por máquina</text>
+        <text data-detail="context" x="382" y="548" class="t-muted" font-size="10.5" text-anchor="middle">Python FastAPI · 127.0.0.1</text>
         </g>
 
-        <g id="node-auth" data-node-id="auth" data-node-label="Emparejamiento" tabindex="0" role="button" aria-label="Enfocar Emparejamiento, un solo uso, sesión revocable, caduca a 30 días sin uso, Núcleo companion (un proceso por máquina; el remoto es el mismo nodo en otra máquina)" aria-pressed="false" data-node-kind="security" data-node-sublabel="un solo uso, sesión revocable, caduca a 30 días sin uso" data-node-tag="cookie HttpOnly: decisión nuestra; handshake: no verificado" data-node-context="Núcleo companion (un proceso por máquina; el remoto es el mismo nodo en otra máquina)">
-          <title>Emparejamiento · un solo uso, sesión revocable, caduca a 30 días sin uso · Núcleo companion (un proceso por máquina; el remoto es el mismo nodo en otra máquina) · cookie HttpOnly: decisión nuestra; handshake: no verificado</title>
-          <rect x="78" y="652" width="256" height="72" rx="8" class="c-mask"/>
-          <rect x="78" y="652" width="256" height="72" rx="8" class="c-security" data-animate="node" style="--step:4" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(84 658) scale(0.6875)">
-            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
-            <path d="m5.8 8 1.5 1.5 3-3"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="206" y="686" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Emparejamiento</text>
-        <text data-detail="context" x="206" y="702" class="t-muted" font-size="7.5" text-anchor="middle">un solo uso, sesión revocable, caduca a 30 días sin uso</text>
-        <text data-detail="fine" x="206" y="716" class="t-security" font-size="7" text-anchor="middle">cookie HttpOnly: decisión nuestra; handshake: no verificado</text>
-        </g>
-
-        <g id="node-rules" data-node-id="rules" data-node-label="Reglas y lista protegida" tabindex="0" role="button" aria-label="Enfocar Reglas y lista protegida, deterministas, PID 1, ~/.ssh, repos git, Núcleo companion (un proceso por máquina; el remoto es el mismo nodo en otra máquina)" aria-pressed="false" data-node-kind="backend" data-node-sublabel="deterministas, PID 1, ~/.ssh, repos git" data-node-context="Núcleo companion (un proceso por máquina; el remoto es el mismo nodo en otra máquina)">
-          <title>Reglas y lista protegida · deterministas, PID 1, ~/.ssh, repos git · Núcleo companion (un proceso por máquina; el remoto es el mismo nodo en otra máquina)</title>
-          <rect x="337" y="352" width="256" height="60" rx="8" class="c-mask"/>
-          <rect x="337" y="352" width="256" height="60" rx="8" class="c-backend" data-animate="node" style="--step:5" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(343 358) scale(0.6875)">
+        <g id="node-sensors" data-node-id="sensors" data-node-label="Sensores psutil" tabindex="0" role="button" aria-label="Enfocar Sensores psutil, CPU, RAM, disco, procesos, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="CPU, RAM, disco, procesos" data-node-tag="sin VRAM" data-node-context="Componente de arquitectura">
+          <title>Sensores psutil · CPU, RAM, disco, procesos · Componente de arquitectura · sin VRAM</title>
+          <rect x="290" y="612" width="184" height="72" rx="8" class="c-mask"/>
+          <rect x="290" y="612" width="184" height="72" rx="8" class="c-backend" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(296 618) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="465" y="380" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Reglas y lista protegida</text>
-        <text data-detail="context" x="465" y="396" class="t-muted" font-size="10.5" text-anchor="middle">deterministas, PID 1, ~/.ssh, repos git</text>
+          <text data-node-label="" data-detail-anchor="" x="382" y="646" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Sensores psutil</text>
+        <text data-detail="context" x="382" y="662" class="t-muted" font-size="10.5" text-anchor="middle">CPU, RAM, disco, procesos</text>
+        <text data-detail="fine" x="382" y="676" class="t-backend" font-size="7" text-anchor="middle">sin VRAM</text>
         </g>
 
-        <g id="node-dry" data-node-id="dry" data-node-label="Dry-run y cuarentena" tabindex="0" role="button" aria-label="Enfocar Dry-run y cuarentena, apply solo con plan_id confirmado, Núcleo companion (un proceso por máquina; el remoto es el mismo nodo en otra máquina)" aria-pressed="false" data-node-kind="database" data-node-sublabel="apply solo con plan_id confirmado" data-node-context="Núcleo companion (un proceso por máquina; el remoto es el mismo nodo en otra máquina)">
-          <title>Dry-run y cuarentena · apply solo con plan_id confirmado · Núcleo companion (un proceso por máquina; el remoto es el mismo nodo en otra máquina)</title>
-          <rect x="707.6" y="352" width="216" height="60" rx="8" class="c-mask"/>
-          <rect x="707.6" y="352" width="216" height="60" rx="8" class="c-database" data-animate="node" style="--step:7" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(713.6 358) scale(0.6875)">
+        <g id="node-quarantine" data-node-id="quarantine" data-node-label="Cuarentena" tabindex="0" role="button" aria-label="Enfocar Cuarentena, ~/.deska-cuarentena, Componente de arquitectura" aria-pressed="false" data-node-kind="database" data-node-sublabel="~/.deska-cuarentena" data-node-tag="nunca se borra" data-node-context="Componente de arquitectura">
+          <title>Cuarentena · ~/.deska-cuarentena · Componente de arquitectura · nunca se borra</title>
+          <rect x="538" y="612" width="200" height="72" rx="8" class="c-mask"/>
+          <rect x="538" y="612" width="200" height="72" rx="8" class="c-database" data-animate="node" style="--step:4" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(544 618) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="815.6" y="380" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Dry-run y cuarentena</text>
-        <text data-detail="context" x="815.6" y="396" class="t-muted" font-size="10.5" text-anchor="middle">apply solo con plan_id confirmado</text>
+          <text data-node-label="" data-detail-anchor="" x="638" y="646" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Cuarentena</text>
+        <text data-detail="context" x="638" y="662" class="t-muted" font-size="10.5" text-anchor="middle">~/.deska-cuarentena</text>
+        <text data-detail="fine" x="638" y="676" class="t-database" font-size="7" text-anchor="middle">nunca se borra</text>
         </g>
 
-        <g id="node-sens" data-node-id="sens" data-node-label="Sensores" tabindex="0" role="button" aria-label="Enfocar Sensores, psutil, Núcleo companion (un proceso por máquina; el remoto es el mismo nodo en otra máquina)" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="psutil" data-node-tag="solo lectura" data-node-context="Núcleo companion (un proceso por máquina; el remoto es el mismo nodo en otra máquina)">
-          <title>Sensores · psutil · Núcleo companion (un proceso por máquina; el remoto es el mismo nodo en otra máquina) · solo lectura</title>
-          <rect x="687.6" y="508" width="256" height="72" rx="8" class="c-mask"/>
-          <rect x="687.6" y="508" width="256" height="72" rx="8" class="c-cloud" data-animate="node" style="--step:6" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(693.6 514) scale(0.6875)">
-            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="815.6" y="542" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Sensores</text>
-        <text data-detail="context" x="815.6" y="558" class="t-muted" font-size="10.3" text-anchor="middle">psutil</text>
-        <text data-detail="fine" x="815.6" y="572" class="t-cloud" font-size="7" text-anchor="middle">solo lectura</text>
-        </g>
-
-        <g id="node-bridge" data-node-id="bridge" data-node-label="Puente con agentes" tabindex="0" role="button" aria-label="Enfocar Puente con agentes, claude -p --output-format stream-json, Núcleo companion (un proceso por máquina; el remoto es el mismo nodo en otra máquina)" aria-pressed="false" data-node-kind="backend" data-node-sublabel="claude -p --output-format stream-json" data-node-tag="subprocess sin shell; latencia: no verificado" data-node-context="Núcleo companion (un proceso por máquina; el remoto es el mismo nodo en otra máquina)">
-          <title>Puente con agentes · claude -p --output-format stream-json · Núcleo companion (un proceso por máquina; el remoto es el mismo nodo en otra máquina) · subprocess sin shell; latencia: no verificado</title>
-          <rect x="337" y="508" width="256" height="72" rx="8" class="c-mask"/>
-          <rect x="337" y="508" width="256" height="72" rx="8" class="c-backend" data-animate="node" style="--step:8" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(343 514) scale(0.6875)">
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="465" y="542" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Puente con agentes</text>
-        <text data-detail="context" x="465" y="558" class="t-muted" font-size="10.5" text-anchor="middle">claude -p --output-format stream-json</text>
-        <text data-detail="fine" x="465" y="572" class="t-backend" font-size="7" text-anchor="middle">subprocess sin shell; latencia: no verificado</text>
-        </g>
-
-        <g id="node-claude" data-node-id="claude" data-node-label="CLI de Claude" tabindex="0" role="button" aria-label="Enfocar CLI de Claude, cuenta del usuario, única salida de red, Componente de arquitectura" aria-pressed="false" data-node-kind="external" data-node-sublabel="cuenta del usuario, única salida de red" data-node-context="Componente de arquitectura">
-          <title>CLI de Claude · cuenta del usuario, única salida de red · Componente de arquitectura</title>
-          <rect x="355.5" y="774" width="219" height="60" rx="8" class="c-mask"/>
-          <rect x="355.5" y="774" width="219" height="60" rx="8" class="c-external" data-animate="node" style="--step:9" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(361.5 780) scale(0.6875)">
+        <g id="node-claude" data-node-id="claude" data-node-label="claude -p" tabindex="0" role="button" aria-label="Enfocar claude -p, stream-json · sin shell, Componente de arquitectura" aria-pressed="false" data-node-kind="external" data-node-sublabel="stream-json · sin shell" data-node-context="Componente de arquitectura">
+          <title>claude -p · stream-json · sin shell · Componente de arquitectura</title>
+          <rect x="42" y="618" width="168" height="60" rx="8" class="c-mask"/>
+          <rect x="42" y="618" width="168" height="60" rx="8" class="c-external" data-animate="node" style="--step:5" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(48 624) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="465" y="802" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">CLI de Claude</text>
-        <text data-detail="context" x="465" y="818" class="t-muted" font-size="9" text-anchor="middle">cuenta del usuario, única salida de red</text>
+          <text data-node-label="" data-detail-anchor="" x="126" y="646" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">claude -p</text>
+        <text data-detail="context" x="126" y="662" class="t-muted" font-size="10.5" text-anchor="middle">stream-json · sin shell</text>
         </g>
 
-        <g id="node-deska" data-node-id="deska" data-node-label="Panel de Deska" tabindex="0" role="button" aria-label="Enfocar Panel de Deska, JS puro; agent.actions por postMessage, Componente de arquitectura" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="JS puro; agent.actions por postMessage" data-node-tag="llamada a 127.0.0.1: no verificado" data-node-context="Componente de arquitectura">
-          <title>Panel de Deska · JS puro; agent.actions por postMessage · Componente de arquitectura · llamada a 127.0.0.1: no verificado</title>
-          <rect x="386.8" y="842" width="248" height="72" rx="8" class="c-mask"/>
-          <rect x="386.8" y="842" width="248" height="72" rx="8" class="c-frontend" data-animate="node" style="--step:11" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(392.8 848) scale(0.6875)">
+        <g id="node-remote" data-node-id="remote" data-node-label="Núcleo remoto" tabindex="0" role="button" aria-label="Enfocar Núcleo remoto, mismo nodo en otra máquina, Componente de arquitectura" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="mismo nodo en otra máquina" data-node-context="Componente de arquitectura">
+          <title>Núcleo remoto · mismo nodo en otra máquina · Componente de arquitectura</title>
+          <rect x="814" y="390" width="160" height="60" rx="8" class="c-mask"/>
+          <rect x="814" y="390" width="160" height="60" rx="8" class="c-cloud" data-animate="node" style="--step:6" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(820 396) scale(0.6875)">
+            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="894" y="418" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Núcleo remoto</text>
+        <text data-detail="context" x="894" y="434" class="t-muted" font-size="9" text-anchor="middle">mismo nodo en otra máquina</text>
+        </g>
+
+        <g id="node-ci" data-node-id="ci" data-node-label="Runner GitHub Actions" tabindex="0" role="button" aria-label="Enfocar Runner GitHub Actions, prueba macOS, Componente de arquitectura" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="prueba macOS" data-node-tag="Linux · Windows · macOS" data-node-context="Componente de arquitectura">
+          <title>Runner GitHub Actions · prueba macOS · Componente de arquitectura · Linux · Windows · macOS</title>
+          <rect x="538" y="498" width="200" height="72" rx="8" class="c-mask"/>
+          <rect x="538" y="498" width="200" height="72" rx="8" class="c-cloud" data-animate="node" style="--step:6" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(544 504) scale(0.6875)">
+            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="638" y="532" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Runner GitHub Actions</text>
+        <text data-detail="context" x="638" y="548" class="t-muted" font-size="10.5" text-anchor="middle">prueba macOS</text>
+        <text data-detail="fine" x="638" y="562" class="t-cloud" font-size="7" text-anchor="middle">Linux · Windows · macOS</text>
+        </g>
+
+        <g id="node-panel" data-node-id="panel" data-node-label="Panel de Deska" tabindex="0" role="button" aria-label="Enfocar Panel de Deska, botón Analizar manual, Componente de arquitectura" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="botón Analizar manual" data-node-context="Componente de arquitectura">
+          <title>Panel de Deska · botón Analizar manual · Componente de arquitectura</title>
+          <rect x="290" y="162" width="184" height="60" rx="8" class="c-mask"/>
+          <rect x="290" y="162" width="184" height="60" rx="8" class="c-frontend" data-animate="node" style="--step:8" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(296 168) scale(0.6875)">
             <rect x="2" y="3" width="12" height="10" rx="2"/>
             <path d="M2 6.5h12"/>
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="510.8" y="876" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Panel de Deska</text>
-        <text data-detail="context" x="510.8" y="892" class="t-muted" font-size="10.5" text-anchor="middle">JS puro; agent.actions por postMessage</text>
-        <text data-detail="fine" x="510.8" y="906" class="t-frontend" font-size="7" text-anchor="middle">llamada a 127.0.0.1: no verificado</text>
+          <text data-node-label="" data-detail-anchor="" x="382" y="190" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Panel de Deska</text>
+        <text data-detail="context" x="382" y="206" class="t-muted" font-size="9" text-anchor="middle">botón Analizar manual</text>
+        </g>
+
+        <g id="node-dstorage" data-node-id="dstorage" data-node-label="deska.storage" tabindex="0" role="button" aria-label="Enfocar deska.storage, historial de lecturas, Componente de arquitectura" aria-pressed="false" data-node-kind="database" data-node-sublabel="historial de lecturas" data-node-context="Componente de arquitectura">
+          <title>deska.storage · historial de lecturas · Componente de arquitectura</title>
+          <rect x="290" y="48" width="184" height="60" rx="8" class="c-mask"/>
+          <rect x="290" y="48" width="184" height="60" rx="8" class="c-database" data-animate="node" style="--step:11" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(296 54) scale(0.6875)">
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="382" y="76" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">deska.storage</text>
+        <text data-detail="context" x="382" y="92" class="t-muted" font-size="10.5" text-anchor="middle">historial de lecturas</text>
+        </g>
+
+        <g id="node-dagent" data-node-id="dagent" data-node-label="Agente de Deska" tabindex="0" role="button" aria-label="Enfocar Agente de Deska, read / write con aprobación, Componente de arquitectura" aria-pressed="false" data-node-kind="security" data-node-sublabel="read / write con aprobación" data-node-tag="no verificado" data-node-context="Componente de arquitectura">
+          <title>Agente de Deska · read / write con aprobación · Componente de arquitectura · no verificado</title>
+          <rect x="42" y="384" width="168" height="72" rx="8" class="c-mask"/>
+          <rect x="42" y="384" width="168" height="72" rx="8" class="c-security" data-animate="node" style="--step:9" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(48 390) scale(0.6875)">
+            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
+            <path d="m5.8 8 1.5 1.5 3-3"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="126" y="418" class="t-primary" font-size="13.3" font-weight="600" text-anchor="middle">Agente de Deska</text>
+        <text data-detail="context" x="126" y="434" class="t-muted" font-size="9" text-anchor="middle">read / write con aprobación</text>
+        <text data-detail="fine" x="126" y="448" class="t-security" font-size="7" text-anchor="middle">no verificado</text>
         </g>
 
         <!-- Connection labels -->
-        <g data-detail="context" data-edge-from="persona" data-edge-to="front" data-edge-label="clic" data-edge-key="0" data-edge-id="c1">
-          <rect x="474.8" y="135" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="489.8" y="145" class="t-edge-emphasis" font-size="10" font-weight="500" text-anchor="middle">clic</text>
+        <g data-detail="context" data-edge-from="persona" data-edge-to="browser" data-edge-label="usa" data-edge-key="0" data-edge-id="p-ui">
+          <rect x="602" y="356" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="617" y="366" class="t-edge-emphasis" font-size="10" font-weight="500" text-anchor="middle">usa</text>
         </g>
-        <g data-detail="context" data-edge-from="front" data-edge-to="api" data-edge-label="POST plan, apply, explain" data-edge-key="1" data-edge-id="c2">
-          <rect x="277.875" y="277" width="130" height="14" rx="3" class="c-mask"/>
-          <text x="342.875" y="287" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="126" lengthAdjust="spacingAndGlyphs" text-anchor="middle">POST plan, apply, explain</text>
+        <g data-detail="context" data-edge-from="browser" data-edge-to="core" data-edge-label="SSE + POST" data-edge-key="1" data-edge-id="ui-core">
+          <rect x="434" y="419" width="58" height="14" rx="3" class="c-mask"/>
+          <text x="463" y="429" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="54" lengthAdjust="spacingAndGlyphs" text-anchor="middle">SSE + POST</text>
         </g>
-        <g data-detail="context" data-edge-from="api" data-edge-to="front" data-edge-label="SSE snapshot cada 1-2 s" data-edge-key="2" data-edge-id="c3">
-          <rect x="152.20000000000002" y="211" width="120.39999999999999" height="14" rx="3" class="c-mask"/>
-          <text x="212.4" y="221" class="t-edge-dashed" font-size="10" font-weight="500" textLength="116.39999999999999" lengthAdjust="spacingAndGlyphs" text-anchor="middle">SSE snapshot cada 1-2 s</text>
+        <g data-detail="context" data-edge-from="core" data-edge-to="sensors" data-edge-label="lee" data-edge-key="2" data-edge-id="core-sens">
+          <rect x="346" y="581" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="361" y="591" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">lee</text>
         </g>
-        <g data-detail="context" data-edge-from="front" data-edge-to="auth" data-edge-label="emparejar" data-edge-key="3" data-edge-id="c4">
-          <rect x="262.6837209302329" y="346.59999999999997" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
-          <text x="289.2837209302329" y="356.59999999999997" class="t-edge-security" font-size="10" font-weight="500" textLength="49.199999999999996" lengthAdjust="spacingAndGlyphs" text-anchor="middle">emparejar</text>
+        <g data-detail="context" data-edge-from="core" data-edge-to="quarantine" data-edge-label="mueve tras aprobar" data-edge-key="3" data-edge-id="core-q">
+          <rect x="507.7999999999987" y="592" width="96.39999999999999" height="14" rx="3" class="c-mask"/>
+          <text x="555.9999999999987" y="602" class="t-edge-security" font-size="10" font-weight="500" textLength="92.39999999999999" lengthAdjust="spacingAndGlyphs" text-anchor="middle">mueve tras aprobar</text>
         </g>
-        <g data-detail="context" data-edge-from="api" data-edge-to="rules" data-edge-label="plan" data-edge-key="4" data-edge-id="c5">
-          <rect x="253.75" y="368" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="268.75" y="378" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">plan</text>
+        <g data-detail="context" data-edge-from="core" data-edge-to="claude" data-edge-label="subprocess" data-edge-key="4" data-edge-id="core-claude">
+          <rect x="178" y="533.222222222223" width="58" height="14" rx="3" class="c-mask"/>
+          <text x="207" y="543.222222222223" class="t-edge-default" font-size="10" font-weight="500" textLength="54" lengthAdjust="spacingAndGlyphs" text-anchor="middle">subprocess</text>
         </g>
-        <g data-detail="context" data-edge-from="rules" data-edge-to="sens" data-edge-label="lee" data-edge-key="5" data-edge-id="c6">
-          <rect x="674.0495726495736" y="381" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="689.0495726495736" y="391" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">lee</text>
+        <g data-detail="context" data-edge-from="browser" data-edge-to="remote" data-edge-label="túnel ssh -L" data-edge-key="5" data-edge-id="ui-remote">
+          <rect x="742.2" y="400" width="67.6" height="14" rx="3" class="c-mask"/>
+          <text x="776" y="410" class="t-edge-dashed" font-size="8" text-anchor="middle">túnel ssh -L</text>
         </g>
-        <g data-detail="context" data-edge-from="rules" data-edge-to="dry" data-edge-label="apply: mueve" data-edge-key="6" data-edge-id="c7">
-          <rect x="616.5" y="355" width="67.6" height="14" rx="3" class="c-mask"/>
-          <text x="650.3" y="365" class="t-edge-security" font-size="10" font-weight="500" textLength="63.599999999999994" lengthAdjust="spacingAndGlyphs" text-anchor="middle">apply: mueve</text>
+        <g data-detail="context" data-edge-from="ci" data-edge-to="core" data-edge-label="prueba" data-edge-key="6" data-edge-id="ci-core">
+          <rect x="486.6" y="510" width="38.8" height="14" rx="3" class="c-mask"/>
+          <text x="506" y="520" class="t-edge-dashed" font-size="10" font-weight="500" textLength="34.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">prueba</text>
         </g>
-        <g data-detail="context" data-edge-from="api" data-edge-to="bridge" data-edge-label="explain" data-edge-key="7" data-edge-id="c8">
-          <rect x="261.7" y="524" width="43.6" height="14" rx="3" class="c-mask"/>
-          <text x="283.5" y="534" class="t-edge-default" font-size="10" font-weight="500" textLength="39.6" lengthAdjust="spacingAndGlyphs" text-anchor="middle">explain</text>
+        <g data-detail="context" data-edge-from="persona" data-edge-to="panel" data-edge-label="pulsa Analizar" data-edge-key="7" data-edge-id="p-panel">
+          <rect x="426.4" y="293" width="77.2" height="14" rx="3" class="c-mask"/>
+          <text x="465" y="303" class="t-edge-default" font-size="10" font-weight="500" textLength="73.2" lengthAdjust="spacingAndGlyphs" text-anchor="middle">pulsa Analizar</text>
         </g>
-        <g data-detail="context" data-edge-from="bridge" data-edge-to="claude" data-edge-label="subprocess" data-edge-key="8" data-edge-id="c9">
-          <rect x="401" y="670" width="58" height="14" rx="3" class="c-mask"/>
-          <text x="430" y="680" class="t-edge-dashed" font-size="10" font-weight="500" textLength="54" lengthAdjust="spacingAndGlyphs" text-anchor="middle">subprocess</text>
+        <g data-detail="context" data-edge-from="panel" data-edge-to="dagent" data-edge-label="read / write" data-edge-key="8" data-edge-id="panel-agent">
+          <rect x="56.50508474576271" y="199" width="67.6" height="14" rx="3" class="c-mask"/>
+          <text x="90.30508474576271" y="209" class="t-edge-security" font-size="10" font-weight="500" textLength="63.599999999999994" lengthAdjust="spacingAndGlyphs" text-anchor="middle">read / write</text>
         </g>
-        <g data-detail="context" data-edge-from="front" data-edge-to="api" data-edge-label="ssh -L PUERTO:127.0.0.1:PUERTO" data-edge-key="9" data-edge-id="c10">
-          <rect x="181.39999999999998" y="178" width="154" height="14" rx="3" class="c-mask"/>
-          <text x="258.4" y="188" class="t-edge-dashed" font-size="10" font-weight="500" textLength="150" lengthAdjust="spacingAndGlyphs" text-anchor="middle">ssh -L PUERTO:127.0.0.1:PUERTO</text>
+        <g data-detail="context" data-edge-from="dagent" data-edge-to="core" data-edge-label="lee la máquina (no verificado)" data-edge-key="9" data-edge-id="agent-core">
+          <rect x="146" y="465" width="154" height="14" rx="3" class="c-mask"/>
+          <text x="223" y="475" class="t-edge-dashed" font-size="8" text-anchor="middle">lee la máquina (no verificado)</text>
         </g>
-        <g data-detail="context" data-edge-from="api" data-edge-to="deska" data-edge-label="JSON exportado o pegado, lo maneja la persona" data-edge-key="10" data-edge-id="c11">
-          <rect x="66" y="623" width="226" height="14" rx="3" class="c-mask"/>
-          <text x="179" y="633" class="t-edge-dashed" font-size="10" font-weight="500" textLength="222" lengthAdjust="spacingAndGlyphs" text-anchor="middle">JSON exportado o pegado, lo maneja la persona</text>
+        <g data-detail="context" data-edge-from="panel" data-edge-to="dstorage" data-edge-label="historial" data-edge-key="10" data-edge-id="panel-store">
+          <rect x="322.79999999999995" y="128" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
+          <text x="349.4" y="138" class="t-edge-default" font-size="10" font-weight="500" textLength="49.199999999999996" lengthAdjust="spacingAndGlyphs" text-anchor="middle">historial</text>
+        </g>
+        <g data-detail="context" data-edge-from="core" data-edge-to="panel" data-edge-label="informe JSON pegado (plan B)" data-edge-key="11" data-edge-id="core-panel">
+          <rect x="231.60000000000002" y="356" width="144.4" height="14" rx="3" class="c-mask"/>
+          <text x="303.8" y="366" class="t-edge-dashed" font-size="10" font-weight="500" textLength="140.4" lengthAdjust="spacingAndGlyphs" text-anchor="middle">informe JSON pegado (plan B)</text>
         </g>
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="Núcleo companion (un proceso por máquina; el remoto es el mismo nodo en otra máquina)">
-          <rect data-graph-role="structural-frame-label-mask" x="500.6" y="724" width="469" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="504.6" y="737" class="t-cloud" font-size="9" font-weight="600">Núcleo companion (un proceso por máquina; el remoto es el mismo nodo en otra máquina)</text>
-        </g>
+
 
         <!-- Legend -->
         <g data-legend="" data-legend-bridge="">
-          <text x="40" y="946" class="t-primary" font-size="12" font-weight="650">Leyenda</text>
-          <g data-legend-semantic-kind="frontend" data-legend-kind="frontend" data-legend-label="Frontend" data-legend-x="40" data-legend-baseline="966" data-legend-width="93">
-            <rect x="40" y="957" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
-            <text x="62" y="966" class="t-muted" font-size="10" font-weight="500">Frontend</text>
+          <text x="40" y="716" class="t-primary" font-size="12" font-weight="650">Leyenda</text>
+          <g data-legend-semantic-kind="frontend" data-legend-kind="frontend" data-legend-label="Frontend" data-legend-x="40" data-legend-baseline="736" data-legend-width="93">
+            <rect x="40" y="727" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
+            <text x="62" y="736" class="t-muted" font-size="10" font-weight="500">Frontend</text>
           </g>
-          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Backend" data-legend-x="155" data-legend-baseline="966" data-legend-width="87">
-            <rect x="155" y="957" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
-            <text x="177" y="966" class="t-muted" font-size="10" font-weight="500">Backend</text>
+          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Backend" data-legend-x="155" data-legend-baseline="736" data-legend-width="87">
+            <rect x="155" y="727" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
+            <text x="177" y="736" class="t-muted" font-size="10" font-weight="500">Backend</text>
           </g>
-          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="Base de datos" data-legend-x="264" data-legend-baseline="966" data-legend-width="124">
-            <rect x="264" y="957" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
-            <text x="286" y="966" class="t-muted" font-size="10" font-weight="500">Base de datos</text>
+          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="Base de datos" data-legend-x="264" data-legend-baseline="736" data-legend-width="124">
+            <rect x="264" y="727" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
+            <text x="286" y="736" class="t-muted" font-size="10" font-weight="500">Base de datos</text>
           </g>
-          <g data-legend-semantic-kind="cloud" data-legend-kind="cloud" data-legend-label="Nube" data-legend-x="410" data-legend-baseline="966" data-legend-width="68">
-            <rect x="410" y="957" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/>
-            <text x="432" y="966" class="t-muted" font-size="10" font-weight="500">Nube</text>
+          <g data-legend-semantic-kind="cloud" data-legend-kind="cloud" data-legend-label="Nube" data-legend-x="410" data-legend-baseline="736" data-legend-width="68">
+            <rect x="410" y="727" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/>
+            <text x="432" y="736" class="t-muted" font-size="10" font-weight="500">Nube</text>
           </g>
-          <g data-legend-semantic-kind="security" data-legend-kind="security" data-legend-label="Seguridad" data-legend-x="500" data-legend-baseline="966" data-legend-width="99">
-            <rect x="500" y="957" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
-            <text x="522" y="966" class="t-muted" font-size="10" font-weight="500">Seguridad</text>
+          <g data-legend-semantic-kind="security" data-legend-kind="security" data-legend-label="Seguridad" data-legend-x="500" data-legend-baseline="736" data-legend-width="99">
+            <rect x="500" y="727" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
+            <text x="522" y="736" class="t-muted" font-size="10" font-weight="500">Seguridad</text>
           </g>
-          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="Externo" data-legend-x="621" data-legend-baseline="966" data-legend-width="87">
-            <rect x="621" y="957" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
-            <text x="643" y="966" class="t-muted" font-size="10" font-weight="500">Externo</text>
+          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="Externo" data-legend-x="621" data-legend-baseline="736" data-legend-width="87">
+            <rect x="621" y="727" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
+            <text x="643" y="736" class="t-muted" font-size="10" font-weight="500">Externo</text>
           </g>
         </g>
       </svg>
@@ -6724,27 +6739,36 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="card">
         <div class="card-header">
           <div class="card-dot cyan"></div>
-          <h3>Canales</h3>
+          <h3>Alcance del MVP</h3>
         </div>
         <ul>
-          <li>SSE del núcleo al navegador</li>
-          <li>POST para plan, apply y explain</li>
-          <li>Sin WebSocket</li>
-          <li>ssh -L apunta al núcleo de otra máquina</li>
+          <li>Métricas: CPU, RAM, disco y procesos; VRAM queda para después</li>
+          <li>SO: Linux, Windows y macOS; macOS se prueba en runner</li>
+          <li>Tiempo real solo por SSE hacia la UI local; Deska no recibe SSE ni sockets</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot emerald"></div>
-          <h3>Acceso</h3>
+          <h3>Recomendaciones</h3>
         </div>
         <ul>
-          <li>Emparejamiento de un solo uso, sesión revocable</li>
-          <li>Caduca a 30 días sin uso</li>
-          <li>Cookie HttpOnly: decisión nuestra</li>
-          <li>Bind 127.0.0.1 por defecto</li>
-          <li>0.0.0.0 solo con --lan</li>
+          <li>Umbral: caché o instalador mayor a 500 MB</li>
+          <li>Riesgo y beneficio en una frase, con Ver detalle</li>
+          <li>Aviso de consecuencias con psutil open_files() y children(); solo lo abierto ahora</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot amber"></div>
+          <h3>Cuarentena</h3>
+        </div>
+        <ul>
+          <li>Instaladores, archivos grandes de Descargas y cachés de lista blanca</li>
+          <li>La persona la vacía a mano; nunca se borra sola</li>
+          <li>Restauración con un comando</li>
         </ul>
       </div>
 
@@ -6754,13 +6778,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <h3>No verificado</h3>
         </div>
         <ul>
-          <li>Token en el handshake</li>
-          <li>Interfaz del modo web sin host</li>
-          <li>Relay de T3 Connect</li>
-          <li>Deska llamando a 127.0.0.1</li>
-          <li>CLIs de terceros en Deska</li>
-          <li>SSE a través de ssh -L</li>
-          <li>Latencia de claude -p</li>
+          <li>Que el agente de Deska lea la máquina al pulsar Analizar</li>
+          <li>Que la respuesta llegue en menos de 30 s</li>
+          <li>agent es incompatible con network y exige sdk 8</li>
         </ul>
       </div>
     </div>
