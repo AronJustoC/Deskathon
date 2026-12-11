@@ -1,0 +1,80 @@
+{
+  "docs/adr/adr.py": {
+    "mtime": 1796978360.4672203,
+    "seen": 1797007662.2532392,
+    "ast_hash": "11f1894c8b9fe655e431369a8f02bc1f",
+    "semantic_hash": "11f1894c8b9fe655e431369a8f02bc1f"
+  },
+  "CLAUDE.md": {
+    "mtime": 1797007492.946855,
+    "seen": 1797007662.2532446,
+    "ast_hash": "ccfc95016780a575f5ff96190471339f",
+    "semantic_hash": "ccfc95016780a575f5ff96190471339f"
+  },
+  "README.md": {
+    "mtime": 1796978322.453288,
+    "seen": 1797007662.2532475,
+    "ast_hash": "e159905be7810b15d6bc40ad84d35c4e",
+    "semantic_hash": "e159905be7810b15d6bc40ad84d35c4e"
+  },
+  "docs/README.md": {
+    "mtime": 1797007492.9468968,
+    "seen": 1797007662.253249,
+    "ast_hash": "0aa48665514597e25dca3a14b91d55fa",
+    "semantic_hash": "0aa48665514597e25dca3a14b91d55fa"
+  },
+  "docs/adr/0001-foros-vs-reels.md": {
+    "mtime": 1797007492.9467018,
+    "seen": 1797007662.2532504,
+    "ast_hash": "63ba431c3dcd7e1c39a539d881158986",
+    "semantic_hash": "63ba431c3dcd7e1c39a539d881158986"
+  },
+  "docs/adr/0002-escultura-3d.md": {
+    "mtime": 1797007492.9464834,
+    "seen": 1797007662.2532513,
+    "ast_hash": "d3f92a883413e7b1177223855925dfba",
+    "semantic_hash": "d3f92a883413e7b1177223855925dfba"
+  },
+  "docs/adr/0003-arquitectura-web-backend.md": {
+    "mtime": 1797007492.9466128,
+    "seen": 1797007662.2532525,
+    "ast_hash": "59fc1c3fbd3d2e589f67880b7b84bfc2",
+    "semantic_hash": "59fc1c3fbd3d2e589f67880b7b84bfc2"
+  },
+  "docs/adr/0004-agente-recursos.md": {
+    "mtime": 1796978340.112584,
+    "seen": 1797007662.2532537,
+    "ast_hash": "1b9a94cfd3b4e98fd99a9ed6989e2ff6",
+    "semantic_hash": "1b9a94cfd3b4e98fd99a9ed6989e2ff6"
+  },
+  "docs/adr/0005-companion-local-remoto.md": {
+    "mtime": 1797004739.9619844,
+    "seen": 1797007662.2532547,
+    "ast_hash": "a348eb65a3be04f5827140bce9d0fa7c",
+    "semantic_hash": "a348eb65a3be04f5827140bce9d0fa7c"
+  },
+  "docs/adr/0006-stack-frontend-escalable.md": {
+    "mtime": 1797007492.946793,
+    "seen": 1797007662.2532554,
+    "ast_hash": "8d44bbfccb34eb9f5b7c765a74ec4986",
+    "semantic_hash": "8d44bbfccb34eb9f5b7c765a74ec4986"
+  },
+  "docs/adr/0007-arquitectura-tipo-t3.md": {
+    "mtime": 1797007492.9463973,
+    "seen": 1797007662.2532566,
+    "ast_hash": "e9e0543c4b1300d81b7990641097d474",
+    "semantic_hash": "e9e0543c4b1300d81b7990641097d474"
+  },
+  "docs/adr/README.md": {
+    "mtime": 1797007492.967507,
+    "seen": 1797007662.2532578,
+    "ast_hash": "6761e42bc6e7c125f12fd10d2a1b8ff2",
+    "semantic_hash": "6761e42bc6e7c125f12fd10d2a1b8ff2"
+  },
+  "docs/adr/plantilla.md": {
+    "mtime": 1796978365.613178,
+    "seen": 1797007801.798372,
+    "ast_hash": "4994d7e1531347267c42be5fb69ce268",
+    "semantic_hash": "4994d7e1531347267c42be5fb69ce268"
+  }
+}
