@@ -12,7 +12,7 @@ Base: `docs/adr/0004-agente-recursos.md` (idea del agente), `docs/plataforma-des
 
 ## Contexto
 
-El companion mide CPU, RAM, VRAM, disco y procesos en la máquina del usuario, y recomienda qué liberar. El panel de Deska no puede hacer esas mediciones. Hay que decidir dónde corre el companion en el MVP y cómo se conectará después a servidores remotos, sin rehacer el código.
+El companion mide CPU, RAM, disco y procesos en la máquina del usuario (VRAM fuera del MVP, ADR 0008), y recomienda qué liberar. El panel de Deska no puede hacer esas mediciones. Hay que decidir dónde corre el companion en el MVP y cómo se conectará después a servidores remotos, sin rehacer el código.
 
 El plazo es el sábado 12 de diciembre (12:00 p.m. según `informacion-elemental.md`; el cronograma de la agenda dice 1:00 p.m.). Son dos personas.
 
@@ -55,7 +55,7 @@ El plazo es el sábado 12 de diciembre (12:00 p.m. según `informacion-elemental
 - Por verificar:
   - Si el panel de Deska (HTTPS) puede llamar a `127.0.0.1` sin bloqueo de contenido mixto o de red privada del navegador. Cambia cómo se conectan panel y companion.
   - Mapeo proceso a programa en Windows (servicios, svchost): frágil, medir antes de prometerlo.
-  - VRAM: psutil no la mide. Usar `nvidia-smi`, `amd-smi`, PDH en Windows o `fdinfo` en Linux, según el hardware.
+  - VRAM: fuera del MVP (ADR 0008). Post-MVP: psutil no la mide; requiere herramientas por fabricante.
   - Lista protegida de procesos críticos antes de cualquier `apply`.
 
 ## Relacionados

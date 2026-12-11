@@ -6,7 +6,7 @@ Estado: 2026-12-11. Se entiende sin leer los ADR. "No verificado" = sin comproba
 
 Una máquina (laptop o servidor) se vuelve lenta y la persona no sabe por qué. El companion:
 
-- **Mide** CPU, RAM, VRAM, disco y procesos.
+- **Mide** CPU, RAM, disco y procesos. VRAM fuera del MVP (ADR 0008).
 - **Recomienda** qué liberar, con riesgo y beneficio, y explica el porqué en lenguaje natural.
 - **Ejecuta la persona**, con un clic y tras ver la lista exacta. El agente nunca borra: mueve a cuarentena (`~/.deska-cuarentena/<fecha>/`) con registro JSON y restauración.
 
@@ -23,7 +23,7 @@ Protegido: PID 1, servicios del sistema, `~/.ssh`, `~/.claude`, `~/.codex`, repo
 - **SSE + POST, sin WebSocket.** Razón: snapshot cada 1 a 2 s y pocas acciones; `EventSource` reconecta solo y autentica por cookie. T3 usa WebSocket por su RPC intenso. Se reabre si entra terminal en vivo.
 - **Rutas:** `GET /api/snapshot`, `GET /api/stream` (SSE), `POST /api/plan`, `POST /api/apply`, `POST /api/explain`. Contrato de datos `report@1` (Pydantic, `machine_id`, `report_id`).
 - **Frontend React + Vite**, build estático `dist/` servido por el mismo núcleo. No ejecuta comandos ni lee archivos: solo llama a la API. Next.js queda fuera.
-- **Sensores:** psutil; VRAM con `nvidia-smi`, `amd-smi`, PDH (Windows) o `fdinfo` (Linux); sin GPU compatible, "no disponible".
+- **Sensores:** psutil. VRAM fuera del MVP (ADR 0008).
 - **Puente con IA:** el núcleo llama `claude -p --output-format stream-json` por `subprocess`, sin `shell=True`. Entrada: el snapshot. Salida: la explicación. Sin sesión persistente: si el CLI falla, la recomendación por reglas sigue visible.
 - **Panel de Deska:** JS puro, sin build. Recibe datos por JSON exportado o pegado y declara `agent.actions` (`read`/`write`, hasta 16; fuente MCP en `deska-paneles.md`). Habla con Deska por `window.deska`, con `postMessage` como puente del SDK (no detallado en `deska-paneles.md`). Sandbox sin sockets ni procesos locales: previo, según `deska-paneles.md`; no verificado para `127.0.0.1`.
 - **Collector remoto: descartado para el sábado.**
@@ -63,7 +63,7 @@ No verificado:
 - Si el panel de Deska puede llamar a `127.0.0.1`.
 - Si Deska ejecuta CLIs de terceros como agentes.
 - `claude -p` en la máquina de la demo.
-- VRAM por fabricante y SO; servicios en Linux/macOS; bundle con build en Deska.
+- Servicios en Linux/macOS; bundle con build en Deska.
 
 ## 6. Plazo y alcance del sábado
 
