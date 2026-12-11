@@ -1,0 +1,26 @@
+# Registro de decisiones (ADR)
+
+Cada decisión de producto o arquitectura vive aquí como un ADR numerado, con fecha y estado.
+
+## Reglas
+
+- Un ADR nuevo: `python3 docs/adr/adr.py --new "Título"`. Llena `Contexto`, `Decisión` y `Alternativas`.
+- Relaciones: el campo `relacionados` del front matter es la fuente de verdad. La columna "Referenciado por" se calcula sola.
+- Un ADR no se borra. Si cambia, pasa a `reemplazada` y el nuevo ADR lo referencia.
+- Antes de cerrar un cambio: `python3 docs/adr/adr.py --check`, luego `python3 docs/adr/adr.py --index`.
+- Fechas en formato `YYYY-MM-DD`. El orden cronológico sale de la fecha y, en el mismo día, del número.
+
+Estados: `propuesta`, `aceptada`, `reemplazada`, `rechazada`.
+
+Las fuentes que sustentan cada ADR están en su propio archivo (sección "Base").
+
+## Índice cronológico
+
+<!-- adr-index:start -->
+| ADR | Fecha | Estado | Título | Relacionados | Referenciado por |
+|---|---|---|---|---|---|
+| [0001](0001-foros-vs-reels.md) | 2026-12-10 | aceptada | Decisión: editor de foros vs creador de reels como panel de Deska | — | 0002, 0003 |
+| [0002](0002-escultura-3d.md) | 2026-12-10 | aceptada | Decisión: entorno de escultura 3D como panel de Deska | 0001 | — |
+| [0003](0003-arquitectura-web-backend.md) | 2026-12-10 | aceptada | Decisión: Next.js + backend independiente, y cómo se integra con Deska | 0001 | 0004 |
+| [0004](0004-agente-recursos.md) | 2026-12-11 | propuesta | Decisión: agente de optimización de recursos | 0003 | — |
+<!-- adr-index:end -->
