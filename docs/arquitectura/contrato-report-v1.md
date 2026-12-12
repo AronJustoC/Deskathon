@@ -183,7 +183,7 @@ Salida:
 
 Entrada: `{ "id_cuarentena": "q-001" }`.
 
-Salida: `{ "id_cuarentena": "q-001", "ruta_restaurada": "/home/aron/.cache/pip" }`.
+Salida: `{ "id_cuarentena": "q-001", "ruta_restaurada": "/home/aron/.cache/pip" }`. Si `id_cuarentena` no existe, responde 404 con código `elemento_no_encontrado`.
 
 ### GET `/api/v1/quarantine`
 

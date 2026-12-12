@@ -78,6 +78,7 @@ class QuarantineSalida(_Cuerpo):
 
 class CodigoError(StrEnum):
     PLAN_NO_ENCONTRADO = "plan_no_encontrado"
+    ELEMENTO_NO_ENCONTRADO = "elemento_no_encontrado"
     RUTA_PROTEGIDA = "ruta_protegida"
     ACCION_NO_CONFIRMADA = "accion_no_confirmada"
     ACCESO_DENEGADO = "acceso_denegado"

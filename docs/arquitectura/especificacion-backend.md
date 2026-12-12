@@ -74,7 +74,7 @@ AnalyzeSystem, BuildPlan, ApplyPlan, RestoreItem, ListQuarantine.
 {"error": {"codigo": "plan_no_encontrado", "mensaje": "...", "detalle": {}}}
 ```
 
-**[nuestra]** Los 6 códigos son decisión nuestra, no solo `accion_no_confirmada`: `plan_no_encontrado`, `ruta_protegida`, `accion_no_confirmada`, `acceso_denegado`, `fuera_de_disco`, `no_implementado`.
+**[nuestra]** Los 7 códigos son decisión nuestra, no solo `accion_no_confirmada`: `plan_no_encontrado`, `elemento_no_encontrado`, `ruta_protegida`, `accion_no_confirmada`, `acceso_denegado`, `fuera_de_disco`, `no_implementado`.
 
 **[nuestra]** `apply` sin `confirmar: true` pasa de "400 sin cuerpo definido" a `accion_no_confirmada`. Fallo parcial: un elemento con error va en `resultados` con `estado: error`; la respuesta global sigue siendo 200.
 

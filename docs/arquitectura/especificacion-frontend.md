@@ -66,7 +66,7 @@ Sin router. Una página.
 
 ## 7. Errores
 
-- Mapa fijo `codigo` → mensaje en `textos/es.ts`: `plan_no_encontrado`, `ruta_protegida`, `accion_no_confirmada`, `acceso_denegado`, `fuera_de_disco`, `no_implementado`.
+- Mapa fijo `codigo` → mensaje en `textos/es.ts`: `plan_no_encontrado`, `elemento_no_encontrado`, `ruta_protegida`, `accion_no_confirmada`, `acceso_denegado`, `fuera_de_disco`, `no_implementado`.
 - Formato esperado: `{"error": {"codigo", "mensaje", "detalle"}}`. El `mensaje` del servidor no se muestra.
 - 401: pantalla "Vuelve a abrir el panel desde la terminal".
 - Error de red: "No hay conexión con el companion" y botón reintentar manual.

@@ -16,6 +16,7 @@ from companion.contract.api_v1 import (
 
 CODIGOS = [
     "plan_no_encontrado",
+    "elemento_no_encontrado",
     "ruta_protegida",
     "accion_no_confirmada",
     "acceso_denegado",
@@ -34,7 +35,7 @@ def test_apply_con_confirmar_true_valida():
     assert entrada.confirmar is True
 
 
-def test_codigo_error_tiene_los_seis_codigos():
+def test_codigo_error_tiene_los_siete_codigos():
     assert sorted(c.value for c in CodigoError) == sorted(CODIGOS)
 
 
