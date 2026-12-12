@@ -268,24 +268,26 @@ export default function App() {
               </div>
             </section>
 
-            <section
-              id="cuarentena"
-              aria-labelledby="zona-cuarentena"
-              className="space-y-5"
-            >
-              <ZonaCabecera
-                id="zona-cuarentena"
-                icono={ShieldCheck}
-                titulo={textos.nav.cuarentena}
-                descripcion={etZonas.cuarentena_desc}
-              />
-              <div className={TARJETA_ZONA}>
-                <Cuarentena
-                  datos={cuarentena}
-                  onRestaurado={() => void actualizarTrasCambio()}
+            {recurso === "disco" && (
+              <section
+                id="cuarentena"
+                aria-labelledby="zona-cuarentena"
+                className="space-y-5"
+              >
+                <ZonaCabecera
+                  id="zona-cuarentena"
+                  icono={ShieldCheck}
+                  titulo={textos.nav.cuarentena}
+                  descripcion={etZonas.cuarentena_desc}
                 />
-              </div>
-            </section>
+                <div className={TARJETA_ZONA}>
+                  <Cuarentena
+                    datos={cuarentena}
+                    onRestaurado={() => void actualizarTrasCambio()}
+                  />
+                </div>
+              </section>
+            )}
           </>
         )}
 
