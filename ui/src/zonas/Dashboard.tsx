@@ -267,9 +267,7 @@ function Procesos({
   const visibles = todos ? top : top?.slice(0, TOP_VISIBLES);
 
   let cuerpo: ReactNode;
-  if (recurso === "disco") {
-    cuerpo = <NoDisponible />;
-  } else if (!visibles || visibles.length === 0) {
+  if (!visibles || visibles.length === 0) {
     cuerpo = <p className="text-[15px] text-[#6B6B80]">{t.sin_procesos}</p>;
   } else {
     cuerpo = (
@@ -315,7 +313,7 @@ function Procesos({
         )}
       </div>
       {cuerpo}
-      {recurso !== "disco" && top && top.length > TOP_VISIBLES && (
+      {top && top.length > TOP_VISIBLES && (
         <button
           type="button"
           aria-expanded={todos}
@@ -387,9 +385,6 @@ function Reparto({
           </ul>
         </>
       )}
-      <p className="text-[14px] text-[#9A9AAE]">
-        {t.desglose}: {t.no_disponible}
-      </p>
     </Panel>
   );
 }
@@ -604,10 +599,20 @@ export function Dashboard({
           titulo={etZonas.consumo_titulo}
           descripcion={etZonas.consumo_desc}
         />
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)]">
-          <Procesos informe={informe} recurso={recurso} enVivo={enVivo} />
+        {/* Procesos solo existen para ram/cpu; Recomendacion (archivos) solo para disco. */}
+        <div
+          className={cn(
+            "grid gap-4",
+            recurso === "disco"
+              ? "lg:grid-cols-2"
+              : "lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]",
+          )}
+        >
+          {recurso !== "disco" && (
+            <Procesos informe={informe} recurso={recurso} enVivo={enVivo} />
+          )}
           <Reparto informe={informe} recurso={recurso} />
-          <Recomendacion informe={informe} />
+          {recurso === "disco" && <Recomendacion informe={informe} />}
         </div>
         <Panel className="space-y-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -648,17 +653,19 @@ export function Dashboard({
         </Panel>
       </div>
 
-      <div className="space-y-6">
-        <ZonaCabecera
-          id="zona-accion"
-          icono={Sparkle}
-          titulo={etZonas.accion_titulo}
-          descripcion={etZonas.accion_desc}
-        />
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <TarjetasAccion informe={informe} />
+      {recurso === "disco" && (
+        <div className="space-y-6">
+          <ZonaCabecera
+            id="zona-accion"
+            icono={Sparkle}
+            titulo={etZonas.accion_titulo}
+            descripcion={etZonas.accion_desc}
+          />
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <TarjetasAccion informe={informe} />
+          </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }

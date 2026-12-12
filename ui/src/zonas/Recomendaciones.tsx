@@ -260,50 +260,56 @@ export function Recomendaciones({
       m.includes(id) ? m.filter((x) => x !== id) : [...m, id],
     );
 
+  // ram/cpu sin recomendaciones propias: la sección no aparece.
+  // Disco conserva su estado vacío ("t.vacio"), que sí le pertenece.
+  if (recurso !== "disco" && sistemaVisible.length === 0) return null;
+
   return (
     <section className="space-y-10">
-      <div className="space-y-5">
-        <header className="flex items-center justify-between gap-3">
-          <h3 className="font-semibold text-[#1F1F2E] text-[17px] tracking-[-0.01em]">
-            {t.titulo}
-          </h3>
-          {visibles.length > 0 && (
-            <span className="rounded-full bg-[#FF6B3D]/12 px-3 py-1 font-medium text-[#C2410C] text-xs">
-              {visibles.length}
-            </span>
+      {recurso === "disco" && (
+        <div className="space-y-5">
+          <header className="flex items-center justify-between gap-3">
+            <h3 className="font-semibold text-[#1F1F2E] text-[17px] tracking-[-0.01em]">
+              {t.titulo}
+            </h3>
+            {visibles.length > 0 && (
+              <span className="rounded-full bg-[#FF6B3D]/12 px-3 py-1 font-medium text-[#C2410C] text-xs">
+                {visibles.length}
+              </span>
+            )}
+          </header>
+          {visibles.length === 0 ? (
+            sistemaVisible.length === 0 && (
+              <p className="text-[#6B6B80] text-sm">{t.vacio}</p>
+            )
+          ) : (
+            <>
+              <ul className="grid gap-4 md:grid-cols-2">
+                {visibles.map((rec) => (
+                  <Elemento
+                    key={rec.id}
+                    rec={rec}
+                    razon={
+                      noDisponible[`recomendaciones[${rec.id}].consecuencias`]
+                    }
+                    marcada={marcadas.includes(rec.id)}
+                    alMarcar={() => alternar(rec.id)}
+                  />
+                ))}
+              </ul>
+              <div className="flex justify-end">
+                <Button
+                  className="rounded-full bg-[#1C1C22] px-6 text-white hover:bg-[#33333D] disabled:opacity-40"
+                  disabled={marcadas.length === 0}
+                  onClick={() => onMover(marcadas)}
+                >
+                  {t.mover_a_cuarentena}
+                </Button>
+              </div>
+            </>
           )}
-        </header>
-        {visibles.length === 0 ? (
-          sistemaVisible.length === 0 && (
-            <p className="text-[#6B6B80] text-sm">{t.vacio}</p>
-          )
-        ) : (
-          <>
-            <ul className="grid gap-4 md:grid-cols-2">
-              {visibles.map((rec) => (
-                <Elemento
-                  key={rec.id}
-                  rec={rec}
-                  razon={
-                    noDisponible[`recomendaciones[${rec.id}].consecuencias`]
-                  }
-                  marcada={marcadas.includes(rec.id)}
-                  alMarcar={() => alternar(rec.id)}
-                />
-              ))}
-            </ul>
-            <div className="flex justify-end">
-              <Button
-                className="rounded-full bg-[#1C1C22] px-6 text-white hover:bg-[#33333D] disabled:opacity-40"
-                disabled={marcadas.length === 0}
-                onClick={() => onMover(marcadas)}
-              >
-                {t.mover_a_cuarentena}
-              </Button>
-            </div>
-          </>
-        )}
-      </div>
+        </div>
+      )}
       {sistemaVisible.length > 0 && (
         <section aria-label={etSistema.titulo} className="space-y-5">
           <h3 className="font-semibold text-[#1F1F2E] text-lg tracking-[-0.02em]">
