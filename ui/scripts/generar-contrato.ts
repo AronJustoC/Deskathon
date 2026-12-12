@@ -10,6 +10,7 @@ const salida = path.resolve(import.meta.dirname, "../src/contrato");
 // archivo de entrada -> archivo de salida; el raíz de report_v1 se exporta como ReportV1 (su title)
 const contratos = [
   ["report_v1.schema.json", "report_v1.ts"],
+  ["analisis_v1.schema.json", "analisis_v1.ts"],
   ["api_v1.schema.json", "api_v1.ts"],
 ] as const;
 

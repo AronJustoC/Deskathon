@@ -6,6 +6,9 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal, Protocol
 
+from companion.contract.analisis_v1 import PropuestaAgente
+from companion.contract.report_v1 import ReportV1
+
 OrigenCandidato = Literal["cache", "descargas"]
 
 
@@ -178,3 +181,13 @@ class QuarantinePort(Protocol):
     def restaurar(self, id_cuarentena: str) -> str: ...
 
     def listar(self) -> list[EntradaCuarentena]: ...
+
+
+@dataclass(frozen=True)
+class RespuestaAgente:
+    propuestas: list[PropuestaAgente]
+    error: str | None = None
+
+
+class AnalisisAgentePort(Protocol):
+    def analizar(self, snapshot: ReportV1) -> RespuestaAgente: ...
