@@ -43,7 +43,8 @@ Estado: 2026-12-11. Contrato de datos entre el núcleo y la UI. Se cambia solo p
 
 - Umbral de recomendación: 500 MB para cachés, instaladores y archivos grandes de Descargas (decisión 15 de 0008).
 - Cuarentena: nunca se borra sola; la persona la vacía a mano (decisión 8). Lo liberado se muestra como "en cuarentena", no como libre.
-- Cada campo puede ser `null`. Si lo es, `no_disponible` lleva la razón con la ruta del campo como clave (p. ej. macOS sin ciertos datos).
+- No pueden ser `null`: `schema`, `generado_en`, `machine_id`, `report_id`, `so` y `no_disponible`. Tampoco `pid` y `nombre` de `procesos.top[]`, `procesos_abiertos[]` y `programas[]`, ni `id`, `tipo`, `ruta`, `tamano_bytes`, `riesgo`, `beneficio_texto` y `riesgo_texto` de `recomendaciones[]`. Motivo: un informe sin identidad no se puede ubicar.
+- El resto de campos puede ser `null`. Si lo es, `no_disponible` lleva la razón con la ruta del campo como clave (p. ej. macOS sin ciertos datos).
 - `machine_id` se genera una vez y se guarda como UUID local; no sale de psutil.
 - `open_files()` puede dar `AccessDenied` en macOS y Linux con procesos ajenos: el campo queda `null` y `no_disponible` lleva la razón `"acceso_denegado"`.
 - `open_files()` lista archivos, no carpetas: para cachés la coincidencia es por prefijo de ruta.
