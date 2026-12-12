@@ -1,5 +1,16 @@
 {
   "$defs": {
+    "Accion": {
+      "enum": [
+        "renice",
+        "cerrar_proceso",
+        "reiniciar_padre",
+        "activar_zram",
+        "solo_informar"
+      ],
+      "title": "Accion",
+      "type": "string"
+    },
     "Consecuencias": {
       "properties": {
         "procesos_abiertos": {
@@ -148,6 +159,18 @@
       "title": "Disco",
       "type": "object"
     },
+    "Metrica": {
+      "enum": [
+        "uss_bytes",
+        "cpu_porcentaje_nucleo",
+        "swap_porcentaje",
+        "ram_porcentaje",
+        "psi_some_avg60",
+        "psi_full_avg60"
+      ],
+      "title": "Metrica",
+      "type": "string"
+    },
     "ProcesoAbierto": {
       "properties": {
         "nombre": {
@@ -164,6 +187,37 @@
         "nombre"
       ],
       "title": "ProcesoAbierto",
+      "type": "object"
+    },
+    "ProcesoSistema": {
+      "properties": {
+        "create_time": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Create Time"
+        },
+        "nombre": {
+          "title": "Nombre",
+          "type": "string"
+        },
+        "pid": {
+          "title": "Pid",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pid",
+        "nombre",
+        "create_time"
+      ],
+      "title": "ProcesoSistema",
       "type": "object"
     },
     "ProcesoTop": {
@@ -340,6 +394,95 @@
       "title": "Recomendacion",
       "type": "object"
     },
+    "RecomendacionSistema": {
+      "properties": {
+        "accion": {
+          "$ref": "#/$defs/Accion"
+        },
+        "beneficio_texto": {
+          "title": "Beneficio Texto",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "metrica": {
+          "$ref": "#/$defs/Metrica"
+        },
+        "pid_padre": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Pid Padre"
+        },
+        "proceso": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProcesoSistema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reversible": {
+          "title": "Reversible",
+          "type": "boolean"
+        },
+        "riesgo": {
+          "$ref": "#/$defs/Riesgo"
+        },
+        "riesgo_texto": {
+          "title": "Riesgo Texto",
+          "type": "string"
+        },
+        "tipo": {
+          "$ref": "#/$defs/TipoSistema"
+        },
+        "umbral": {
+          "title": "Umbral",
+          "type": "number"
+        },
+        "valor": {
+          "title": "Valor",
+          "type": "number"
+        },
+        "ventana_s": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ventana S"
+        }
+      },
+      "required": [
+        "id",
+        "tipo",
+        "proceso",
+        "pid_padre",
+        "metrica",
+        "valor",
+        "umbral",
+        "ventana_s",
+        "accion",
+        "reversible",
+        "riesgo",
+        "beneficio_texto",
+        "riesgo_texto"
+      ],
+      "title": "RecomendacionSistema",
+      "type": "object"
+    },
     "Riesgo": {
       "enum": [
         "bajo",
@@ -365,6 +508,20 @@
         "archivo_grande"
       ],
       "title": "Tipo",
+      "type": "string"
+    },
+    "TipoSistema": {
+      "enum": [
+        "memoria_proceso",
+        "cpu_sostenida",
+        "segundo_plano",
+        "proceso_zombi",
+        "swap_alto",
+        "riesgo_oom",
+        "presion_memoria",
+        "presion_cpu"
+      ],
+      "title": "TipoSistema",
       "type": "string"
     }
   },
@@ -449,6 +606,21 @@
         }
       ],
       "title": "Recomendaciones"
+    },
+    "recomendaciones_sistema": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/RecomendacionSistema"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Recomendaciones Sistema"
     },
     "report_id": {
       "format": "uuid",
