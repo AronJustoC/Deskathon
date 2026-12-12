@@ -1,6 +1,6 @@
-import { useState } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ReportV1 } from "../src/contrato/report_v1";
 import type { Recurso } from "../src/lib/recursos";
@@ -10,6 +10,18 @@ import fixture from "./fixtures/report.json";
 
 const informe = ReportV1.parse(fixture);
 afterEach(cleanup);
+
+function Envoltorio() {
+  const [recurso, setRecurso] = useState<Recurso>("ram");
+  return (
+    <Dashboard
+      informe={informe}
+      onAnalizar={() => {}}
+      recurso={recurso}
+      onElegirRecurso={setRecurso}
+    />
+  );
+}
 
 describe("Dashboard", () => {
   it("muestra el % de CPU, un proceso y la hora de la lectura", () => {
@@ -92,17 +104,6 @@ describe("Dashboard", () => {
   });
 
   it("cambiar de recurso con los radios actualiza la lista de procesos", async () => {
-    function Envoltorio() {
-      const [recurso, setRecurso] = useState<Recurso>("ram");
-      return (
-        <Dashboard
-          informe={informe}
-          onAnalizar={() => {}}
-          recurso={recurso}
-          onElegirRecurso={setRecurso}
-        />
-      );
-    }
     render(<Envoltorio />);
     await userEvent.click(screen.getByRole("radio", { name: /Procesador/ }));
     expect(screen.getByText(textos.dashboard.usando.cpu)).toBeInTheDocument();
