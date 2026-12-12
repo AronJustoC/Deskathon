@@ -55,6 +55,15 @@ def test_analisis_sin_consentimiento_400() -> None:
     assert agente.snapshots == []
 
 
+def test_analisis_consentimiento_ausente_o_no_booleano_400() -> None:
+    agente = AgenteFalso(RespuestaAgente(propuestas=[]))
+    c = _cliente(agente)
+    assert c.post("/api/v1/analisis", json={"harness": "falso"}).status_code == 400
+    assert _post(c, consentimiento="true").status_code == 400
+    assert _post(c, consentimiento=1).status_code == 400
+    assert agente.snapshots == []
+
+
 def test_analisis_harness_desconocido_404() -> None:
     agente = AgenteFalso(RespuestaAgente(propuestas=[]))
     r = _post(_cliente(agente), harness="nada", consentimiento=True)

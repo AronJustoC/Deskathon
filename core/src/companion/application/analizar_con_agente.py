@@ -13,7 +13,14 @@ from companion.contract.analisis_v1 import PropuestaAgente
 from companion.contract.report_v1 import Accion, ReportV1
 
 # Rutas de usuario (Linux/Windows): nunca salen hacia el agente.
-_RUTA_USUARIO = re.compile(r"(?:/home/|[A-Za-z]:\\+Users)[^\s\"',;)]*", re.IGNORECASE)
+_RUTA_USUARIO = re.compile(
+    r"(?:/home/|/root/|/Users/|/tmp/|[A-Za-z]:\\+Users)[^\s\"',;)]*", re.IGNORECASE
+)
+
+
+def ocultar_rutas(texto: str) -> str:
+    """Sustituye rutas de usuario o temporales por [ruta]."""
+    return _RUTA_USUARIO.sub("[ruta]", texto)
 
 
 def _contexto(snapshot: ReportV1) -> dict[str, Any]:
@@ -79,7 +86,7 @@ def construir_prompt(snapshot: ReportV1) -> str:
         "- orden: entero >= 1, 1 es la más urgente.\n"
         f"Snapshot:\n{datos}"
     )
-    return _RUTA_USUARIO.sub("[ruta]", prompt)
+    return ocultar_rutas(prompt)
 
 
 def _extraer_json(texto: str) -> dict[str, Any] | None:

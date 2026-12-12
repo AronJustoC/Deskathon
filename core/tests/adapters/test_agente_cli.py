@@ -156,7 +156,7 @@ def test_ejecutar_cli_returncode_trunca_stderr(monkeypatch: pytest.MonkeyPatch) 
     assert capturado["shell"] is False
     assert capturado["input"] == "x"
     env = capturado["env"]
-    assert isinstance(env, dict) and set(env) <= {"PATH", "HOME", "LANG"}
+    assert isinstance(env, dict) and set(env) <= set(agente_cli._ENV_PERMITIDO)
 
 
 def test_ejecutar_cli_real_devuelve_stdout() -> None:

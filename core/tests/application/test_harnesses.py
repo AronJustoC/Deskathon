@@ -6,7 +6,6 @@ from companion.adapters.agente_agy import AdaptadorAgy
 from companion.adapters.agente_cli import AdaptadorClaude
 from companion.adapters.agente_codex import AdaptadorCodex
 from companion.adapters.agente_gemini import AdaptadorGemini
-from companion.adapters.agente_opencode import AdaptadorOpencode
 from companion.application.harnesses import REGISTRO, detectar
 
 
@@ -14,7 +13,6 @@ def test_registro_con_los_cinco_harness() -> None:
     assert REGISTRO == {
         "claude": AdaptadorClaude,
         "codex": AdaptadorCodex,
-        "opencode": AdaptadorOpencode,
         "gemini": AdaptadorGemini,
         "agy": AdaptadorAgy,
     }

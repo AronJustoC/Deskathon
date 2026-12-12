@@ -8,7 +8,6 @@ from companion.adapters.agente_agy import AdaptadorAgy
 from companion.adapters.agente_cli import AdaptadorClaude
 from companion.adapters.agente_codex import AdaptadorCodex
 from companion.adapters.agente_gemini import AdaptadorGemini
-from companion.adapters.agente_opencode import AdaptadorOpencode
 from companion.application.ports import AnalisisAgentePort
 
 Fabrica = Callable[[], AnalisisAgentePort]
@@ -17,7 +16,6 @@ Fabrica = Callable[[], AnalisisAgentePort]
 REGISTRO: dict[str, Fabrica] = {
     "claude": AdaptadorClaude,
     "codex": AdaptadorCodex,
-    "opencode": AdaptadorOpencode,
     "gemini": AdaptadorGemini,
     "agy": AdaptadorAgy,
 }

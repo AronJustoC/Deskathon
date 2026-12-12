@@ -91,7 +91,8 @@ class HarnessSalida(BaseModel):
 
 class AnalisisEntrada(BaseModel):
     harness: str
-    consentimiento: bool
+    # Sin tipo estricto: cualquier valor distinto de true (ausente, "true", 1) da 400, no 422.
+    consentimiento: object = None
 
 
 class ApiError(Exception):

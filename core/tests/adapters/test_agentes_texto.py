@@ -7,15 +7,13 @@ from companion.adapters.agente_agy import AdaptadorAgy
 from companion.adapters.agente_cli import AdaptadorTexto, ErrorAgente, ejecutar_cli
 from companion.adapters.agente_codex import AdaptadorCodex
 from companion.adapters.agente_gemini import AdaptadorGemini
-from companion.adapters.agente_opencode import AdaptadorOpencode
 
 ADAPTADORES: list[type[AdaptadorTexto]] = [
     AdaptadorCodex,
-    AdaptadorOpencode,
     AdaptadorGemini,
     AdaptadorAgy,
 ]
-_PROMPT_EN_ARGV = {AdaptadorOpencode, AdaptadorAgy}
+_PROMPT_EN_ARGV = {AdaptadorAgy}
 
 
 @pytest.fixture(params=ADAPTADORES, ids=lambda c: c.harness)

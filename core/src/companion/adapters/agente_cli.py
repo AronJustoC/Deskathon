@@ -8,7 +8,11 @@ import re
 import subprocess
 from collections.abc import Callable
 
-from companion.application.analizar_con_agente import construir_prompt, validar_salida
+from companion.application.analizar_con_agente import (
+    construir_prompt,
+    ocultar_rutas,
+    validar_salida,
+)
 from companion.application.ports import RespuestaAgente
 from companion.contract.report_v1 import ReportV1
 
@@ -19,8 +23,22 @@ class ErrorAgente(Exception):
     """Fallo al ejecutar el CLI del agente; el mensaje es el motivo mostrable."""
 
 
+# Solo lo necesario para ejecutar y autenticar los CLI; el resto del entorno no pasa.
+_ENV_PERMITIDO = (
+    "PATH",
+    "HOME",
+    "LANG",
+    "XDG_CONFIG_HOME",
+    "XDG_DATA_HOME",
+    "CODEX_HOME",
+    "GEMINI_API_KEY",
+    "GOOGLE_API_KEY",
+    "OPENAI_API_KEY",
+)
+
+
 def ejecutar_cli(args: list[str], entrada: str, timeout_s: float = 30.0) -> str:
-    env = {k: os.environ[k] for k in ("PATH", "HOME", "LANG") if k in os.environ}
+    env = {k: os.environ[k] for k in _ENV_PERMITIDO if k in os.environ}
     try:
         r = subprocess.run(
             args,
@@ -37,7 +55,8 @@ def ejecutar_cli(args: list[str], entrada: str, timeout_s: float = 30.0) -> str:
     except FileNotFoundError as e:
         raise ErrorAgente(f"no se encontró el ejecutable '{args[0]}'") from e
     if r.returncode != 0:
-        raise ErrorAgente(f"código {r.returncode}: {r.stderr.strip()[:300]}")
+        detalle = ocultar_rutas(r.stderr.strip()[:300])
+        raise ErrorAgente(f"código {r.returncode}: {detalle}")
     return r.stdout
 
 
