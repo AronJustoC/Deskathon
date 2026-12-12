@@ -86,7 +86,7 @@ def crear_app(
     intervalo_stream: float = 2.0,
     dir_ui: Path | None = None,
 ) -> FastAPI:
-    app = FastAPI(title="Companion")
+    app = FastAPI(title="Penguin Ops")
     ultimas_recomendaciones: dict[str, Candidato] = {}
     planes_vigentes: dict[str, PlanGuardado] = {}
 

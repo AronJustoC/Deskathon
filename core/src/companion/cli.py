@@ -1,4 +1,4 @@
-"""Interfaz de línea de comandos para Companion."""
+"""Interfaz de línea de comandos para Penguin Ops."""
 
 from __future__ import annotations
 
