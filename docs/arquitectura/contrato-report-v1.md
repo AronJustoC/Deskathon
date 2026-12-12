@@ -39,6 +39,44 @@ Estado: 2026-12-11. Contrato de datos entre el núcleo y la UI. Se cambia solo p
 | `cuarentena.elementos` | integer | Número de elementos en cuarentena |
 | `no_disponible` | object | Razón por cada campo `null` |
 
+### Recomendaciones de sistema (opcional)
+
+Campo nuevo y opcional, al lado de `recomendaciones[]`. Recomienda acciones sobre memoria y procesador. No cambia `report@1`: es un campo extra compatible (ver Versión).
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `recomendaciones_sistema` | array de `RecomendacionSistema` o `null` | Ausente o `null` si no hay recomendaciones de sistema |
+| `recomendaciones_sistema[].id` | string | Hash estable de tipo y proceso |
+| `recomendaciones_sistema[].tipo` | `TipoSistema` | Ver enum |
+| `recomendaciones_sistema[].proceso` | objeto `{pid, nombre, create_time}` o `null` | `null` en reglas globales (swap, PSI) |
+| `recomendaciones_sistema[].pid_padre` | integer o `null` | Solo en `proceso_zombi` |
+| `recomendaciones_sistema[].metrica` | `Metrica` | Ver enum |
+| `recomendaciones_sistema[].valor` | number | Lectura que disparó la regla |
+| `recomendaciones_sistema[].umbral` | number | Umbral de la regla |
+| `recomendaciones_sistema[].ventana_s` | integer o `null` | Duración sostenida en segundos; `null` si es instantánea |
+| `recomendaciones_sistema[].accion` | `Accion` | Ver enum |
+| `recomendaciones_sistema[].reversible` | boolean | Si la acción se puede deshacer |
+| `recomendaciones_sistema[].riesgo` | string | `bajo`, `medio` o `alto` |
+| `recomendaciones_sistema[].beneficio_texto` | string | Beneficio en una frase |
+| `recomendaciones_sistema[].riesgo_texto` | string | Riesgo en una frase |
+
+Enums:
+
+- `TipoSistema`: `memoria_proceso`, `cpu_sostenida`, `segundo_plano`, `proceso_zombi`, `swap_alto`, `riesgo_oom`, `presion_memoria`, `presion_cpu`.
+- `Metrica`: `uss_bytes`, `cpu_porcentaje_nucleo`, `swap_porcentaje`, `ram_porcentaje`, `psi_some_avg60`, `psi_full_avg60`.
+- `Accion`: `renice`, `cerrar_proceso`, `reiniciar_padre`, `activar_zram`, `solo_informar`.
+
+Reglas:
+
+- `recomendaciones[]` y su `tipo` no cambian.
+- La cuarentena sigue aceptando solo ids de `recomendaciones[]` (archivos).
+- `recomendaciones_sistema` no se puede mover a cuarentena: no es un archivo y no tiene `ruta` ni `tamano_bytes`.
+
+Compatibilidad:
+
+- Un cliente v1 que ignora campos extra sigue funcionando sin cambios.
+- Un cliente con validación estricta (`extra="forbid"` o `additionalProperties: false`) debe tolerar este campo antes de recibir informes que lo traigan.
+
 ## Reglas
 
 - Umbral de recomendación: 500 MB para cachés, instaladores y archivos grandes de Descargas (decisión 15 de 0008).
