@@ -4,13 +4,23 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 
+from companion.adapters.agente_agy import AdaptadorAgy
 from companion.adapters.agente_cli import AdaptadorClaude
+from companion.adapters.agente_codex import AdaptadorCodex
+from companion.adapters.agente_gemini import AdaptadorGemini
+from companion.adapters.agente_opencode import AdaptadorOpencode
 from companion.application.ports import AnalisisAgentePort
 
 Fabrica = Callable[[], AnalisisAgentePort]
 
 # nombre del harness == nombre del ejecutable en PATH.
-REGISTRO: dict[str, Fabrica] = {"claude": AdaptadorClaude}
+REGISTRO: dict[str, Fabrica] = {
+    "claude": AdaptadorClaude,
+    "codex": AdaptadorCodex,
+    "opencode": AdaptadorOpencode,
+    "gemini": AdaptadorGemini,
+    "agy": AdaptadorAgy,
+}
 
 
 def detectar(
