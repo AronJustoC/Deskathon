@@ -101,6 +101,25 @@ def test_accion_fuera_de_enum_se_descarta() -> None:
     assert len(r.propuestas) == 1 and r.propuestas[0].orden == 2
 
 
+def test_mover_a_cuarentena_solo_para_archivos_de_disco() -> None:
+    r = validar_salida(
+        _salida(
+            _prop("rec-cache", "mover_a_cuarentena", 1),
+            _prop("sys-ff", "mover_a_cuarentena", 2),
+        ),
+        _snapshot(),
+        "x",
+    )
+    assert r.error is None
+    assert [(p.recomendacion_id, p.accion) for p in r.propuestas] == [
+        ("rec-cache", "mover_a_cuarentena")
+    ]
+
+
+def test_prompt_lista_mover_a_cuarentena() -> None:
+    assert "mover_a_cuarentena" in construir_prompt(_snapshot())
+
+
 def test_todo_invalido_devuelve_error() -> None:
     r = validar_salida(_salida(_prop("inventado")), _snapshot(), "claude")
     assert r.propuestas == []

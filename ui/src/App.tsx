@@ -35,6 +35,7 @@ const ENLACES = [
   { id: "estado", texto: textos.nav.estado, icono: Pulse },
   { id: "recomendaciones", texto: textos.nav.liberar, icono: Sparkle },
   { id: "cuarentena", texto: textos.nav.cuarentena, icono: ShieldCheck },
+  { id: "analisis-ia", texto: textos.nav.analisis, icono: Brain },
 ] as const;
 
 export default function App() {
@@ -196,16 +197,6 @@ export default function App() {
                 </li>
               );
             })}
-            <li>
-              <span
-                aria-disabled="true"
-                title={textos.nav.proximamente}
-                className="inline-flex h-10 items-center gap-3 whitespace-nowrap rounded-full px-4 text-[15px] text-[#9A9AAE]"
-              >
-                <Brain aria-hidden="true" className="size-4" />
-                {textos.nav.analisis}
-              </span>
-            </li>
           </ul>
         </nav>
       </aside>

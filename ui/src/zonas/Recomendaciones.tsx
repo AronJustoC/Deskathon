@@ -279,7 +279,9 @@ export function Recomendaciones({
   // El panel del agente siempre aparece: no depende del recurso elegido.
   return (
     <section className="space-y-10">
-      <AnalisisAgente renderAprobacion={aprobacion} />
+      <div id="analisis-ia" className="scroll-mt-24">
+        <AnalisisAgente renderAprobacion={aprobacion} />
+      </div>
       {recurso === "disco" && (
         <div className="space-y-5">
           <header className="flex items-center justify-between gap-3">

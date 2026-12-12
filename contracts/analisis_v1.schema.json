@@ -15,7 +15,16 @@
       "additionalProperties": false,
       "properties": {
         "accion": {
-          "$ref": "#/$defs/Accion"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Accion"
+            },
+            {
+              "const": "mover_a_cuarentena",
+              "type": "string"
+            }
+          ],
+          "title": "Accion"
         },
         "justificacion": {
           "maxLength": 400,

@@ -11,9 +11,13 @@ class _Modelo(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
 
+# Accion del agente: las de report@1 más mover_a_cuarentena (plan reversible, sin borrado).
+AccionAgente = Accion | Literal["mover_a_cuarentena"]
+
+
 class PropuestaAgente(_Modelo):
     recomendacion_id: str
-    accion: Accion
+    accion: AccionAgente
     justificacion: str = Field(max_length=400)
     orden: int = Field(ge=1)
 

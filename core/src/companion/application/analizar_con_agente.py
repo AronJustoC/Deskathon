@@ -72,7 +72,7 @@ def _contexto(snapshot: ReportV1) -> dict[str, Any]:
 
 
 def construir_prompt(snapshot: ReportV1) -> str:
-    acciones = ", ".join(a.value for a in Accion)
+    acciones = ", ".join([*(a.value for a in Accion), "mover_a_cuarentena"])
     datos = json.dumps(_contexto(snapshot), ensure_ascii=False, default=str)
     prompt = (
         "Eres un asistente de mantenimiento del sistema. Analiza el snapshot y propone "
@@ -81,6 +81,8 @@ def construir_prompt(snapshot: ReportV1) -> str:
         '{"propuestas":[{"recomendacion_id":"...","accion":"...",'
         '"justificacion":"...","orden":1}]}\n'
         f"- accion debe ser una de: {acciones}.\n"
+        "- mover_a_cuarentena solo para ids de 'recomendaciones' (archivos de disco), "
+        "nunca para 'recomendaciones_sistema'. Es reversible: no borra nada.\n"
         "- recomendacion_id debe ser un id presente en el snapshot; no inventes ids.\n"
         "- justificacion: máximo 400 caracteres, en español.\n"
         "- orden: entero >= 1, 1 es la más urgente.\n"
@@ -117,6 +119,7 @@ def validar_salida(texto: str, snapshot: ReportV1, harness: str) -> RespuestaAge
             return error("falta la lista 'propuestas'")
 
         ids = {r.id for r in snapshot.recomendaciones or []}
+        ids_disco = set(ids)
         ids |= {r.id for r in snapshot.recomendaciones_sistema or []}
 
         validas: list[PropuestaAgente] = []
@@ -125,8 +128,14 @@ def validar_salida(texto: str, snapshot: ReportV1, harness: str) -> RespuestaAge
                 propuesta = PropuestaAgente.model_validate(cruda)
             except ValidationError:
                 continue
-            if propuesta.recomendacion_id in ids:
-                validas.append(propuesta)
+            if propuesta.recomendacion_id not in ids:
+                continue
+            # Cuarentena solo para archivos de disco; una de sistema no tiene ese plan.
+            if propuesta.accion == "mover_a_cuarentena" and (
+                propuesta.recomendacion_id not in ids_disco
+            ):
+                continue
+            validas.append(propuesta)
 
         if crudas and not validas:
             return error("ninguna propuesta es válida para este snapshot")
