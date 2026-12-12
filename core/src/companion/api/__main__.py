@@ -19,6 +19,7 @@ from companion.adapters.machine_id_archivo import cargar_o_crear
 from companion.adapters.prioridad_psutil import PsutilPrioridad
 from companion.adapters.sensor_psutil import PsutilSensor
 from companion.api.app import crear_app
+from companion.api.registro_harnesses import REGISTRO
 
 
 def _dir_ui() -> Path:
@@ -46,6 +47,7 @@ def crear_app_local() -> FastAPI:
         home=str(home),
         dir_ui=_dir_ui(),
         prioridad=PsutilPrioridad(),
+        registro=REGISTRO,
         hosts_permitidos=frozenset({"127.0.0.1", "localhost"}),
         origenes_permitidos=_origenes(),
     )
