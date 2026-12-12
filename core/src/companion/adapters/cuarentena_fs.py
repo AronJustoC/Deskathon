@@ -247,6 +247,11 @@ class FsQuarantine:
                 )
             entrada = registro[idx]
             origen = Path(str(entrada["ruta_cuarentena"]))
+            if not Path(os.path.realpath(origen)).is_relative_to(self.raiz()):
+                raise ErrorAplicacion(
+                    CodigoError.ACCESO_DENEGADO,
+                    "Ruta de cuarentena fuera de la raíz de cuarentena",
+                )
             objetivo = self._objetivo_restauracion(entrada)
             if not os.path.lexists(origen):
                 raise ErrorAplicacion(
