@@ -35,7 +35,7 @@ def test_regla_cpu_sostenida_umbral_exacto():
     assert r is not None
     assert r.tipo == TipoSistema.CPU_SOSTENIDA
     assert r.accion == Accion.RENICE
-    assert r.reversible is True
+    assert r.reversible is False
     assert r.riesgo == Riesgo.BAJO
     assert r.metrica == Metrica.CPU_PORCENTAJE_NUCLEO
     assert (r.umbral, r.ventana_s) == (80.0, 600)

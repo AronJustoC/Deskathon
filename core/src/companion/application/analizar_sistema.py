@@ -40,6 +40,7 @@ from companion.domain.reglas import (
     supera_umbral,
 )
 from companion.domain.reglas_sistema import (
+    HUECO_MAX_MUESTRA_CPU_S,
     UMBRAL_CPU_NUCLEO_PORCENTAJE,
     VENTANA_CPU_SOSTENIDA_S,
     cpu_sostenida,
@@ -123,10 +124,11 @@ class AnalizarSistema:
         recomendaciones_sistema = self._cpu_sostenida(p.top, nd)
         if self._ultimas_sistema is not None:
             # Fuente de verdad del servidor: el renice busca pid y create_time aquí.
-            self._ultimas_sistema.clear()
-            self._ultimas_sistema.update(
-                {r.id: r for r in recomendaciones_sistema or []}
-            )
+            # Sin clear(): quitar solo las caducas evita un hueco donde una vigente no existe.
+            nuevas = {r.id: r for r in recomendaciones_sistema or []}
+            for caduca in self._ultimas_sistema.keys() - nuevas.keys():
+                self._ultimas_sistema.pop(caduca, None)
+            self._ultimas_sistema.update(nuevas)
 
         return ReportV1(
             schema="report@1",
@@ -164,7 +166,9 @@ class AnalizarSistema:
                 continue  # lectura sin muestra previa: corta la racha
             clave = (x.pid, x.create_time)
             v = self._ventanas.get(clave) or Ventana(
-                VENTANA_CPU_SOSTENIDA_S, UMBRAL_CPU_NUCLEO_PORCENTAJE
+                VENTANA_CPU_SOSTENIDA_S,
+                UMBRAL_CPU_NUCLEO_PORCENTAJE,
+                hueco_max_s=HUECO_MAX_MUESTRA_CPU_S,
             )
             v.agregar(ahora, x.cpu_porcentaje)
             ventanas[clave] = v

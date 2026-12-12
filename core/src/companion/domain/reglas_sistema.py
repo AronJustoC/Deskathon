@@ -19,6 +19,8 @@ UMBRAL_PSI_MEMORIA_AVG10 = 10.0
 UMBRAL_PSI_CPU_AVG60 = 20.0
 UMBRAL_CPU_NUCLEO_PORCENTAJE = 80.0  # estricto: 80 no dispara
 VENTANA_CPU_SOSTENIDA_S = 600
+# Un hueco mayor entre muestras rompe la racha: sin muestreo continuo no hay prueba.
+HUECO_MAX_MUESTRA_CPU_S = 5.0
 
 _GLOBAL = "global"
 
@@ -63,10 +65,11 @@ def cpu_sostenida(
         umbral=UMBRAL_CPU_NUCLEO_PORCENTAJE,
         ventana_s=VENTANA_CPU_SOSTENIDA_S,
         accion=Accion.RENICE,
-        reversible=True,
+        # Subir el nice no se revierte sin privilegios: bajarlo requiere root.
+        reversible=False,
         riesgo=Riesgo.BAJO,
         beneficio_texto=f"{nombre} usa mucha CPU sin parar; bajarle la prioridad libera el equipo.",
-        riesgo_texto="Solo cambia su prioridad; el proceso sigue corriendo y se puede revertir.",
+        riesgo_texto="Solo cambia su prioridad; el proceso sigue corriendo. Devolverla requiere permisos de administrador.",
     )
 
 

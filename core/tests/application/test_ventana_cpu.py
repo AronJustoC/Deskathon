@@ -47,7 +47,8 @@ class Reloj:
         return self.t
 
 
-def _corre(sensor: SensorCpu, reloj: Reloj, hasta: float, paso: float = 10.0):
+def _corre(sensor: SensorCpu, reloj: Reloj, hasta: float, paso: float = 2.0):
+    # 2 s = cadencia del stream; muestras más espaciadas reinician la racha.
     analizador = AnalizarSistema(sensor, reloj=reloj)  # type: ignore[arg-type]
     informe = analizador.ejecutar(MAQUINA, So.LINUX)
     while reloj.t < hasta:

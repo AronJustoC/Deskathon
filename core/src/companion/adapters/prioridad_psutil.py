@@ -37,7 +37,8 @@ class PsutilPrioridad:
                     CodigoError.PROCESO_CAMBIADO,
                     "El proceso ya no es el mismo que se recomendó",
                 )
-            if proc.uids().real != uid:
+            # Real, efectivo y guardado: un setuid no debe pasar por el filtro.
+            if any(u != uid for u in proc.uids()):
                 raise _denegado("El proceso pertenece a otro usuario")
             anterior = proc.nice()
             if anterior >= nice_nuevo:
