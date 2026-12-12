@@ -38,7 +38,7 @@ def test_regla_cpu_sostenida_umbral_exacto():
     assert r.reversible is False
     assert r.riesgo == Riesgo.BAJO
     assert r.metrica == Metrica.CPU_PORCENTAJE_NUCLEO
-    assert (r.umbral, r.ventana_s) == (80.0, 600)
+    assert (r.umbral, r.ventana_s) == (80.0, None)
 
 
 def test_swap_alto_dispara_sin_zram():

@@ -102,7 +102,7 @@ def crear_app(
     ultimas_recomendaciones: dict[str, Candidato] = {}
     ultimas_sistema: dict[str, RecomendacionSistema] = {}
     planes_vigentes: dict[str, PlanGuardado] = {}
-    # Una sola instancia: la ventana de CPU sostenida vive en ella entre snapshots.
+    # Una instancia para todos los snapshots: comparte con renice las recomendaciones vigentes.
     analizador = AnalizarSistema(
         sensor,
         escaner,

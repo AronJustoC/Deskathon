@@ -36,7 +36,7 @@ const cpu: RecomendacionSistema = {
   metrica: "cpu_porcentaje_nucleo",
   proceso: { nombre: "ffmpeg", pid: 4242, create_time: null },
   pid_padre: null,
-  ventana_s: 300,
+  ventana_s: null,
 };
 
 const zombi: RecomendacionSistema = {
@@ -72,7 +72,7 @@ describe("Recomendaciones de sistema", () => {
     expect(boton).toBeEnabled();
     expect(boton).not.toHaveTextContent(textos.nav.proximamente);
     expect(within(lista).getByText(/ffmpeg \(4242\)/)).toBeInTheDocument();
-    expect(within(lista).getByText(/durante 5 min/)).toBeInTheDocument();
+    expect(within(lista).queryByText(/durante/)).toBeNull();
     expect(within(lista).getByText(/Proceso padre: 123/)).toBeInTheDocument();
     expect(within(lista).getAllByRole("button")).toHaveLength(1);
     expect(lista.textContent?.toLowerCase()).not.toContain("cuarentena");

@@ -53,7 +53,7 @@ Campo nuevo y opcional, al lado de `recomendaciones[]`. Recomienda acciones sobr
 | `recomendaciones_sistema[].metrica` | `Metrica` | Ver enum |
 | `recomendaciones_sistema[].valor` | number | Lectura que disparó la regla |
 | `recomendaciones_sistema[].umbral` | number | Umbral de la regla |
-| `recomendaciones_sistema[].ventana_s` | integer o `null` | Duración sostenida en segundos; `null` si es instantánea |
+| `recomendaciones_sistema[].ventana_s` | integer o `null` | Ventana del promedio en segundos (PSI); `null` si la regla es una lectura puntual, como la CPU |
 | `recomendaciones_sistema[].accion` | `Accion` | Ver enum |
 | `recomendaciones_sistema[].reversible` | boolean | Si la acción se puede deshacer |
 | `recomendaciones_sistema[].riesgo` | string | `bajo`, `medio` o `alto` |

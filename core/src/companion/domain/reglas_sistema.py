@@ -18,9 +18,6 @@ UMBRAL_OOM_PORCENTAJE = 90.0
 UMBRAL_PSI_MEMORIA_AVG10 = 10.0
 UMBRAL_PSI_CPU_AVG60 = 20.0
 UMBRAL_CPU_NUCLEO_PORCENTAJE = 80.0  # estricto: 80 no dispara
-VENTANA_CPU_SOSTENIDA_S = 600
-# Un hueco mayor entre muestras rompe la racha: sin muestreo continuo no hay prueba.
-HUECO_MAX_MUESTRA_CPU_S = 5.0
 
 _GLOBAL = "global"
 
@@ -51,7 +48,7 @@ def memoria_proceso(
 def cpu_sostenida(
     pid: int, nombre: str, create_time: datetime | None, cpu_porcentaje_nucleo: float
 ) -> RecomendacionSistema | None:
-    """Valor ya medido; la duración sostenida la verifica la ventana (application)."""
+    """CPU medida en la lectura actual (desde la última lectura del proceso)."""
     if cpu_porcentaje_nucleo <= UMBRAL_CPU_NUCLEO_PORCENTAJE:
         return None
     tipo = TipoSistema.CPU_SOSTENIDA
@@ -63,12 +60,12 @@ def cpu_sostenida(
         metrica=Metrica.CPU_PORCENTAJE_NUCLEO,
         valor=cpu_porcentaje_nucleo,
         umbral=UMBRAL_CPU_NUCLEO_PORCENTAJE,
-        ventana_s=VENTANA_CPU_SOSTENIDA_S,
+        ventana_s=None,  # medición puntual: no hay historial
         accion=Accion.RENICE,
         # Subir el nice no se revierte sin privilegios: bajarlo requiere root.
         reversible=False,
         riesgo=Riesgo.BAJO,
-        beneficio_texto=f"{nombre} usa mucha CPU sin parar; bajarle la prioridad libera el equipo.",
+        beneficio_texto=f"{nombre} usa mucha CPU ahora mismo; bajarle la prioridad libera el equipo.",
         riesgo_texto="Solo cambia su prioridad; el proceso sigue corriendo. Devolverla requiere permisos de administrador.",
     )
 

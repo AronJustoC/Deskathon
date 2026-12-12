@@ -87,10 +87,7 @@ def test_cpu_sin_muestra_previa_queda_nulo_con_razon():
 
     assert informe.cpu is not None
     assert informe.cpu.porcentaje is None
-    assert informe.no_disponible == {
-        "cpu.porcentaje": "sin_muestra_previa",
-        **VENTANA_INSUFICIENTE,
-    }
+    assert informe.no_disponible == {"cpu.porcentaje": "sin_muestra_previa"}
 
 
 def test_proceso_sin_memoria_por_acceso_denegado_solo_marca_ese_campo():
@@ -107,17 +104,13 @@ def test_proceso_sin_memoria_por_acceso_denegado_solo_marca_ese_campo():
     assert informe.procesos.top is not None
     assert informe.procesos.top[0].memoria_bytes is None
     assert informe.no_disponible["procesos.top[0].memoria_bytes"] == "acceso_denegado"
-    assert informe.no_disponible == {
-        "procesos.top[0].memoria_bytes": "acceso_denegado",
-        **VENTANA_INSUFICIENTE,
-    }
+    assert informe.no_disponible == {"procesos.top[0].memoria_bytes": "acceso_denegado"}
 
 
 def test_todo_disponible_no_marca_nada_y_valida_como_report_v1():
     informe = _ejecutar(SensorFalso())
 
-    # Primer snapshot: la ventana de CPU sostenida aún no tiene 600 s.
-    assert informe.no_disponible == VENTANA_INSUFICIENTE
+    assert informe.no_disponible == {}
     assert informe.schema_ == "report@1"
     volcado = informe.model_dump(by_alias=True, mode="json")
     assert volcado["schema"] == "report@1"

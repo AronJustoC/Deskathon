@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import time
-from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from uuid import UUID, uuid4
@@ -39,14 +37,8 @@ from companion.domain.reglas import (
     id_recomendacion,
     supera_umbral,
 )
-from companion.domain.reglas_sistema import (
-    HUECO_MAX_MUESTRA_CPU_S,
-    UMBRAL_CPU_NUCLEO_PORCENTAJE,
-    VENTANA_CPU_SOSTENIDA_S,
-    cpu_sostenida,
-)
+from companion.domain.reglas_sistema import cpu_sostenida
 from companion.domain.textos import TipoItem, riesgo, textos
-from companion.domain.ventana import Ventana
 
 TOP_PROCESOS = 5
 
@@ -61,7 +53,6 @@ class AnalizarSistema:
         cuarentena: QuarantinePort | None = None,
         home: str | None = None,
         ultimo_snapshot: dict[str, Candidato] | None = None,
-        reloj: Callable[[], float] = time.monotonic,
         ultimas_sistema: dict[str, RecomendacionSistema] | None = None,
     ) -> None:
         self._ultimas_sistema = ultimas_sistema
@@ -72,9 +63,6 @@ class AnalizarSistema:
         self._cuarentena = cuarentena
         self._home = home
         self._ultimo_snapshot = ultimo_snapshot
-        self._reloj = reloj
-        # Un tracker por (pid, create_time): un pid reutilizado arranca ventana nueva.
-        self._ventanas: dict[tuple[int, datetime | None], Ventana] = {}
 
     def ejecutar(self, machine_id: UUID, so: So) -> ReportV1:
         nd: dict[str, str] = {}
@@ -121,7 +109,7 @@ class AnalizarSistema:
                 )
 
         recomendaciones, cuarentena = self._analizar_limpieza(nd)
-        recomendaciones_sistema = self._cpu_sostenida(p.top, nd)
+        recomendaciones_sistema = self._cpu_alta(p.top)
         if self._ultimas_sistema is not None:
             # Fuente de verdad del servidor: el renice busca pid y create_time aquí.
             # Sin clear(): quitar solo las caducas evita un hueco donde una vigente no existe.
@@ -150,36 +138,16 @@ class AnalizarSistema:
             recomendaciones_sistema=recomendaciones_sistema,
         )
 
-    def _cpu_sostenida(
-        self, top: list[LecturaProceso] | None, nd: dict[str, str]
-    ) -> list[RecomendacionSistema] | None:
-        """Muestrea la CPU de los procesos del top; sin ventana completa no recomienda."""
+    def _cpu_alta(self, top: list[LecturaProceso] | None) -> list[RecomendacionSistema]:
+        """CPU de los procesos del top en esta lectura. Sin muestra previa no recomienda."""
         if top is None:
-            self._ventanas = {}
-            return None
-        ahora = self._reloj()
-        # ponytail: quien sale del top pierde su ventana; sube a usar procesos_detalle si hace falta.
-        ventanas: dict[tuple[int, datetime | None], Ventana] = {}
+            return []
         recs: list[RecomendacionSistema] = []
         for x in top:
             if x.cpu_porcentaje is None:
-                continue  # lectura sin muestra previa: corta la racha
-            clave = (x.pid, x.create_time)
-            v = self._ventanas.get(clave) or Ventana(
-                VENTANA_CPU_SOSTENIDA_S,
-                UMBRAL_CPU_NUCLEO_PORCENTAJE,
-                hueco_max_s=HUECO_MAX_MUESTRA_CPU_S,
-            )
-            v.agregar(ahora, x.cpu_porcentaje)
-            ventanas[clave] = v
-            if v.sostenida() and (
-                rec := cpu_sostenida(x.pid, x.nombre, x.create_time, x.cpu_porcentaje)
-            ):
+                continue  # primera lectura de ese proceso: no hay CPU que medir aún
+            if rec := cpu_sostenida(x.pid, x.nombre, x.create_time, x.cpu_porcentaje):
                 recs.append(rec)
-        self._ventanas = ventanas
-        if not any(v.cubierta() for v in ventanas.values()):
-            nd["recomendaciones_sistema"] = "ventana_insuficiente"
-            return None
         return recs
 
     def _analizar_limpieza(

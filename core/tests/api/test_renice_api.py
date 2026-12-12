@@ -9,7 +9,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 from companion.api.app import crear_app
-from companion.application import analizar_sistema
 from companion.application.errores import ErrorAplicacion
 from companion.application.ports import (
     LecturaCpu,
@@ -64,12 +63,6 @@ class PrioridadFalsa:
         if self.error:
             raise self.error
         return ResultadoRenice(0, nice_nuevo)
-
-
-@pytest.fixture(autouse=True)
-def _ventana_inmediata(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Con ventana 0 un solo snapshot basta para emitir la recomendación de CPU.
-    monkeypatch.setattr(analizar_sistema, "VENTANA_CPU_SOSTENIDA_S", 0)
 
 
 def _cliente(prioridad: PrioridadFalsa | None) -> TestClient:

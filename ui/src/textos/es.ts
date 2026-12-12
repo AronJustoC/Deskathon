@@ -123,9 +123,9 @@ export const textos = {
             "Un programa ocupa una parte grande de la memoria del equipo.",
         },
         cpu_sostenida: {
-          titulo: "Procesador ocupado de forma continua",
+          titulo: "Proceso usando mucho el procesador",
           explicacion:
-            "Un proceso usa el procesador de forma sostenida durante un buen rato.",
+            "Un proceso usa más del 80 % de un núcleo en la lectura actual.",
         },
         segundo_plano: {
           titulo: "Programa en segundo plano",
