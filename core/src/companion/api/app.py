@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import platform
 from collections.abc import AsyncIterator, Sequence
+from pathlib import Path
 from typing import Annotated
 from uuid import UUID
 
@@ -13,6 +14,7 @@ from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.sse import EventSourceResponse, ServerSentEvent
+from fastapi.staticfiles import StaticFiles
 
 from companion.application.analizar_sistema import AnalizarSistema, analizar_en_vivo
 from companion.application.cuarentena import ListarCuarentena, RestaurarElemento
@@ -82,6 +84,7 @@ def crear_app(
     home: str | None = None,
     raices_permitidas: Sequence[str] = (),
     intervalo_stream: float = 2.0,
+    dir_ui: Path | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Companion")
     ultimas_recomendaciones: dict[str, Candidato] = {}
@@ -203,5 +206,8 @@ def crear_app(
                 501,
             )
         return ListarCuarentena(cuarentena).ejecutar()
+
+    if dir_ui is not None and (dir_ui / "index.html").is_file():
+        app.mount("/", StaticFiles(directory=dir_ui, html=True), name="ui")
 
     return app

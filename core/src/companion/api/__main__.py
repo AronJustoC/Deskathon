@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import uvicorn
@@ -18,6 +19,12 @@ from companion.adapters.sensor_psutil import PsutilSensor
 from companion.api.app import crear_app
 
 
+def _dir_ui() -> Path:
+    if getattr(sys, "frozen", False):
+        return Path(sys._MEIPASS) / "ui"
+    return Path(__file__).resolve().parents[4] / "ui" / "dist"
+
+
 def crear_app_local() -> FastAPI:
     home = Path.home()
     return crear_app(
@@ -28,6 +35,7 @@ def crear_app_local() -> FastAPI:
         PsutilInspector(),
         FsQuarantine(raiz_cuarentena_por_defecto(home)),
         home=str(home),
+        dir_ui=_dir_ui(),
     )
 
 
