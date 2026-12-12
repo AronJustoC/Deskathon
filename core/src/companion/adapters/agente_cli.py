@@ -6,6 +6,8 @@ import json
 import os
 import re
 import subprocess
+import threading
+import time
 from collections.abc import Callable
 
 from companion.application.analizar_con_agente import (
@@ -16,7 +18,7 @@ from companion.application.analizar_con_agente import (
 from companion.application.ports import RespuestaAgente
 from companion.contract.report_v1 import ReportV1
 
-Ejecutor = Callable[[list[str], str, float], str]
+Ejecutor = Callable[[list[str], str, float, threading.Event | None], str]
 
 
 class ErrorAgente(Exception):
@@ -37,27 +39,51 @@ _ENV_PERMITIDO = (
 )
 
 
-def ejecutar_cli(args: list[str], entrada: str, timeout_s: float = 30.0) -> str:
+_SONDEO_S = 0.2  # cada cuánto se revisa la cancelación
+
+
+def ejecutar_cli(
+    args: list[str],
+    entrada: str,
+    timeout_s: float = 30.0,
+    cancelar: threading.Event | None = None,
+) -> str:
     env = {k: os.environ[k] for k in _ENV_PERMITIDO if k in os.environ}
+    if cancelar is not None and cancelar.is_set():
+        raise ErrorAgente("cancelado")
     try:
-        r = subprocess.run(
+        proc = subprocess.Popen(
             args,
-            input=entrada,
-            capture_output=True,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             text=True,
-            timeout=timeout_s,
             shell=False,
-            check=False,
             env=env,
         )
-    except subprocess.TimeoutExpired as e:
-        raise ErrorAgente(f"tiempo agotado ({timeout_s:g}s)") from e
     except FileNotFoundError as e:
         raise ErrorAgente(f"no se encontró el ejecutable '{args[0]}'") from e
-    if r.returncode != 0:
-        detalle = ocultar_rutas(r.stderr.strip()[:300])
-        raise ErrorAgente(f"código {r.returncode}: {detalle}")
-    return r.stdout
+    limite = time.monotonic() + timeout_s
+    pendiente: str | None = entrada  # solo la primera llamada envía stdin
+    while True:
+        try:
+            stdout, stderr = proc.communicate(pendiente, timeout=_SONDEO_S)
+            break
+        except subprocess.TimeoutExpired:
+            pendiente = None
+            motivo = None
+            if cancelar is not None and cancelar.is_set():
+                motivo = "cancelado"
+            elif time.monotonic() >= limite:
+                motivo = f"tiempo agotado ({timeout_s:g}s)"
+            if motivo is not None:
+                proc.kill()
+                proc.communicate()
+                raise ErrorAgente(motivo) from None
+    if proc.returncode != 0:
+        detalle = ocultar_rutas(stderr.strip()[:300])
+        raise ErrorAgente(f"código {proc.returncode}: {detalle}")
+    return stdout
 
 
 def _texto_final(stdout: str) -> str:
@@ -97,10 +123,12 @@ class AdaptadorTexto:
         """(argv, stdin). Por defecto el prompt viaja por stdin."""
         return list(self.args), prompt
 
-    def analizar(self, snapshot: ReportV1) -> RespuestaAgente:
+    def analizar(
+        self, snapshot: ReportV1, cancelar: threading.Event | None = None
+    ) -> RespuestaAgente:
         args, entrada = self._comando(construir_prompt(snapshot))
         try:
-            salida = self._ejecutor(args, entrada, self._timeout_s)
+            salida = self._ejecutor(args, entrada, self._timeout_s, cancelar)
         except ErrorAgente as e:
             return RespuestaAgente(propuestas=[], error=str(e))
         return validar_salida(_ANSI.sub("", salida), snapshot, self.harness)
@@ -117,10 +145,12 @@ class AdaptadorClaude:
         self._ejecutor = ejecutor
         self._timeout_s = timeout_s
 
-    def analizar(self, snapshot: ReportV1) -> RespuestaAgente:
+    def analizar(
+        self, snapshot: ReportV1, cancelar: threading.Event | None = None
+    ) -> RespuestaAgente:
         try:
             salida = self._ejecutor(
-                list(self.args), construir_prompt(snapshot), self._timeout_s
+                list(self.args), construir_prompt(snapshot), self._timeout_s, cancelar
             )
             texto = _texto_final(salida)
         except ErrorAgente as e:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal, Protocol
@@ -190,4 +191,6 @@ class RespuestaAgente:
 
 
 class AnalisisAgentePort(Protocol):
-    def analizar(self, snapshot: ReportV1) -> RespuestaAgente: ...
+    def analizar(
+        self, snapshot: ReportV1, cancelar: threading.Event | None = None
+    ) -> RespuestaAgente: ...

@@ -26,7 +26,9 @@ def test_salida_valida_y_prompt_en_el_canal_correcto(
 ) -> None:
     llamadas: list[tuple[list[str], str]] = []
 
-    def falso(args: list[str], entrada: str, timeout_s: float) -> str:
+    def falso(
+        args: list[str], entrada: str, timeout_s: float, cancelar: object = None
+    ) -> str:
         llamadas.append((args, entrada))
         # ANSI y texto alrededor: se limpian y se extrae el JSON.
         return f"\x1b[1mlisto\x1b[0m\n{_JSON}\n"
@@ -54,7 +56,9 @@ def test_args_reales_llevan_flags_de_solo_lectura(
 ) -> None:
     llamadas: list[list[str]] = []
 
-    def falso(args: list[str], entrada: str, timeout_s: float) -> str:
+    def falso(
+        args: list[str], entrada: str, timeout_s: float, cancelar: object = None
+    ) -> str:
         llamadas.append(args)
         return _JSON
 
@@ -65,12 +69,14 @@ def test_args_reales_llevan_flags_de_solo_lectura(
 
 
 def test_salida_sin_json_devuelve_error(clase: type[AdaptadorTexto]) -> None:
-    r = clase(ejecutor=lambda a, e, t: "no hay json").analizar(_snapshot())
+    r = clase(ejecutor=lambda a, e, t, c=None: "no hay json").analizar(_snapshot())
     assert r.propuestas == [] and r.error and r.error.startswith(clase.harness)
 
 
 def test_timeout_devuelve_error(clase: type[AdaptadorTexto]) -> None:
-    def agota(args: list[str], entrada: str, timeout_s: float) -> str:
+    def agota(
+        args: list[str], entrada: str, timeout_s: float, cancelar: object = None
+    ) -> str:
         raise ErrorAgente("tiempo agotado (1s)")
 
     r = clase(ejecutor=agota).analizar(_snapshot())
@@ -98,5 +104,5 @@ def test_propuesta_de_otro_snapshot_se_descarta(clase: type[AdaptadorTexto]) -> 
             ]
         }
     )
-    r = clase(ejecutor=lambda a, e, t: ajena).analizar(_snapshot())
+    r = clase(ejecutor=lambda a, e, t, c=None: ajena).analizar(_snapshot())
     assert r.propuestas == [] and r.error

@@ -164,7 +164,9 @@ def test_renice_acepta_id_del_snapshot_tomado_por_analisis():
     hecho = threading.Event()
 
     class Agente:
-        def analizar(self, snapshot: ReportV1) -> RespuestaAgente:
+        def analizar(
+            self, snapshot: ReportV1, cancelar: object = None
+        ) -> RespuestaAgente:
             vistos.append(snapshot)
             hecho.set()
             return RespuestaAgente(propuestas=[])

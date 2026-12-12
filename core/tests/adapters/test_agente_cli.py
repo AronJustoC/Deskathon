@@ -2,6 +2,8 @@ import inspect
 import json
 import subprocess
 import sys
+import threading
+import time
 
 import pytest
 
@@ -81,7 +83,9 @@ _JSON = json.dumps(
 def test_adaptador_parsea_stream_json_y_pasa_prompt_por_stdin() -> None:
     llamadas: list[tuple[list[str], str, float]] = []
 
-    def falso(args: list[str], entrada: str, timeout_s: float) -> str:
+    def falso(
+        args: list[str], entrada: str, timeout_s: float, cancelar: object = None
+    ) -> str:
         llamadas.append((args, entrada, timeout_s))
         return _stream(_JSON)
 
@@ -95,66 +99,100 @@ def test_adaptador_parsea_stream_json_y_pasa_prompt_por_stdin() -> None:
 
 def test_sin_mensaje_result_devuelve_error() -> None:
     salida = json.dumps({"type": "assistant"}) + "\n"
-    r = AdaptadorClaude(ejecutor=lambda a, e, t: salida).analizar(_snapshot())
+    r = AdaptadorClaude(ejecutor=lambda a, e, t, c=None: salida).analizar(_snapshot())
     assert r.propuestas == [] and r.error
 
 
 def test_result_con_is_error_devuelve_error() -> None:
     salida = json.dumps({"type": "result", "is_error": True, "result": "boom"})
-    r = AdaptadorClaude(ejecutor=lambda a, e, t: salida).analizar(_snapshot())
+    r = AdaptadorClaude(ejecutor=lambda a, e, t, c=None: salida).analizar(_snapshot())
     assert r.propuestas == [] and r.error and "boom" in r.error
 
 
 def test_salida_del_agente_invalida_devuelve_error() -> None:
-    r = AdaptadorClaude(ejecutor=lambda a, e, t: _stream("no json")).analizar(
+    r = AdaptadorClaude(ejecutor=lambda a, e, t, c=None: _stream("no json")).analizar(
         _snapshot()
     )
     assert r.propuestas == [] and r.error
 
 
 def test_error_del_ejecutor_se_devuelve_como_error() -> None:
-    def falla(args: list[str], entrada: str, timeout_s: float) -> str:
+    def falla(
+        args: list[str], entrada: str, timeout_s: float, cancelar: object = None
+    ) -> str:
         raise ErrorAgente("tiempo agotado (1s)")
 
     r = AdaptadorClaude(ejecutor=falla).analizar(_snapshot())
     assert r.propuestas == [] and r.error == "tiempo agotado (1s)"
 
 
+_DORMIR = [sys.executable, "-c", "import time; time.sleep(30)"]
+
+
 def test_ejecutar_cli_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
-    def run(*a: object, **k: object) -> None:
-        raise subprocess.TimeoutExpired(cmd="claude", timeout=1)
-
-    monkeypatch.setattr(agente_cli.subprocess, "run", run)
+    monkeypatch.setattr(agente_cli, "_SONDEO_S", 0.05)
     with pytest.raises(ErrorAgente, match="tiempo agotado"):
-        ejecutar_cli(["claude"], "x", timeout_s=1)
-    r = AdaptadorClaude(ejecutor=ejecutar_cli).analizar(_snapshot())
-    assert r.propuestas == [] and r.error
+        ejecutar_cli(_DORMIR, "x", timeout_s=0.2)
 
 
-def test_ejecutar_cli_sin_ejecutable(monkeypatch: pytest.MonkeyPatch) -> None:
-    def run(*a: object, **k: object) -> None:
-        raise FileNotFoundError("claude")
+def test_ejecutar_cli_cancelar_mata_el_subproceso(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(agente_cli, "_SONDEO_S", 0.05)
+    lanzados: list[subprocess.Popen[str]] = []
+    popen = subprocess.Popen
 
-    monkeypatch.setattr(agente_cli.subprocess, "run", run)
+    def espia(*a: object, **k: object) -> subprocess.Popen[str]:
+        proc = popen(*a, **k)  # type: ignore[call-overload]
+        lanzados.append(proc)
+        return proc  # type: ignore[no-any-return]
+
+    monkeypatch.setattr(agente_cli.subprocess, "Popen", espia)
+    cancelar = threading.Event()
+    threading.Timer(0.2, cancelar.set).start()
+    t0 = time.monotonic()
+    with pytest.raises(ErrorAgente, match="cancelado"):
+        ejecutar_cli(_DORMIR, "x", timeout_s=30, cancelar=cancelar)
+    assert time.monotonic() - t0 < 5
+    assert lanzados[0].poll() is not None  # el proceso murió
+
+
+def test_ejecutar_cli_ya_cancelado_no_lanza_proceso() -> None:
+    cancelar = threading.Event()
+    cancelar.set()
+    with pytest.raises(ErrorAgente, match="cancelado"):
+        ejecutar_cli(["no-existe-xyz"], "x", cancelar=cancelar)
+
+
+def test_ejecutar_cli_sin_ejecutable() -> None:
     with pytest.raises(ErrorAgente, match="no se encontró"):
-        ejecutar_cli(["claude"], "x")
-    r = AdaptadorClaude(ejecutor=ejecutar_cli).analizar(_snapshot())
+        ejecutar_cli(["no-existe-xyz"], "x")
+    r = AdaptadorClaude(
+        ejecutor=lambda a, e, t, c=None: ejecutar_cli(["no-existe-xyz"], e, t, c)
+    ).analizar(_snapshot())
     assert r.propuestas == [] and r.error
 
 
-def test_ejecutar_cli_returncode_trunca_stderr(monkeypatch: pytest.MonkeyPatch) -> None:
-    capturado: dict[str, object] = {}
-
-    def run(args: list[str], **k: object) -> subprocess.CompletedProcess[str]:
-        capturado.update(k)
-        return subprocess.CompletedProcess(args, 2, stdout="", stderr="e" * 1000)
-
-    monkeypatch.setattr(agente_cli.subprocess, "run", run)
+def test_ejecutar_cli_returncode_trunca_stderr() -> None:
+    script = "import sys; sys.stderr.write('e' * 1000); sys.exit(2)"
     with pytest.raises(ErrorAgente) as exc:
-        ejecutar_cli(["claude"], "x")
+        ejecutar_cli([sys.executable, "-c", script], "x")
     assert len(str(exc.value)) < 330
+
+
+def test_ejecutar_cli_sin_shell_y_entorno_acotado(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    capturado: dict[str, object] = {}
+    popen = subprocess.Popen
+
+    def espia(*a: object, **k: object) -> subprocess.Popen[str]:
+        capturado.update(k)
+        return popen(*a, **k)  # type: ignore[no-any-return, call-overload]
+
+    monkeypatch.setattr(agente_cli.subprocess, "Popen", espia)
+    ejecutar_cli([sys.executable, "-c", "pass"], "x")
     assert capturado["shell"] is False
-    assert capturado["input"] == "x"
     env = capturado["env"]
     assert isinstance(env, dict) and set(env) <= set(agente_cli._ENV_PERMITIDO)
 
