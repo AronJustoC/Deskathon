@@ -3,25 +3,61 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from pathlib import Path
 from uuid import UUID, uuid4
 
-from companion.application.ports import SensorPort
+from companion.application.ports import (
+    Candidato,
+    DirectoryScannerPort,
+    PathResolverPort,
+    ProcessInspectorPort,
+    QuarantinePort,
+    SensorPort,
+)
 from companion.contract.report_v1 import (
+    Consecuencias,
     Cpu,
+    Cuarentena,
     Disco,
+    ProcesoAbierto,
     Procesos,
     ProcesoTop,
     Ram,
+    Recomendacion,
     ReportV1,
+    Riesgo,
     So,
+    Tipo,
 )
+from companion.domain.reglas import (
+    clasificar,
+    es_protegida,
+    id_recomendacion,
+    supera_umbral,
+)
+from companion.domain.textos import TipoItem, riesgo, textos
 
 TOP_PROCESOS = 5
 
 
 class AnalizarSistema:
-    def __init__(self, sensor: SensorPort) -> None:
+    def __init__(
+        self,
+        sensor: SensorPort,
+        escaner: DirectoryScannerPort | None = None,
+        rutas: PathResolverPort | None = None,
+        inspector: ProcessInspectorPort | None = None,
+        cuarentena: QuarantinePort | None = None,
+        home: str | None = None,
+        ultimo_snapshot: dict[str, Candidato] | None = None,
+    ) -> None:
         self._sensor = sensor
+        self._escaner = escaner
+        self._rutas = rutas
+        self._inspector = inspector
+        self._cuarentena = cuarentena
+        self._home = home
+        self._ultimo_snapshot = ultimo_snapshot
 
     def ejecutar(self, machine_id: UUID, so: So) -> ReportV1:
         nd: dict[str, str] = {}
@@ -67,6 +103,8 @@ class AnalizarSistema:
                     )
                 )
 
+        recomendaciones, cuarentena = self._analizar_limpieza(nd)
+
         return ReportV1(
             schema="report@1",
             generado_en=datetime.now(UTC),
@@ -81,7 +119,111 @@ class AnalizarSistema:
                 punto_montaje=d.punto_montaje,
             ),
             procesos=Procesos(total=p.total, top=top),
-            recomendaciones=None,
-            cuarentena=None,
+            recomendaciones=recomendaciones,
+            cuarentena=cuarentena,
             no_disponible=nd,
         )
+
+    def _analizar_limpieza(
+        self, nd: dict[str, str]
+    ) -> tuple[list[Recomendacion] | None, Cuarentena | None]:
+        """Genera recomendaciones y estado de cuarentena si están todos los puertos."""
+        if (
+            self._escaner is None
+            or self._rutas is None
+            or self._inspector is None
+            or self._cuarentena is None
+        ):
+            return None, None
+
+        home_str = self._home if self._home is not None else str(Path.home())
+        raiz_cuarentena = self._cuarentena.raiz()
+        lectura_cand = self._escaner.candidatos()
+
+        if (
+            lectura_cand.incompleto or not lectura_cand.candidatos
+        ) and lectura_cand.razon:
+            nd["recomendaciones"] = lectura_cand.razon
+
+        aceptados: list[tuple[str, TipoItem, str, Candidato]] = []
+        vistos: set[str] = set()
+        for cand in lectura_cand.candidatos:
+            if not supera_umbral(cand.tamano_bytes):
+                continue
+            ruta_resuelta = self._rutas.resolver(cand.ruta)
+            if es_protegida(
+                ruta_resuelta,
+                home=home_str,
+                raiz_cuarentena=raiz_cuarentena,
+                es_repo_git=self._rutas.es_repo_git(ruta_resuelta),
+                es_bd=self._rutas.es_bd(ruta_resuelta),
+                raices_permitidas=lectura_cand.raices_escaneadas,
+            ):
+                continue
+            tipo = clasificar(cand.origen, cand.nombre)
+            rec_id = id_recomendacion(tipo, ruta_resuelta)
+            if rec_id in vistos:
+                continue
+            vistos.add(rec_id)
+            aceptados.append((rec_id, tipo, ruta_resuelta, cand))
+
+        mapa_cons = (
+            self._inspector.abiertos([ruta for _, _, ruta, _ in aceptados])
+            if aceptados
+            else {}
+        )
+
+        recomendaciones: list[Recomendacion] = []
+        for rec_id, tipo, ruta_resuelta, cand in aceptados:
+            lect_cons = mapa_cons.get(ruta_resuelta)
+            if lect_cons is None or lect_cons.procesos is None:
+                consecuencias = None
+                n_abiertos = None
+                razon_cons = (
+                    lect_cons.razon
+                    if (lect_cons and lect_cons.razon)
+                    else "no_disponible"
+                )
+                nd[f"recomendaciones[{rec_id}].consecuencias"] = razon_cons
+            else:
+                lista = [
+                    ProcesoAbierto(pid=proc.pid, nombre=proc.nombre)
+                    for proc in lect_cons.procesos
+                ]
+                consecuencias = Consecuencias(
+                    procesos_abiertos=lista, programas=list(lista)
+                )
+                n_abiertos = len(lista)
+
+            nivel_riesgo = riesgo(tipo, n_abiertos)
+            beneficio_txt, riesgo_txt = textos(tipo, cand.tamano_bytes, cand.nombre)
+            recomendaciones.append(
+                Recomendacion(
+                    id=rec_id,
+                    tipo=Tipo(tipo),
+                    ruta=ruta_resuelta,
+                    tamano_bytes=cand.tamano_bytes,
+                    riesgo=Riesgo(nivel_riesgo),
+                    beneficio_texto=beneficio_txt,
+                    riesgo_texto=riesgo_txt,
+                    consecuencias=consecuencias,
+                )
+            )
+
+        if self._ultimo_snapshot is not None:
+            self._ultimo_snapshot.clear()
+            for rec_id, _, ruta_resuelta, cand in aceptados:
+                self._ultimo_snapshot[rec_id] = Candidato(
+                    ruta=ruta_resuelta,
+                    tamano_bytes=cand.tamano_bytes,
+                    es_dir=cand.es_dir,
+                    origen=cand.origen,
+                    nombre=cand.nombre,
+                )
+
+        entradas = self._cuarentena.listar()
+        cuarentena = Cuarentena(
+            bytes_en_cuarentena=sum(e.tamano_bytes for e in entradas),
+            elementos=len(entradas),
+        )
+        return recomendaciones, cuarentena
