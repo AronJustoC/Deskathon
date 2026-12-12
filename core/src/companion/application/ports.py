@@ -183,6 +183,10 @@ class QuarantinePort(Protocol):
 
     def listar(self) -> list[EntradaCuarentena]: ...
 
+    def eliminar(self, id_cuarentena: str) -> int: ...
+
+    def vaciar(self) -> tuple[int, int]: ...
+
 
 @dataclass(frozen=True)
 class RespuestaAgente:

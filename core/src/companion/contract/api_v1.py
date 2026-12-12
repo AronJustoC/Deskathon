@@ -65,6 +65,21 @@ class RestoreSalida(_Cuerpo):
     ruta_restaurada: str
 
 
+class EliminarSalida(_Cuerpo):
+    id_cuarentena: str
+    bytes_liberados: int
+
+
+class VaciarEntrada(_Cuerpo):
+    # sin confirmar=true no valida: la API responde accion_no_confirmada
+    confirmar: Literal[True]
+
+
+class VaciarSalida(_Cuerpo):
+    eliminados: int
+    bytes_liberados: int
+
+
 class ElementoCuarentena(_Cuerpo):
     id_cuarentena: str
     ruta_original: str
