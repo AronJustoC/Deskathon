@@ -3,6 +3,7 @@ import {
   ErrorBody,
   PlanSalida,
   QuarantineSalida,
+  ReniceSalida,
   RestoreSalida,
 } from "../contrato/api_v1";
 import { ReportV1 } from "../contrato/report_v1";
@@ -99,6 +100,17 @@ export function aplicarPlan(planId: string) {
   return solicitar("/api/v1/apply", ApplySalida, {
     method: "POST",
     body: JSON.stringify({ plan_id: planId, confirmar: true }),
+  });
+}
+
+// El clic de la persona es la aprobación: confirmacion siempre true.
+export function renice(idRecomendacion: string) {
+  return solicitar("/api/v1/renice", ReniceSalida, {
+    method: "POST",
+    body: JSON.stringify({
+      id_recomendacion: idRecomendacion,
+      confirmacion: true,
+    }),
   });
 }
 

@@ -1,8 +1,21 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ErrorApi, renice as reniceReal } from "../src/api/cliente";
 import type { RecomendacionSistema } from "../src/contrato/report_v1";
 import { textos } from "../src/textos/es";
 import { Recomendaciones } from "../src/zonas/Recomendaciones";
+
+vi.mock("../src/api/cliente", async (original) => ({
+  ...(await original<typeof import("../src/api/cliente")>()),
+  renice: vi.fn(),
+}));
+const renice = vi.mocked(reniceReal);
 
 const s = textos.recomendaciones.sistema;
 
@@ -53,17 +66,65 @@ describe("Recomendaciones de sistema", () => {
     const lista = screen.getByRole("list");
     expect(within(lista).getByText(s.tipo.cpu_sostenida.titulo)).toBeVisible();
     expect(within(lista).getByText(s.tipo.proceso_zombi.titulo)).toBeVisible();
-    const renice = within(lista).getByRole("button", {
+    const boton = within(lista).getByRole("button", {
       name: new RegExp(s.acciones.renice),
     });
-    expect(renice).toBeDisabled();
-    expect(renice).toHaveAttribute("aria-disabled", "true");
-    expect(renice).toHaveTextContent(textos.nav.proximamente);
+    expect(boton).toBeEnabled();
+    expect(boton).not.toHaveTextContent(textos.nav.proximamente);
     expect(within(lista).getByText(/ffmpeg \(4242\)/)).toBeInTheDocument();
     expect(within(lista).getByText(/durante 5 min/)).toBeInTheDocument();
     expect(within(lista).getByText(/Proceso padre: 123/)).toBeInTheDocument();
     expect(within(lista).getAllByRole("button")).toHaveLength(1);
     expect(lista.textContent?.toLowerCase()).not.toContain("cuarentena");
+  });
+
+  it("un clic llama a renice, muestra aplicando y luego aplicado con el nice", async () => {
+    let resolver!: (v: unknown) => void;
+    renice.mockReturnValueOnce(new Promise((r) => (resolver = r)));
+    render(
+      <Recomendaciones
+        recomendaciones={[]}
+        sistema={[cpu]}
+        onMover={vi.fn()}
+      />,
+    );
+    const boton = screen.getByRole("button", {
+      name: new RegExp(s.acciones.renice),
+    });
+    fireEvent.click(boton);
+    expect(renice).toHaveBeenCalledExactlyOnceWith("cpu1");
+    expect(await screen.findByText("Aplicando…")).toBeVisible();
+    expect(boton).toBeDisabled();
+    resolver({
+      id_recomendacion: "cpu1",
+      pid: 4242,
+      nice_anterior: 0,
+      nice_nuevo: 10,
+    });
+    expect(
+      await screen.findByText("Prioridad bajada (nice 0 → 10)"),
+    ).toBeVisible();
+  });
+
+  it("si falla muestra el error en texto y permite reintentar", async () => {
+    renice.mockRejectedValueOnce(new ErrorApi("proceso_cambiado", 409));
+    render(
+      <Recomendaciones
+        recomendaciones={[]}
+        sistema={[cpu]}
+        onMover={vi.fn()}
+      />,
+    );
+    const boton = screen.getByRole("button", {
+      name: new RegExp(s.acciones.renice),
+    });
+    fireEvent.click(boton);
+    expect(
+      await screen.findByText(
+        `No se pudo bajar la prioridad: ${textos.errores.proceso_cambiado}`,
+      ),
+    ).toBeVisible();
+    expect(boton).toBeEnabled();
   });
 
   it("sin recomendaciones_sistema no hay sección", () => {

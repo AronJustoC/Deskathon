@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { mensajeDeError, renice } from "@/api/cliente";
 import { Button } from "@/componentes/ui/button";
 import {
   Popover,
@@ -116,6 +117,53 @@ function formatoValor(metrica: RecomendacionSistema["metrica"], n: number) {
   return `${Math.round(n * 10) / 10}%`;
 }
 
+const etRenice = {
+  aplicando: "Aplicando…",
+  aplicado: "Prioridad bajada",
+  error: "No se pudo bajar la prioridad",
+} as const;
+
+type EstadoRenice =
+  | { fase: "libre" }
+  | { fase: "aplicando" }
+  | { fase: "aplicado"; anterior: number; nuevo: number }
+  | { fase: "error"; mensaje: string };
+
+function AccionRenice({ id, etiqueta }: { id: string; etiqueta: string }) {
+  const [estado, setEstado] = useState<EstadoRenice>({ fase: "libre" });
+  const aplicar = async () => {
+    setEstado({ fase: "aplicando" });
+    try {
+      const r = await renice(id);
+      setEstado({
+        fase: "aplicado",
+        anterior: r.nice_anterior,
+        nuevo: r.nice_nuevo,
+      });
+    } catch (e) {
+      setEstado({ fase: "error", mensaje: mensajeDeError(e) });
+    }
+  };
+  return (
+    <div className="space-y-1">
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={estado.fase === "aplicando" || estado.fase === "aplicado"}
+        onClick={() => void aplicar()}
+      >
+        {etiqueta}
+      </Button>
+      <p role="status" className="text-sm">
+        {estado.fase === "aplicando" && etRenice.aplicando}
+        {estado.fase === "aplicado" &&
+          `${etRenice.aplicado} (nice ${estado.anterior} → ${estado.nuevo})`}
+        {estado.fase === "error" && `${etRenice.error}: ${estado.mensaje}`}
+      </p>
+    </div>
+  );
+}
+
 function TarjetaSistema({ rec }: { rec: RecomendacionSistema }) {
   const tx = t.sistema.tipo[rec.tipo];
   const nombreMetrica = textos.metrica[rec.metrica];
@@ -136,15 +184,7 @@ function TarjetaSistema({ rec }: { rec: RecomendacionSistema }) {
         <p className="text-sm">{`${etSistema.padre}: ${rec.pid_padre}`}</p>
       )}
       {rec.accion === "renice" ? (
-        <Button
-          variant="outline"
-          size="sm"
-          disabled
-          aria-disabled="true"
-          title={textos.nav.proximamente}
-        >
-          {`${accion} · ${textos.nav.proximamente}`}
-        </Button>
+        <AccionRenice id={rec.id} etiqueta={accion} />
       ) : rec.accion === "cerrar_proceso" ? null : (
         <p className="text-[#4B5563] text-sm">{accion}</p>
       )}
