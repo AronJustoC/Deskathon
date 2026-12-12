@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import platform
-from collections.abc import Sequence
+from collections.abc import AsyncIterator, Sequence
 from typing import Annotated
 from uuid import UUID
 
@@ -141,7 +141,9 @@ def crear_app(
         ).ejecutar(machine_id, so)
 
     @app.get("/api/v1/stream", response_class=EventSourceResponse)
-    async def stream(so: Annotated[So, Depends(_so_actual)]):
+    async def stream(
+        so: Annotated[So, Depends(_so_actual)],
+    ) -> AsyncIterator[ServerSentEvent]:
         while True:
             r = await asyncio.to_thread(analizar_en_vivo, sensor, machine_id, so)
             yield ServerSentEvent(
