@@ -31,4 +31,5 @@ Las fuentes que sustentan cada ADR están en su propio archivo (sección "Base")
 | [0010](0010-arquitectura-nucleo.md) | 2026-12-11 | propuesta | Arquitectura hexagonal del núcleo y monorepo | 0009 | 0011 |
 | [0011](0011-arquitectura-frontend.md) | 2026-12-11 | propuesta | Arquitectura del frontend de la etapa 1 | 0006, 0007, 0008, 0009, 0010 | 0012 |
 | [0012](0012-estilo-grafico-landing.md) | 2026-12-11 | propuesta | Estilo gráfico de la landing de Companion | 0009, 0011 | — |
+| [0013](0013-borrado-definitivo-desde-cuarentena-solo-por-accion-explicita.md) | 2026-12-12 | propuesta | Borrado definitivo desde cuarentena, solo por acción explícita | — | — |
 <!-- adr-index:end -->
