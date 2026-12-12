@@ -33,6 +33,7 @@ from companion.application.planificar import (
 from companion.application.ports import (
     Candidato,
     DirectoryScannerPort,
+    OcupacionDiscoPort,
     PathResolverPort,
     ProcessInspectorPort,
     ProcessPriorityPort,
@@ -113,6 +114,7 @@ def crear_app(
     rutas: PathResolverPort | None = None,
     inspector: ProcessInspectorPort | None = None,
     cuarentena: QuarantinePort | None = None,
+    ocupacion: OcupacionDiscoPort | None = None,
     home: str | None = None,
     raices_permitidas: Sequence[str] = (),
     intervalo_stream: float = 2.0,
@@ -142,6 +144,7 @@ def crear_app(
         home,
         ultimas_recomendaciones,
         ultimas_sistema=ultimas_sistema,
+        ocupacion=ocupacion,
     )
 
     origenes = frozenset(o.lower() for o in origenes_permitidos)

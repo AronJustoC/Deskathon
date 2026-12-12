@@ -194,3 +194,15 @@ class AnalisisAgentePort(Protocol):
     def analizar(
         self, snapshot: ReportV1, cancelar: threading.Event | None = None
     ) -> RespuestaAgente: ...
+
+
+@dataclass(frozen=True)
+class CarpetaOcupada:
+    nombre: str
+    bytes: int
+
+
+class OcupacionDiscoPort(Protocol):
+    def top(self, home: str) -> tuple[list[CarpetaOcupada], bool] | None:
+        """Carpetas más grandes del home (mayor a menor) e `incompleto`; None si falla."""
+        ...

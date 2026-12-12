@@ -10,6 +10,7 @@ from companion.application.ports import (
     Candidato,
     DirectoryScannerPort,
     LecturaProceso,
+    OcupacionDiscoPort,
     PathResolverPort,
     ProcessInspectorPort,
     QuarantinePort,
@@ -20,6 +21,7 @@ from companion.contract.report_v1 import (
     Cpu,
     Cuarentena,
     Disco,
+    OcupacionCarpeta,
     ProcesoAbierto,
     Procesos,
     ProcesoTop,
@@ -54,8 +56,10 @@ class AnalizarSistema:
         home: str | None = None,
         ultimo_snapshot: dict[str, Candidato] | None = None,
         ultimas_sistema: dict[str, RecomendacionSistema] | None = None,
+        ocupacion: OcupacionDiscoPort | None = None,
     ) -> None:
         self._ultimas_sistema = ultimas_sistema
+        self._ocupacion = ocupacion
         self._sensor = sensor
         self._escaner = escaner
         self._rutas = rutas
@@ -117,6 +121,7 @@ class AnalizarSistema:
             for caduca in self._ultimas_sistema.keys() - nuevas.keys():
                 self._ultimas_sistema.pop(caduca, None)
             self._ultimas_sistema.update(nuevas)
+        ocupacion_disco, incompleto = self._leer_ocupacion(nd)
 
         return ReportV1(
             schema="report@1",
@@ -134,6 +139,8 @@ class AnalizarSistema:
             procesos=Procesos(total=p.total, top=top),
             recomendaciones=recomendaciones,
             cuarentena=cuarentena,
+            ocupacion_disco=ocupacion_disco,
+            incompleto=incompleto,
             no_disponible=nd,
             recomendaciones_sistema=recomendaciones_sistema,
         )
@@ -149,6 +156,21 @@ class AnalizarSistema:
             if rec := cpu_sostenida(x.pid, x.nombre, x.create_time, x.cpu_porcentaje):
                 recs.append(rec)
         return recs
+
+    def _leer_ocupacion(
+        self, nd: dict[str, str]
+    ) -> tuple[list[OcupacionCarpeta] | None, bool]:
+        if self._ocupacion is None:
+            return None, False
+        home = self._home if self._home is not None else str(Path.home())
+        lectura = self._ocupacion.top(home)
+        if lectura is None:
+            nd["ocupacion_disco"] = "no_disponible"
+            return None, False
+        carpetas, incompleto = lectura
+        return [
+            OcupacionCarpeta(nombre=c.nombre, bytes=c.bytes) for c in carpetas
+        ], incompleto
 
     def _analizar_limpieza(
         self, nd: dict[str, str]
@@ -261,4 +283,5 @@ def analizar_en_vivo(sensor: SensorPort, machine_id: UUID, so: So) -> ReportV1:
     reporte.no_disponible["recomendaciones"] = "solo_en_snapshot"
     reporte.no_disponible["cuarentena"] = "solo_en_snapshot"
     reporte.no_disponible["recomendaciones_sistema"] = "solo_en_snapshot"
+    reporte.no_disponible["ocupacion_disco"] = "solo_en_snapshot"
     return reporte

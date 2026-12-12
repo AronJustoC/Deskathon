@@ -142,6 +142,12 @@ class Cuarentena(_Modelo):
     elementos: int | None
 
 
+class OcupacionCarpeta(_Modelo):
+    # Solo el nombre de la carpeta (relativo al home), nunca una ruta absoluta.
+    nombre: str
+    bytes: int = Field(ge=0)
+
+
 class ReportV1(_Modelo):
     # `schema` choca con BaseModel.schema: atributo `schema_` con alias.
     schema_: Literal["report@1"] = Field(alias="schema")
@@ -155,6 +161,9 @@ class ReportV1(_Modelo):
     procesos: Procesos | None
     recomendaciones: list[Recomendacion] | None
     cuarentena: Cuarentena | None
+    # Top 6 de carpetas del home, de mayor a menor; `incompleto` si se cortó por tiempo.
+    ocupacion_disco: list[OcupacionCarpeta] | None = Field(default=None, max_length=6)
+    incompleto: bool = False
     no_disponible: dict[str, str]
     # Opcional: report@1 sin el campo sigue siendo válido.
     recomendaciones_sistema: list[RecomendacionSistema] | None = None

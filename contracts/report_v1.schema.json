@@ -173,6 +173,25 @@
       "title": "Metrica",
       "type": "string"
     },
+    "OcupacionCarpeta": {
+      "properties": {
+        "bytes": {
+          "minimum": 0,
+          "title": "Bytes",
+          "type": "integer"
+        },
+        "nombre": {
+          "title": "Nombre",
+          "type": "string"
+        }
+      },
+      "required": [
+        "nombre",
+        "bytes"
+      ],
+      "title": "OcupacionCarpeta",
+      "type": "object"
+    },
     "ProcesoAbierto": {
       "properties": {
         "nombre": {
@@ -563,6 +582,11 @@
       "title": "Generado En",
       "type": "string"
     },
+    "incompleto": {
+      "default": false,
+      "title": "Incompleto",
+      "type": "boolean"
+    },
     "machine_id": {
       "format": "uuid",
       "title": "Machine Id",
@@ -574,6 +598,22 @@
       },
       "title": "No Disponible",
       "type": "object"
+    },
+    "ocupacion_disco": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/OcupacionCarpeta"
+          },
+          "maxItems": 6,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ocupacion Disco"
     },
     "procesos": {
       "anyOf": [
