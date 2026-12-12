@@ -190,11 +190,13 @@ async function pedir(
  * Pide el análisis al harness (POST -> id) y consulta cada 2 s hasta listo o error.
  * Solo se llama tras aceptar el consentimiento. Abortar `signal` corta el polling.
  * Las propuestas con acción fuera del enum se descartan una a una.
+ * Devuelve null si el job fue cancelado. `alCrear` recibe el id del job.
  */
 export async function analizarConHarness(
   harness: string,
   signal: AbortSignal,
-): Promise<PropuestaAgente[]> {
+  alCrear?: (id: string) => void,
+): Promise<PropuestaAgente[] | null> {
   const creado = (await pedir(
     "/api/v1/analisis",
     {
@@ -205,6 +207,7 @@ export async function analizarConHarness(
     signal,
   )) as { id?: unknown } | null;
   if (typeof creado?.id !== "string") throw new ErrorContrato();
+  alCrear?.(creado.id);
   for (;;) {
     await esperar(INTERVALO_ANALISIS_MS, signal);
     const job = (await pedir(
@@ -217,6 +220,7 @@ export async function analizarConHarness(
       detalle?: unknown;
     } | null;
     if (job?.estado === "pendiente") continue;
+    if (job?.estado === "cancelado") return null;
     if (job?.estado === "error")
       throw new ErrorAgente(
         typeof job.detalle === "string"
@@ -236,6 +240,19 @@ export async function analizarConHarness(
         return ok.success ? [ok.data] : [];
       })
       .sort((a, b) => a.orden - b.orden);
+  }
+}
+
+/** Cancela un análisis; de mejor esfuerzo: ignora errores de red y 404. */
+export async function cancelarAnalisis(id: string): Promise<void> {
+  try {
+    await fetch(`/api/v1/analisis/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      credentials: "same-origin",
+      keepalive: true,
+    });
+  } catch {
+    // mejor esfuerzo
   }
 }
 

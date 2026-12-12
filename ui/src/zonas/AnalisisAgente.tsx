@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   analizarConHarness,
+  cancelarAnalisis,
   ErrorAgente,
   type Harness,
   mensajeDeError,
@@ -21,6 +22,7 @@ type Estado =
   | { fase: "consentir" }
   | { fase: "analizando" }
   | { fase: "listo"; propuestas: PropuestaAgente[] }
+  | { fase: "cancelado" }
   | { fase: "error"; mensaje: string };
 
 interface Props {
@@ -33,6 +35,14 @@ export function AnalisisAgente({ renderAprobacion }: Props) {
   const [elegido, setElegido] = useState("");
   const [estado, setEstado] = useState<Estado>({ fase: "libre" });
   const abortar = useRef<AbortController | null>(null);
+  const jobId = useRef<string | null>(null);
+
+  /** Corta el polling y cancela en el servidor el job pendiente, si hay. */
+  function soltarJob() {
+    abortar.current?.abort();
+    if (jobId.current) void cancelarAnalisis(jobId.current);
+    jobId.current = null;
+  }
 
   useEffect(() => {
     obtenerHarnesses()
@@ -40,19 +50,31 @@ export function AnalisisAgente({ renderAprobacion }: Props) {
       .catch(() => setHarnesses([]));
   }, []);
 
-  // Al desmontar se aborta el polling en curso (fetch y timer).
-  useEffect(() => () => abortar.current?.abort(), []);
+  // Al desmontar se corta el polling (fetch y timer) y se cancela el job.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: soltarJob solo usa refs
+  useEffect(() => soltarJob, []);
 
   async function ejecutar(harness: string) {
-    abortar.current?.abort();
+    soltarJob();
     const control = new AbortController();
     abortar.current = control;
     setEstado({ fase: "analizando" });
     try {
-      const propuestas = await analizarConHarness(harness, control.signal);
-      setEstado({ fase: "listo", propuestas });
+      const propuestas = await analizarConHarness(
+        harness,
+        control.signal,
+        (id) => {
+          jobId.current = id;
+        },
+      );
+      if (control.signal.aborted) return;
+      jobId.current = null;
+      setEstado(
+        propuestas ? { fase: "listo", propuestas } : { fase: "cancelado" },
+      );
     } catch (e) {
       if (control.signal.aborted) return;
+      jobId.current = null;
       setEstado({
         fase: "error",
         mensaje: e instanceof ErrorAgente ? e.detalle : mensajeDeError(e),
@@ -137,6 +159,7 @@ export function AnalisisAgente({ renderAprobacion }: Props) {
       <p role="status" className="text-[#6B6B80] text-sm">
         {estado.fase === "analizando" && t.analizando}
         {estado.fase === "listo" && t.listo}
+        {estado.fase === "cancelado" && t.cancelado}
         {estado.fase === "error" &&
           `${t.error}: ${estado.mensaje}. ${t.error_fallback}`}
       </p>

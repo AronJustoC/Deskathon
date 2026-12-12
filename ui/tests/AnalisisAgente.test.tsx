@@ -47,6 +47,13 @@ function prepararFetch(...consultas: unknown[]) {
       ]);
     if (url === "/api/v1/analisis" && init?.method === "POST")
       return json({ id: "j1", estado: "pendiente" }, 202);
+    if (url === "/api/v1/analisis/j1" && init?.method === "DELETE")
+      return json({
+        id: "j1",
+        estado: "cancelado",
+        analisis: null,
+        detalle: null,
+      });
     if (url === "/api/v1/analisis/j1")
       return json(consultas[Math.min(n++, consultas.length - 1)]);
     if (url === "/api/v1/renice" && init?.method === "POST")
@@ -246,5 +253,88 @@ describe("Análisis con harness", () => {
     await avanzar();
     await avanzar();
     expect(llamadas("GET", "/api/v1/analisis/j1")).toHaveLength(1);
+  });
+
+  const pendiente = {
+    id: "j1",
+    estado: "pendiente",
+    analisis: null,
+    detalle: null,
+  };
+
+  it("desmontar con job pendiente envía DELETE", async () => {
+    prepararFetch(pendiente);
+    sessionStorage.setItem("analisis.consentimiento.claude", "1");
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    montar();
+    await elegirYAnalizar(user);
+    await avanzar();
+    expect(llamadas("DELETE", "/api/v1/analisis/j1")).toHaveLength(0);
+    cleanup();
+    expect(llamadas("DELETE", "/api/v1/analisis/j1")).toHaveLength(1);
+  });
+
+  it("relanzar cancela el job anterior antes de crear el nuevo", async () => {
+    prepararFetch(pendiente);
+    sessionStorage.setItem("analisis.consentimiento.claude", "1");
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    montar();
+    await elegirYAnalizar(user);
+    await avanzar();
+    await user.selectOptions(screen.getByLabelText(ta.harness), "");
+    await elegirYAnalizar(user);
+    expect(llamadas("DELETE", "/api/v1/analisis/j1")).toHaveLength(1);
+    expect(llamadas("POST", "/api/v1/analisis")).toHaveLength(2);
+    const orden = fetchMock.mock.calls.map(([, i]) => i?.method);
+    expect(orden.lastIndexOf("DELETE")).toBeLessThan(orden.lastIndexOf("POST"));
+  });
+
+  it("DELETE con error de red no rompe el desmontaje", async () => {
+    prepararFetch(pendiente);
+    sessionStorage.setItem("analisis.consentimiento.claude", "1");
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    montar();
+    await elegirYAnalizar(user);
+    await avanzar();
+    fetchMock.mockImplementation(async () => {
+      throw new TypeError("red");
+    });
+    expect(() => cleanup()).not.toThrow();
+  });
+
+  it("POST 429 muestra el mensaje del servidor", async () => {
+    const mensaje = "Ya hay 2 análisis en curso";
+    fetchMock.mockImplementation(async (url, init) => {
+      if (url === "/api/v1/harnesses")
+        return json([{ nombre: "claude", disponible: true }]);
+      if (url === "/api/v1/analisis" && init?.method === "POST")
+        return json(
+          { error: { codigo: "limite_analisis", mensaje, detalle: {} } },
+          429,
+        );
+      throw new Error(`fetch inesperado: ${String(url)}`);
+    });
+    sessionStorage.setItem("analisis.consentimiento.claude", "1");
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    montar();
+    await elegirYAnalizar(user);
+    expect(await screen.findByText(new RegExp(mensaje))).toBeVisible();
+  });
+
+  it("estado cancelado no muestra error", async () => {
+    prepararFetch({
+      id: "j1",
+      estado: "cancelado",
+      analisis: null,
+      detalle: null,
+    });
+    sessionStorage.setItem("analisis.consentimiento.claude", "1");
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    montar();
+    await elegirYAnalizar(user);
+    await avanzar();
+    expect(screen.getByText(ta.cancelado)).toBeVisible();
+    expect(screen.queryByText(new RegExp(ta.error))).toBeNull();
+    expect(llamadas("DELETE", "/api/v1/analisis/j1")).toHaveLength(0);
   });
 });

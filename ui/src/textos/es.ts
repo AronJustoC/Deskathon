@@ -179,6 +179,7 @@ export const textos = {
     cancelar: "Cancelar",
     analizando: "Analizando…",
     listo: "Análisis listo",
+    cancelado: "Análisis cancelado",
     error: "No se pudo analizar",
     error_fallback: "Se muestran las recomendaciones por reglas.",
     propuestas: "Propuestas del asistente",
