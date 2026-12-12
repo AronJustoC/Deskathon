@@ -22,6 +22,15 @@ _PERFILES_LINUX = (
     ("mozilla/firefox/*/cache2", "Firefox (caché)"),
 )
 
+_PERFILES_DARWIN = (
+    ("Google/Chrome/*/Cache", "Chrome (caché)"),
+    ("Firefox/Profiles/*/cache2", "Firefox (caché)"),
+)
+_PERFILES_WINDOWS = (
+    ("Google/Chrome/User Data/*/Cache", "Chrome (caché)"),
+    ("Mozilla/Firefox/Profiles/*/cache2", "Firefox (caché)"),
+)
+
 
 def _expandir_perfiles(base: Path, patron: str, etiqueta: str) -> list[Raiz]:
     """Expande el glob de perfiles; descarta symlinks y lo que no sea carpeta."""
@@ -64,6 +73,10 @@ def raices_por_defecto(
             (home / "Library/Caches/npm", None),
             (home / "Library/Caches/com.apple.QuickLook.thumbnailcache", None),
         )
+        for patron, etiqueta in _PERFILES_DARWIN:
+            caches += tuple(
+                _expandir_perfiles(home / "Library/Caches", patron, etiqueta)
+            )
     elif sistema == "Windows":
         local = Path(os.environ.get("LOCALAPPDATA", home / "AppData/Local"))
         caches = (
@@ -72,6 +85,8 @@ def raices_por_defecto(
             (home / "AppData/Roaming/npm-cache", None),
             (local / "Microsoft/Windows/Explorer", None),
         )
+        for patron, etiqueta in _PERFILES_WINDOWS:
+            caches += tuple(_expandir_perfiles(local, patron, etiqueta))
     else:
         caches = ()
 
