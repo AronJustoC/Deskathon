@@ -137,7 +137,7 @@ export function DialogoAprobacion({
         )}
         <DialogFooter>
           <Button data-cancelar variant="outline" onClick={onCerrar}>
-            {t.cancelar}
+            {salida ? t.cerrar : t.cancelar}
           </Button>
           {!salida && (
             <Button disabled={!plan || cargando} onClick={confirmar}>

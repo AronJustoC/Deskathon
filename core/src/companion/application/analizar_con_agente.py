@@ -83,6 +83,8 @@ def construir_prompt(snapshot: ReportV1) -> str:
         f"- accion debe ser una de: {acciones}.\n"
         "- mover_a_cuarentena solo para ids de 'recomendaciones' (archivos de disco), "
         "nunca para 'recomendaciones_sistema'. Es reversible: no borra nada.\n"
+        "- Si una recomendación de disco es caché o archivos temporales regenerables, "
+        "propón mover_a_cuarentena en vez de solo_informar: es la forma de liberar espacio.\n"
         "- recomendacion_id debe ser un id presente en el snapshot; no inventes ids.\n"
         "- justificacion: máximo 400 caracteres, en español.\n"
         "- orden: entero >= 1, 1 es la más urgente.\n"

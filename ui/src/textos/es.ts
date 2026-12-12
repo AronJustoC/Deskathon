@@ -193,6 +193,7 @@ export const textos = {
   aprobacion: {
     titulo: "Confirmar movimiento",
     cancelar: "Cancelar",
+    cerrar: "Cerrar",
     confirmar: "Confirmar",
     cargando_plan: "Preparando la lista exacta…",
     aplicando: "Moviendo…",
