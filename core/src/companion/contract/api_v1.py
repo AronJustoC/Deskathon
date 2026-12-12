@@ -33,7 +33,8 @@ class PlanSalida(_Cuerpo):
 
 class ApplyEntrada(_Cuerpo):
     plan_id: str
-    confirmar: Literal[True]  # sin confirmar=true no valida: la API responde accion_no_confirmada
+    # sin confirmar=true no valida: la API responde accion_no_confirmada
+    confirmar: Literal[True]
 
 
 class ResultadoApply(_Cuerpo):
