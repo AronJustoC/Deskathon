@@ -52,7 +52,8 @@
         "accion_no_confirmada",
         "acceso_denegado",
         "fuera_de_disco",
-        "no_implementado"
+        "no_implementado",
+        "limite_alcanzado"
       ],
       "title": "CodigoError",
       "type": "string"

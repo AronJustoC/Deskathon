@@ -24,6 +24,7 @@ CODIGOS = [
     "no_implementado",
     "proceso_no_encontrado",
     "proceso_cambiado",
+    "limite_alcanzado",
 ]
 
 

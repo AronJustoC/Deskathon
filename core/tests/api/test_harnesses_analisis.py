@@ -34,9 +34,15 @@ class AgenteFalso:
         self.bloqueo = bloqueo
         self.excepcion = excepcion
         self.snapshots: list[ReportV1] = []
+        self.cancelar: threading.Event | None = None
+        self.recibio_cancelar = threading.Event()
 
-    def analizar(self, snapshot: ReportV1) -> RespuestaAgente:
+    def analizar(
+        self, snapshot: ReportV1, cancelar: threading.Event | None = None
+    ) -> RespuestaAgente:
         self.snapshots.append(snapshot)
+        self.cancelar = cancelar
+        self.recibio_cancelar.set()
         if self.bloqueo is not None:
             self.bloqueo.wait(timeout=5)
         if self.excepcion is not None:
@@ -161,3 +167,56 @@ def test_excepcion_en_el_hilo_deja_estado_error() -> None:
     assert "explotó" in cuerpo["detalle"]
     # el servidor sigue vivo
     assert c.get("/api/v1/harnesses").status_code == 200
+
+
+def test_delete_pendiente_cancela_y_avisa_al_agente() -> None:
+    bloqueo = threading.Event()
+    agente = AgenteFalso(RespuestaAgente(propuestas=[PROPUESTA]), bloqueo=bloqueo)
+    c = _cliente(agente)
+    id_job = _post(c, consentimiento=True).json()["id"]
+    assert agente.recibio_cancelar.wait(timeout=5)
+    r = c.delete(f"/api/v1/analisis/{id_job}")
+    assert r.status_code == 200
+    assert r.json() == {
+        "id": id_job,
+        "estado": "cancelado",
+        "analisis": None,
+        "detalle": None,
+    }
+    assert agente.cancelar is not None and agente.cancelar.is_set()
+    # el hilo termina "bien" después, pero no pisa el estado cancelado
+    bloqueo.set()
+    time.sleep(0.2)
+    cuerpo = c.get(f"/api/v1/analisis/{id_job}").json()
+    assert cuerpo["estado"] == "cancelado" and cuerpo["analisis"] is None
+
+
+def test_delete_inexistente_404() -> None:
+    c = _cliente(AgenteFalso(RespuestaAgente(propuestas=[])))
+    r = c.delete("/api/v1/analisis/no-existe")
+    assert r.status_code == 404
+    assert r.json()["error"]["codigo"] == "elemento_no_encontrado"
+
+
+def test_delete_terminado_no_cambia_el_estado() -> None:
+    c = _cliente(AgenteFalso(RespuestaAgente(propuestas=[PROPUESTA])))
+    id_job = _post(c, consentimiento=True).json()["id"]
+    assert _esperar(c, id_job)["estado"] == "listo"
+    r = c.delete(f"/api/v1/analisis/{id_job}")
+    assert r.status_code == 200 and r.json()["estado"] == "listo"
+    assert r.json()["analisis"] is not None
+    assert c.get(f"/api/v1/analisis/{id_job}").json()["estado"] == "listo"
+
+
+def test_tercer_post_con_dos_pendientes_da_429_y_cancelar_libera() -> None:
+    bloqueo = threading.Event()
+    c = _cliente(AgenteFalso(RespuestaAgente(propuestas=[]), bloqueo=bloqueo))
+    try:
+        ids = [_post(c, consentimiento=True).json()["id"] for _ in range(2)]
+        r = _post(c, consentimiento=True)
+        assert r.status_code == 429
+        assert r.json()["error"]["codigo"] == "limite_alcanzado"
+        c.delete(f"/api/v1/analisis/{ids[0]}")
+        assert _post(c, consentimiento=True).status_code == 202
+    finally:
+        bloqueo.set()

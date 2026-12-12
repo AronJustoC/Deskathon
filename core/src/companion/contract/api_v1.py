@@ -99,6 +99,7 @@ class CodigoError(StrEnum):
     ACCESO_DENEGADO = "acceso_denegado"
     FUERA_DE_DISCO = "fuera_de_disco"
     NO_IMPLEMENTADO = "no_implementado"
+    LIMITE_ALCANZADO = "limite_alcanzado"
 
 
 class DetalleError(_Cuerpo):

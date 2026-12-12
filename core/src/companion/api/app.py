@@ -69,6 +69,7 @@ _ESTADOS_ERROR = {
     CodigoError.ACCION_NO_CONFIRMADA: 400,
     CodigoError.PROCESO_NO_ENCONTRADO: 404,
     CodigoError.PROCESO_CAMBIADO: 409,
+    CodigoError.LIMITE_ALCANZADO: 429,
 }
 # Ruta de cuerpo con confirmación -> nombre del campo que debe ser true.
 _CAMPO_CONFIRMACION = {
@@ -294,7 +295,9 @@ def crear_app(
         id_job: str, fabrica: Fabrica, harness: str, snapshot: ReportV1
     ) -> None:
         try:
-            respuesta = fabrica().analizar(snapshot)
+            respuesta = fabrica().analizar(
+                snapshot, almacen_jobs.evento_cancelacion(id_job)
+            )
             if respuesta.error:
                 almacen_jobs.terminar(id_job, "error", detalle=respuesta.error)
                 return
@@ -324,6 +327,12 @@ def crear_app(
             )
         snapshot = analizador.ejecutar(machine_id, so)
         id_job = almacen_jobs.crear()
+        if id_job is None:
+            raise ApiError(
+                CodigoError.LIMITE_ALCANZADO,
+                "Ya hay análisis en curso; espera o cancela uno",
+                429,
+            )
         threading.Thread(
             target=_correr_analisis,
             args=(id_job, fabrica, entrada.harness, snapshot),
@@ -338,6 +347,23 @@ def crear_app(
     )
     def analisis_estado(id_job: str) -> JobSalida:
         job = almacen_jobs.obtener(id_job)
+        if job is None:
+            raise ApiError(
+                CodigoError.ELEMENTO_NO_ENCONTRADO,
+                f"Análisis desconocido: {id_job}",
+                404,
+            )
+        return JobSalida(
+            id=job.id, estado=job.estado, analisis=job.analisis, detalle=job.detalle
+        )
+
+    @app.delete(
+        "/api/v1/analisis/{id_job}",
+        response_model=JobSalida,
+        response_model_by_alias=True,
+    )
+    def analisis_cancelar(id_job: str) -> JobSalida:
+        job = almacen_jobs.cancelar(id_job)
         if job is None:
             raise ApiError(
                 CodigoError.ELEMENTO_NO_ENCONTRADO,

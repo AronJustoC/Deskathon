@@ -9,13 +9,13 @@ export type ApplyEntrada = z.infer<typeof ApplyEntrada>;
 export const ApplySalida = z.object({ "plan_id": z.string(), "resultados": z.array(z.object({ "error": z.union([z.string(), z.null()]), "estado": z.enum(["ok","error"]), "id": z.string(), "id_cuarentena": z.union([z.string(), z.null()]) }).strict()) }).strict();
 export type ApplySalida = z.infer<typeof ApplySalida>;
 
-export const CodigoError = z.enum(["proceso_no_encontrado","proceso_cambiado","plan_no_encontrado","elemento_no_encontrado","ruta_protegida","accion_no_confirmada","acceso_denegado","fuera_de_disco","no_implementado"]);
+export const CodigoError = z.enum(["proceso_no_encontrado","proceso_cambiado","plan_no_encontrado","elemento_no_encontrado","ruta_protegida","accion_no_confirmada","acceso_denegado","fuera_de_disco","no_implementado","limite_alcanzado"]);
 export type CodigoError = z.infer<typeof CodigoError>;
 
 export const Consecuencias = z.object({ "procesos_abiertos": z.union([z.array(z.object({ "nombre": z.string(), "pid": z.number().int() })), z.null()]), "programas": z.union([z.array(z.object({ "nombre": z.string(), "pid": z.number().int() })), z.null()]) });
 export type Consecuencias = z.infer<typeof Consecuencias>;
 
-export const DetalleError = z.object({ "codigo": z.enum(["proceso_no_encontrado","proceso_cambiado","plan_no_encontrado","elemento_no_encontrado","ruta_protegida","accion_no_confirmada","acceso_denegado","fuera_de_disco","no_implementado"]), "detalle": z.record(z.string(), z.any()), "mensaje": z.string() }).strict();
+export const DetalleError = z.object({ "codigo": z.enum(["proceso_no_encontrado","proceso_cambiado","plan_no_encontrado","elemento_no_encontrado","ruta_protegida","accion_no_confirmada","acceso_denegado","fuera_de_disco","no_implementado","limite_alcanzado"]), "detalle": z.record(z.string(), z.any()), "mensaje": z.string() }).strict();
 export type DetalleError = z.infer<typeof DetalleError>;
 
 export const ElementoCuarentena = z.object({ "id_cuarentena": z.string(), "movido_en": z.string().datetime({ offset: true }), "ruta_original": z.string(), "tamano_bytes": z.number().int() }).strict();
@@ -24,7 +24,7 @@ export type ElementoCuarentena = z.infer<typeof ElementoCuarentena>;
 export const ElementoPlan = z.object({ "accion": z.literal("mover_a_cuarentena"), "consecuencias": z.union([z.object({ "procesos_abiertos": z.union([z.array(z.object({ "nombre": z.string(), "pid": z.number().int() })), z.null()]), "programas": z.union([z.array(z.object({ "nombre": z.string(), "pid": z.number().int() })), z.null()]) }), z.null()]), "destino": z.string(), "id": z.string(), "riesgo": z.enum(["bajo","medio","alto"]), "ruta": z.string(), "tamano_bytes": z.number().int() }).strict();
 export type ElementoPlan = z.infer<typeof ElementoPlan>;
 
-export const ErrorBody = z.object({ "error": z.object({ "codigo": z.enum(["proceso_no_encontrado","proceso_cambiado","plan_no_encontrado","elemento_no_encontrado","ruta_protegida","accion_no_confirmada","acceso_denegado","fuera_de_disco","no_implementado"]), "detalle": z.record(z.string(), z.any()), "mensaje": z.string() }).strict() }).strict();
+export const ErrorBody = z.object({ "error": z.object({ "codigo": z.enum(["proceso_no_encontrado","proceso_cambiado","plan_no_encontrado","elemento_no_encontrado","ruta_protegida","accion_no_confirmada","acceso_denegado","fuera_de_disco","no_implementado","limite_alcanzado"]), "detalle": z.record(z.string(), z.any()), "mensaje": z.string() }).strict() }).strict();
 export type ErrorBody = z.infer<typeof ErrorBody>;
 
 export const PlanEntrada = z.object({ "recomendaciones": z.array(z.string()) }).strict();
