@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 from collections.abc import Callable
 
@@ -56,6 +57,34 @@ def _texto_final(stdout: str) -> str:
     if final.get("is_error") or not isinstance(texto, str):
         raise ErrorAgente(f"el agente reportó error: {str(texto)[:300]}")
     return texto
+
+
+_ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
+
+
+class AdaptadorTexto:
+    """Base para CLIs cuyo modo no interactivo imprime la respuesta en texto plano."""
+
+    harness: str
+    args: tuple[str, ...]
+
+    def __init__(
+        self, ejecutor: Ejecutor = ejecutar_cli, timeout_s: float = 120.0
+    ) -> None:
+        self._ejecutor = ejecutor
+        self._timeout_s = timeout_s
+
+    def _comando(self, prompt: str) -> tuple[list[str], str]:
+        """(argv, stdin). Por defecto el prompt viaja por stdin."""
+        return list(self.args), prompt
+
+    def analizar(self, snapshot: ReportV1) -> RespuestaAgente:
+        args, entrada = self._comando(construir_prompt(snapshot))
+        try:
+            salida = self._ejecutor(args, entrada, self._timeout_s)
+        except ErrorAgente as e:
+            return RespuestaAgente(propuestas=[], error=str(e))
+        return validar_salida(_ANSI.sub("", salida), snapshot, self.harness)
 
 
 class AdaptadorClaude:
