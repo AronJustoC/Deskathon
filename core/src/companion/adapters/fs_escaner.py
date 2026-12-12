@@ -29,9 +29,7 @@ def _expandir_perfiles(base: Path, patron: str, etiqueta: str) -> list[Raiz]:
         return [
             (ruta, etiqueta)
             for ruta in sorted(base.glob(patron))
-            if ruta.is_dir()
-            and not ruta.is_symlink()
-            and not ruta.parent.is_symlink()
+            if ruta.is_dir() and not ruta.is_symlink() and not ruta.parent.is_symlink()
         ]
     except OSError:
         return []
