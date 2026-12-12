@@ -26,9 +26,7 @@ test("ciclo completo de MVP: analizar, mover a cuarentena y restaurar", async ({
 
   // Las recomendaciones de disco solo se muestran con el recurso Disco elegido.
   // El input es sr-only: se fuerza el check porque Playwright lo ve como oculto.
-  await page
-    .getByRole("radio", { name: /^Disco:/ })
-    .check({ force: true });
+  await page.getByRole("radio", { name: /^Disco:/ }).check({ force: true });
   await page
     .locator("#estado")
     .getByRole("button", { name: textos.dashboard.analizar })

@@ -1,7 +1,11 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./e2e",
+  // Fuera del repo: biome lintaría los artefactos generados en ui/test-results.
+  outputDir: join(tmpdir(), "penguin-ops-e2e"),
   timeout: 60_000,
   workers: 1,
   reporter: "list",
