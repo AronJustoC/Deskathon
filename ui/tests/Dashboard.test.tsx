@@ -103,6 +103,16 @@ describe("Dashboard", () => {
     ).toBeInTheDocument();
   });
 
+  it("clicar la tarjeta visible (no la radio oculta) cambia el recurso", async () => {
+    render(<Envoltorio />);
+    const tarjeta = screen
+      .getByRole("radio", { name: /^Disco:/ })
+      .closest("label");
+    expect(tarjeta).not.toBeNull();
+    await userEvent.click(tarjeta as HTMLElement);
+    expect(screen.getByRole("radio", { name: /^Disco:/ })).toBeChecked();
+  });
+
   it("cambiar de recurso con los radios actualiza la lista de procesos", async () => {
     render(<Envoltorio />);
     await userEvent.click(screen.getByRole("radio", { name: /Procesador/ }));
