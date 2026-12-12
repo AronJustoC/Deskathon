@@ -37,7 +37,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="penguin", description="Arranca PenguinOps y abre el navegador."
     )
-    parser.add_argument("--no-browser", action="store_true", help="no abre el navegador")
+    parser.add_argument(
+        "--no-browser", action="store_true", help="no abre el navegador"
+    )
     parser.add_argument(
         "--port", type=int, default=PUERTO, help=f"puerto local (por defecto {PUERTO})"
     )
@@ -53,7 +55,9 @@ def main(argv: list[str] | None = None) -> int:
 
     url = f"http://{HOST}:{args.port}/"
     if not args.no_browser:
-        threading.Thread(target=_abrir_navegador, args=(url, args.port), daemon=True).start()
+        threading.Thread(
+            target=_abrir_navegador, args=(url, args.port), daemon=True
+        ).start()
     print(f"PenguinOps en {url}  (Ctrl+C para salir)")
     uvicorn.run(
         crear_app_local(),
