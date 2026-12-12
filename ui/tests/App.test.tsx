@@ -118,7 +118,7 @@ describe("App", () => {
     };
     act(() => ultimoStream().emitir(actualizado));
 
-    expect(screen.getByText("71.0%")).toBeInTheDocument();
+    expect(screen.getByText("71%")).toBeInTheDocument();
     expect(
       screen.getByText(informe.recomendaciones[0].beneficio_texto),
     ).toBeInTheDocument();

@@ -178,7 +178,7 @@ function TarjetaRecurso({
               : `${NOMBRE[recurso]}: ${pct.toFixed(1)}%`
           }
         >
-          {pct == null ? "—" : `${pct.toFixed(1)}%`}
+          {pct == null ? "—" : `${Math.round(pct)}%`}
         </Anillo>
         <div className="min-w-0">
           <p className="text-[17px] font-semibold">{NOMBRE[recurso]}</p>
@@ -218,7 +218,12 @@ function Procesos({
 }) {
   const [todos, setTodos] = useState(false);
   const top = informe.procesos?.top ?? null;
-  const totalRam = informe.ram?.total_bytes ?? null;
+  const maximo = Math.max(
+    1,
+    ...(top ?? []).map((v) =>
+      recurso === "cpu" ? (v.cpu_porcentaje ?? 0) : (v.memoria_bytes ?? 0),
+    ),
+  );
   const visibles = todos ? top : top?.slice(0, TOP_VISIBLES);
 
   let cuerpo: ReactNode;
@@ -230,12 +235,11 @@ function Procesos({
     cuerpo = (
       <ul className="space-y-3">
         {visibles.map((p) => {
-          const valor =
+          const bruto =
             recurso === "cpu"
               ? (p.cpu_porcentaje ?? null)
-              : p.memoria_bytes != null && totalRam
-                ? (p.memoria_bytes / totalRam) * 100
-                : null;
+              : (p.memoria_bytes ?? null);
+          const valor = bruto == null ? null : (bruto / maximo) * 100;
           const texto =
             recurso === "cpu"
               ? p.cpu_porcentaje == null

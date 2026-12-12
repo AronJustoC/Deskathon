@@ -45,7 +45,7 @@ export function Anillo({
           />
         </RadialBarChart>
       </div>
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-[13px] font-medium">
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-[14px] font-semibold tabular-nums">
         {children}
       </div>
     </div>

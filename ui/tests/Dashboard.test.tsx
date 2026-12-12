@@ -12,7 +12,7 @@ afterEach(cleanup);
 describe("Dashboard", () => {
   it("muestra el % de CPU, un proceso y la hora de la lectura", () => {
     render(<Dashboard informe={informe} onAnalizar={() => {}} />);
-    expect(screen.getByText("23.5%")).toBeInTheDocument();
+    expect(screen.getByText("24%")).toBeInTheDocument();
     expect(screen.getByText("firefox")).toBeInTheDocument();
     expect(screen.getByTestId("lectura-hora")).toHaveTextContent(/2026/);
   });
