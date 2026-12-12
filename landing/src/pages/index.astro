@@ -138,11 +138,19 @@ const preguntas = [
     <section id="video" class="py-24">
       <div class="mx-auto max-w-[1120px] px-4">
         <h2 class="display text-4xl md:text-5xl">Video de dos minutos. <span class="tone-2">Qué es, para quién y cómo funciona.</span></h2>
-        <div class="bg-white mt-12 flex aspect-video items-center justify-center rounded-3xl p-8 text-center">
-          <p class="text-muted-foreground max-w-md">
-            Video pendiente. Aquí va el enlace de YouTube, Loom, Drive o Vimeo, visible sin cuenta, con un pedido completo de inicio a fin.
-          </p>
+        <div class="mt-12 aspect-video overflow-hidden rounded-3xl bg-white">
+          <iframe
+            class="h-full w-full"
+            src="https://www.youtube-nocookie.com/embed/GY6SsjE2Gbo"
+            title="PenguinOps: demo de dos minutos"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen></iframe>
         </div>
+        <p class="mt-4 text-[15px] text-muted-foreground">
+          Video: <a class="underline" href="https://youtu.be/GY6SsjE2Gbo">youtu.be/GY6SsjE2Gbo</a>
+        </p>
       </div>
     </section>
 
