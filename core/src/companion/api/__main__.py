@@ -38,6 +38,7 @@ def crear_app_local() -> FastAPI:
         home=str(home),
         dir_ui=_dir_ui(),
         prioridad=PsutilPrioridad(),
+        hosts_permitidos=frozenset({"127.0.0.1", "localhost"}),
     )
 
 
