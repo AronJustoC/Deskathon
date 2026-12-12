@@ -19,11 +19,12 @@ from fastapi.sse import EventSourceResponse, ServerSentEvent
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from companion.api.registro_harnesses import REGISTRO
 from companion.application.analisis_jobs import AlmacenJobs
 from companion.application.analizar_sistema import AnalizarSistema, analizar_en_vivo
 from companion.application.cuarentena import ListarCuarentena, RestaurarElemento
 from companion.application.errores import ErrorAplicacion
-from companion.application.harnesses import REGISTRO, Fabrica, detectar
+from companion.application.harnesses import Fabrica, detectar
 from companion.application.planificar import (
     AplicarPlan,
     ConstruirPlan,

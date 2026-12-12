@@ -8,7 +8,12 @@ import time
 from fastapi.testclient import TestClient
 from test_snapshot import MAQUINA, SensorFalso
 
+from companion.adapters.agente_agy import AdaptadorAgy
+from companion.adapters.agente_cli import AdaptadorClaude
+from companion.adapters.agente_codex import AdaptadorCodex
+from companion.adapters.agente_gemini import AdaptadorGemini
 from companion.api.app import crear_app
+from companion.api.registro_harnesses import REGISTRO
 from companion.application.ports import RespuestaAgente
 from companion.contract.analisis_v1 import AnalisisV1, PropuestaAgente
 from companion.contract.report_v1 import Accion, ReportV1
@@ -59,6 +64,15 @@ def _esperar(c: TestClient, id_job: str) -> dict:
             return cuerpo
         time.sleep(0.02)
     raise AssertionError("el job sigue pendiente")
+
+
+def test_registro_de_composicion_con_los_cuatro_harness() -> None:
+    assert REGISTRO == {
+        "claude": AdaptadorClaude,
+        "codex": AdaptadorCodex,
+        "gemini": AdaptadorGemini,
+        "agy": AdaptadorAgy,
+    }
 
 
 def test_harnesses_usa_which_inyectado() -> None:
