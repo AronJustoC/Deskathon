@@ -108,11 +108,14 @@ def test_crear_app_local_dev_habilita_vite(monkeypatch) -> None:
     assert "http://127.0.0.1:5173" in _origenes()
 
 
-def test_origin_se_ignora_en_get(tmp_path: Path) -> None:
-    r = _cliente(tmp_path).get(
-        "/api/v1/snapshot", headers={"origin": "http://evil.com"}
-    )
-    assert r.status_code == 200
+def test_origin_ajeno_denegado_en_get(tmp_path: Path) -> None:
+    client = _cliente(tmp_path)
+    for ruta in ("/api/v1/snapshot", "/api/v1/stream"):
+        r = client.get(ruta, headers={"origin": "http://evil.com"})
+        assert r.status_code == 403, ruta
+        assert _codigo(r) == "acceso_denegado", ruta
+    ok = client.get("/api/v1/snapshot", headers={"origin": "http://127.0.0.1:8765"})
+    assert ok.status_code == 200
 
 
 def test_endpoints_nuevos_protegidos(tmp_path: Path) -> None:

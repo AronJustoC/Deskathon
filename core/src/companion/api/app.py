@@ -160,9 +160,7 @@ def crear_app(
         host = urlsplit(f"//{request.headers.get('host', '')}").hostname
         origin = request.headers.get("origin")
         permitido = host in hosts_permitidos and (
-            request.method in {"GET", "HEAD"}
-            or origin is None
-            or origin.lower() in origenes
+            origin is None or origin.lower() in origenes
         )
         if permitido:
             return await call_next(request)
