@@ -175,9 +175,7 @@ export default function App() {
         </div>
         <nav aria-label={textos.nav.aria}>
           <ul className="flex gap-1 overflow-x-auto md:flex-col">
-            {ENLACES.filter(
-              (e) => e.id !== "cuarentena" || recurso === "disco",
-            ).map((e) => {
+            {ENLACES.map((e) => {
               const activo = seccionActiva === e.id;
               return (
                 <li key={e.id}>
@@ -261,26 +259,24 @@ export default function App() {
               </div>
             </section>
 
-            {recurso === "disco" && (
-              <section
-                id="cuarentena"
-                aria-labelledby="zona-cuarentena"
-                className="space-y-5"
-              >
-                <ZonaCabecera
-                  id="zona-cuarentena"
-                  icono={ShieldCheck}
-                  titulo={textos.nav.cuarentena}
-                  descripcion={etZonas.cuarentena_desc}
+            <section
+              id="cuarentena"
+              aria-labelledby="zona-cuarentena"
+              className="space-y-5"
+            >
+              <ZonaCabecera
+                id="zona-cuarentena"
+                icono={ShieldCheck}
+                titulo={textos.nav.cuarentena}
+                descripcion={etZonas.cuarentena_desc}
+              />
+              <div className={TARJETA_ZONA}>
+                <Cuarentena
+                  datos={cuarentena}
+                  onCambio={() => void actualizarTrasCambio()}
                 />
-                <div className={TARJETA_ZONA}>
-                  <Cuarentena
-                    datos={cuarentena}
-                    onCambio={() => void actualizarTrasCambio()}
-                  />
-                </div>
-              </section>
-            )}
+              </div>
+            </section>
           </>
         )}
 
