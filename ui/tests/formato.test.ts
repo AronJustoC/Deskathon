@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { formatoBytes, formatoPorcentaje, formatoFecha } from "../src/formato";
+import { describe, expect, it } from "vitest";
+import { formatoBytes, formatoFecha, formatoPorcentaje } from "../src/formato";
 
 describe("formato", () => {
   describe("formatoBytes", () => {
