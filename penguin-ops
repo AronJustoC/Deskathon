@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Penguin Ops: prepara todo y abre la app. Uso: ./penguin-ops
+# Requiere uv (https://docs.astral.sh/uv/) y bun (https://bun.sh). Ctrl+C para salir.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+URL="http://127.0.0.1:8765"
+
+falta() {
+  echo "Falta '$1'. Instálalo y vuelve a ejecutar ./penguin-ops:"
+  echo "  $2"
+  exit 1
+}
+command -v uv >/dev/null || falta uv "https://docs.astral.sh/uv/"
+command -v bun >/dev/null || falta bun "https://bun.sh"
+
+echo "1/3 Preparando el núcleo..."
+(cd "$ROOT/core" && uv sync --quiet)
+
+echo "2/3 Preparando la pantalla..."
+(cd "$ROOT/ui" && bun install --frozen-lockfile --silent && bun run build >/dev/null)
+
+echo "3/3 Arrancando Penguin Ops..."
+# Si el puerto ya responde, es otra app: no seguir ni abrir el navegador hacia ella.
+if (echo > /dev/tcp/127.0.0.1/8765) 2>/dev/null; then
+  echo "El puerto 8765 ya está en uso por otra app. Ciérrala y vuelve a ejecutar ./penguin-ops."
+  exit 1
+fi
+
+(cd "$ROOT/core" && exec uv run python -m companion.api) &
+NUCLEO=$!
+trap 'kill 0' EXIT INT TERM
+
+# Espera a que el núcleo responda; si el proceso murió (p. ej. puerto ocupado), sale con error.
+for _ in $(seq 1 60); do
+  if curl -s -o /dev/null "$URL/api/v1/snapshot"; then
+    break
+  fi
+  if ! kill -0 "$NUCLEO" 2>/dev/null; then
+    echo "No se pudo arrancar en $URL. Probablemente otra app usa el puerto 8765; ciérrala y reintenta."
+    exit 1
+  fi
+  sleep 0.5
+done
+
+echo "Penguin Ops está listo en $URL (Ctrl+C para salir)."
+if command -v xdg-open >/dev/null; then
+  xdg-open "$URL" >/dev/null 2>&1 || true
+elif command -v open >/dev/null; then
+  open "$URL" || true
+fi
+wait "$NUCLEO"
