@@ -100,6 +100,20 @@ class SensorPort(Protocol):
 
 
 @dataclass(frozen=True)
+class ResultadoRenice:
+    nice_anterior: int
+    nice_nuevo: int
+
+
+class ProcessPriorityPort(Protocol):
+    """Sube el nice (baja prioridad) de un proceso. Lanza ErrorAplicacion si no puede."""
+
+    def renice(
+        self, pid: int, create_time: datetime | None, nice_nuevo: int
+    ) -> ResultadoRenice: ...
+
+
+@dataclass(frozen=True)
 class Candidato:
     ruta: str
     tamano_bytes: int

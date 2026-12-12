@@ -61,7 +61,9 @@ class AnalizarSistema:
         home: str | None = None,
         ultimo_snapshot: dict[str, Candidato] | None = None,
         reloj: Callable[[], float] = time.monotonic,
+        ultimas_sistema: dict[str, RecomendacionSistema] | None = None,
     ) -> None:
+        self._ultimas_sistema = ultimas_sistema
         self._sensor = sensor
         self._escaner = escaner
         self._rutas = rutas
@@ -119,6 +121,12 @@ class AnalizarSistema:
 
         recomendaciones, cuarentena = self._analizar_limpieza(nd)
         recomendaciones_sistema = self._cpu_sostenida(p.top, nd)
+        if self._ultimas_sistema is not None:
+            # Fuente de verdad del servidor: el renice busca pid y create_time aquí.
+            self._ultimas_sistema.clear()
+            self._ultimas_sistema.update(
+                {r.id: r for r in recomendaciones_sistema or []}
+            )
 
         return ReportV1(
             schema="report@1",

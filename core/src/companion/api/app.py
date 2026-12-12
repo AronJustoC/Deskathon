@@ -29,9 +29,11 @@ from companion.application.ports import (
     DirectoryScannerPort,
     PathResolverPort,
     ProcessInspectorPort,
+    ProcessPriorityPort,
     QuarantinePort,
     SensorPort,
 )
+from companion.application.renice import ReniceProceso
 from companion.contract.api_v1 import (
     ApplyEntrada,
     ApplySalida,
@@ -41,10 +43,12 @@ from companion.contract.api_v1 import (
     PlanEntrada,
     PlanSalida,
     QuarantineSalida,
+    ReniceEntrada,
+    ReniceSalida,
     RestoreEntrada,
     RestoreSalida,
 )
-from companion.contract.report_v1 import ReportV1, So
+from companion.contract.report_v1 import RecomendacionSistema, ReportV1, So
 
 _SO = {"Linux": So.LINUX, "Windows": So.WINDOWS, "Darwin": So.MACOS}
 _ESTADOS_ERROR = {
@@ -55,6 +59,13 @@ _ESTADOS_ERROR = {
     CodigoError.FUERA_DE_DISCO: 507,
     CodigoError.NO_IMPLEMENTADO: 501,
     CodigoError.ACCION_NO_CONFIRMADA: 400,
+    CodigoError.PROCESO_NO_ENCONTRADO: 404,
+    CodigoError.PROCESO_CAMBIADO: 409,
+}
+# Ruta de cuerpo con confirmación -> nombre del campo que debe ser true.
+_CAMPO_CONFIRMACION = {
+    "/api/v1/apply": "confirmar",
+    "/api/v1/renice": "confirmacion",
 }
 
 
@@ -85,13 +96,22 @@ def crear_app(
     raices_permitidas: Sequence[str] = (),
     intervalo_stream: float = 2.0,
     dir_ui: Path | None = None,
+    prioridad: ProcessPriorityPort | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Penguin Ops")
     ultimas_recomendaciones: dict[str, Candidato] = {}
+    ultimas_sistema: dict[str, RecomendacionSistema] = {}
     planes_vigentes: dict[str, PlanGuardado] = {}
     # Una sola instancia: la ventana de CPU sostenida vive en ella entre snapshots.
     analizador = AnalizarSistema(
-        sensor, escaner, rutas, inspector, cuarentena, home, ultimas_recomendaciones
+        sensor,
+        escaner,
+        rutas,
+        inspector,
+        cuarentena,
+        home,
+        ultimas_recomendaciones,
+        ultimas_sistema=ultimas_sistema,
     )
 
     @app.exception_handler(ApiError)
@@ -115,10 +135,11 @@ def crear_app(
 
     @app.exception_handler(RequestValidationError)
     async def _validacion(request: Request, exc: RequestValidationError):
-        if request.url.path == "/api/v1/apply":
+        campo = _CAMPO_CONFIRMACION.get(request.url.path)
+        if campo is not None:
             errores = exc.errors()
             confirma_invalida = any(
-                error.get("loc", ())[-1:] == ("confirmar",)
+                error.get("loc", ())[-1:] == (campo,)
                 and error.get("type") in {"missing", "literal_error"}
                 for error in errores
             )
@@ -126,7 +147,7 @@ def crear_app(
                 body = ErrorBody(
                     error=DetalleError(
                         codigo=CodigoError.ACCION_NO_CONFIRMADA,
-                        mensaje="Debes confirmar la acción con confirmar=true",
+                        mensaje=f"Debes confirmar la acción con {campo}=true",
                         detalle={},
                     )
                 )
@@ -192,6 +213,18 @@ def crear_app(
                 501,
             )
         return RestaurarElemento(cuarentena).ejecutar(entrada.id_cuarentena)
+
+    @app.post("/api/v1/renice", response_model=ReniceSalida)
+    def renice(entrada: ReniceEntrada) -> ReniceSalida:
+        if prioridad is None:
+            raise ApiError(
+                CodigoError.NO_IMPLEMENTADO,
+                "Servicio de prioridad no configurado",
+                501,
+            )
+        return ReniceProceso(ultimas_sistema, prioridad).ejecutar(
+            entrada.id_recomendacion
+        )
 
     @app.get("/api/v1/quarantine", response_model=QuarantineSalida)
     def quarantine() -> QuarantineSalida:

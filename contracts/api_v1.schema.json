@@ -44,6 +44,8 @@
     },
     "CodigoError": {
       "enum": [
+        "proceso_no_encontrado",
+        "proceso_cambiado",
         "plan_no_encontrado",
         "elemento_no_encontrado",
         "ruta_protegida",
@@ -287,6 +289,55 @@
         "bytes_en_cuarentena"
       ],
       "title": "QuarantineSalida",
+      "type": "object"
+    },
+    "ReniceEntrada": {
+      "additionalProperties": false,
+      "properties": {
+        "confirmacion": {
+          "const": true,
+          "title": "Confirmacion",
+          "type": "boolean"
+        },
+        "id_recomendacion": {
+          "title": "Id Recomendacion",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id_recomendacion",
+        "confirmacion"
+      ],
+      "title": "ReniceEntrada",
+      "type": "object"
+    },
+    "ReniceSalida": {
+      "additionalProperties": false,
+      "properties": {
+        "id_recomendacion": {
+          "title": "Id Recomendacion",
+          "type": "string"
+        },
+        "nice_anterior": {
+          "title": "Nice Anterior",
+          "type": "integer"
+        },
+        "nice_nuevo": {
+          "title": "Nice Nuevo",
+          "type": "integer"
+        },
+        "pid": {
+          "title": "Pid",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id_recomendacion",
+        "pid",
+        "nice_anterior",
+        "nice_nuevo"
+      ],
+      "title": "ReniceSalida",
       "type": "object"
     },
     "RestoreEntrada": {

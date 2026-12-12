@@ -76,7 +76,22 @@ class QuarantineSalida(_Cuerpo):
     bytes_en_cuarentena: int
 
 
+class ReniceEntrada(_Cuerpo):
+    id_recomendacion: str
+    # sin confirmacion=true no valida: la API responde accion_no_confirmada
+    confirmacion: Literal[True]
+
+
+class ReniceSalida(_Cuerpo):
+    id_recomendacion: str
+    pid: int
+    nice_anterior: int
+    nice_nuevo: int
+
+
 class CodigoError(StrEnum):
+    PROCESO_NO_ENCONTRADO = "proceso_no_encontrado"
+    PROCESO_CAMBIADO = "proceso_cambiado"
     PLAN_NO_ENCONTRADO = "plan_no_encontrado"
     ELEMENTO_NO_ENCONTRADO = "elemento_no_encontrado"
     RUTA_PROTEGIDA = "ruta_protegida"

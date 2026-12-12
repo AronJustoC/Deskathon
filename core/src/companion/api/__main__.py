@@ -15,6 +15,7 @@ from companion.adapters.cuarentena_fs import (
 from companion.adapters.fs_escaner import FsDirectoryScanner, FsPathResolver
 from companion.adapters.inspector_psutil import PsutilInspector
 from companion.adapters.machine_id_archivo import cargar_o_crear
+from companion.adapters.prioridad_psutil import PsutilPrioridad
 from companion.adapters.sensor_psutil import PsutilSensor
 from companion.api.app import crear_app
 
@@ -36,6 +37,7 @@ def crear_app_local() -> FastAPI:
         FsQuarantine(raiz_cuarentena_por_defecto(home)),
         home=str(home),
         dir_ui=_dir_ui(),
+        prioridad=PsutilPrioridad(),
     )
 
 

@@ -19,6 +19,8 @@ from companion.contract.api_v1 import (
     PlanEntrada,
     PlanSalida,
     QuarantineSalida,
+    ReniceEntrada,
+    ReniceSalida,
     RestoreEntrada,
     RestoreSalida,
 )
@@ -35,6 +37,8 @@ MODELOS_API: tuple[type[BaseModel], ...] = (
     RestoreEntrada,
     RestoreSalida,
     QuarantineSalida,
+    ReniceEntrada,
+    ReniceSalida,
     ErrorBody,
 )
 
