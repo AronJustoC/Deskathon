@@ -121,7 +121,14 @@ Ejemplo con dato ausente:
 
 ## Endpoints de la API v1
 
-Todos bajo `127.0.0.1`, con cookie de sesión (ADR 0007).
+### Acceso (MVP)
+
+- Bind en `127.0.0.1:8765`.
+- `Host` debe ser `127.0.0.1` o `localhost` (cualquier puerto). Si no, 403 `acceso_denegado`.
+- En métodos distintos de GET y HEAD, un `Origin` presente cuyo host no sea `127.0.0.1` ni `localhost` da 403 `acceso_denegado`. Sin `Origin` se acepta.
+- `GET /` sirve la UI cuando existe `ui/dist`.
+- Token y cookie de sesión quedan pospuestos (ADR 0007). Llegarán con un PR de contrato posterior (`POST /api/v1/sesion`).
+
 
 | Método | Ruta | Uso |
 |---|---|---|
