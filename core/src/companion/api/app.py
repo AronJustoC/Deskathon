@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import platform
-from collections.abc import AsyncIterator, Sequence
+import shutil
+from collections.abc import AsyncIterator, Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Annotated
 from uuid import UUID
@@ -15,10 +16,12 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 
 from companion.application.analizar_sistema import AnalizarSistema, analizar_en_vivo
 from companion.application.cuarentena import ListarCuarentena, RestaurarElemento
 from companion.application.errores import ErrorAplicacion
+from companion.application.harnesses import REGISTRO, Fabrica, detectar
 from companion.application.planificar import (
     AplicarPlan,
     ConstruirPlan,
@@ -34,6 +37,7 @@ from companion.application.ports import (
     SensorPort,
 )
 from companion.application.renice import ReniceProceso
+from companion.contract.analisis_v1 import AnalisisV1
 from companion.contract.api_v1 import (
     ApplyEntrada,
     ApplySalida,
@@ -80,6 +84,16 @@ def _so_actual() -> So:
     return so
 
 
+class HarnessSalida(BaseModel):
+    nombre: str
+    disponible: bool
+
+
+class AnalisisEntrada(BaseModel):
+    harness: str
+    consentimiento: bool
+
+
 class ApiError(Exception):
     def __init__(self, codigo: CodigoError, mensaje: str, status: int) -> None:
         self.codigo, self.mensaje, self.status = codigo, mensaje, status
@@ -97,6 +111,8 @@ def crear_app(
     intervalo_stream: float = 2.0,
     dir_ui: Path | None = None,
     prioridad: ProcessPriorityPort | None = None,
+    registro: Mapping[str, Fabrica] = REGISTRO,
+    which: Callable[[str], str | None] = shutil.which,
 ) -> FastAPI:
     app = FastAPI(title="Penguin Ops")
     ultimas_recomendaciones: dict[str, Candidato] = {}
@@ -224,6 +240,41 @@ def crear_app(
             )
         return ReniceProceso(ultimas_sistema, prioridad).ejecutar(
             entrada.id_recomendacion
+        )
+
+    @app.get("/api/v1/harnesses", response_model=list[HarnessSalida])
+    def harnesses() -> list[HarnessSalida]:
+        disponibles = set(detectar(which, registro))
+        return [HarnessSalida(nombre=n, disponible=n in disponibles) for n in registro]
+
+    @app.post(
+        "/api/v1/analisis", response_model=AnalisisV1, response_model_by_alias=True
+    )
+    def analisis(
+        entrada: AnalisisEntrada, so: Annotated[So, Depends(_so_actual)]
+    ) -> AnalisisV1 | JSONResponse:
+        if entrada.consentimiento is not True:
+            raise ApiError(
+                CodigoError.ACCION_NO_CONFIRMADA,
+                "Debes dar consentimiento con consentimiento=true",
+                400,
+            )
+        fabrica = registro.get(entrada.harness)
+        if fabrica is None:
+            raise ApiError(
+                CodigoError.ELEMENTO_NO_ENCONTRADO,
+                f"Harness desconocido: {entrada.harness}",
+                404,
+            )
+        respuesta = fabrica().analizar(analizador.ejecutar(machine_id, so))
+        if respuesta.error:
+            return JSONResponse(
+                {"error": "error_agente", "detalle": respuesta.error}, 502
+            )
+        return AnalisisV1(
+            schema="analisis@1",
+            harness=entrada.harness,
+            propuestas=respuesta.propuestas,
         )
 
     @app.get("/api/v1/quarantine", response_model=QuarantineSalida)
