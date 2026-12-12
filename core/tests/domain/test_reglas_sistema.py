@@ -1,6 +1,8 @@
-from companion.contract.report_v1 import Accion, Riesgo, TipoSistema
+from companion.contract.report_v1 import Accion, Metrica, Riesgo, TipoSistema
 from companion.domain.reglas_sistema import (
+    UMBRAL_CPU_NUCLEO_PORCENTAJE,
     UMBRAL_USS_BYTES,
+    cpu_sostenida,
     memoria_proceso,
     presion_cpu,
     presion_memoria,
@@ -24,6 +26,19 @@ def test_memoria_proceso_exacto_dispara():
 
 def test_memoria_proceso_uno_menos_no_dispara():
     assert memoria_proceso(7, "chrome", None, UMBRAL_USS_BYTES - 1) is None
+
+
+def test_regla_cpu_sostenida_umbral_exacto():
+    # Estricto (> 80), igual que el texto del artifact: 80 no dispara.
+    assert cpu_sostenida(7, "ffmpeg", None, UMBRAL_CPU_NUCLEO_PORCENTAJE) is None
+    r = cpu_sostenida(7, "ffmpeg", None, 80.1)
+    assert r is not None
+    assert r.tipo == TipoSistema.CPU_SOSTENIDA
+    assert r.accion == Accion.RENICE
+    assert r.reversible is True
+    assert r.riesgo == Riesgo.BAJO
+    assert r.metrica == Metrica.CPU_PORCENTAJE_NUCLEO
+    assert (r.umbral, r.ventana_s) == (80.0, 600)
 
 
 def test_swap_alto_dispara_sin_zram():

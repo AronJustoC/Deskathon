@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import time
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from uuid import UUID, uuid4
@@ -9,6 +11,7 @@ from uuid import UUID, uuid4
 from companion.application.ports import (
     Candidato,
     DirectoryScannerPort,
+    LecturaProceso,
     PathResolverPort,
     ProcessInspectorPort,
     QuarantinePort,
@@ -24,6 +27,7 @@ from companion.contract.report_v1 import (
     ProcesoTop,
     Ram,
     Recomendacion,
+    RecomendacionSistema,
     ReportV1,
     Riesgo,
     So,
@@ -35,7 +39,13 @@ from companion.domain.reglas import (
     id_recomendacion,
     supera_umbral,
 )
+from companion.domain.reglas_sistema import (
+    UMBRAL_CPU_NUCLEO_PORCENTAJE,
+    VENTANA_CPU_SOSTENIDA_S,
+    cpu_sostenida,
+)
 from companion.domain.textos import TipoItem, riesgo, textos
+from companion.domain.ventana import Ventana
 
 TOP_PROCESOS = 5
 
@@ -50,6 +60,7 @@ class AnalizarSistema:
         cuarentena: QuarantinePort | None = None,
         home: str | None = None,
         ultimo_snapshot: dict[str, Candidato] | None = None,
+        reloj: Callable[[], float] = time.monotonic,
     ) -> None:
         self._sensor = sensor
         self._escaner = escaner
@@ -58,6 +69,9 @@ class AnalizarSistema:
         self._cuarentena = cuarentena
         self._home = home
         self._ultimo_snapshot = ultimo_snapshot
+        self._reloj = reloj
+        # Un tracker por (pid, create_time): un pid reutilizado arranca ventana nueva.
+        self._ventanas: dict[tuple[int, datetime | None], Ventana] = {}
 
     def ejecutar(self, machine_id: UUID, so: So) -> ReportV1:
         nd: dict[str, str] = {}
@@ -104,6 +118,7 @@ class AnalizarSistema:
                 )
 
         recomendaciones, cuarentena = self._analizar_limpieza(nd)
+        recomendaciones_sistema = self._cpu_sostenida(p.top, nd)
 
         return ReportV1(
             schema="report@1",
@@ -122,7 +137,38 @@ class AnalizarSistema:
             recomendaciones=recomendaciones,
             cuarentena=cuarentena,
             no_disponible=nd,
+            recomendaciones_sistema=recomendaciones_sistema,
         )
+
+    def _cpu_sostenida(
+        self, top: list[LecturaProceso] | None, nd: dict[str, str]
+    ) -> list[RecomendacionSistema] | None:
+        """Muestrea la CPU de los procesos del top; sin ventana completa no recomienda."""
+        if top is None:
+            self._ventanas = {}
+            return None
+        ahora = self._reloj()
+        # ponytail: quien sale del top pierde su ventana; sube a usar procesos_detalle si hace falta.
+        ventanas: dict[tuple[int, datetime | None], Ventana] = {}
+        recs: list[RecomendacionSistema] = []
+        for x in top:
+            if x.cpu_porcentaje is None:
+                continue  # lectura sin muestra previa: corta la racha
+            clave = (x.pid, x.create_time)
+            v = self._ventanas.get(clave) or Ventana(
+                VENTANA_CPU_SOSTENIDA_S, UMBRAL_CPU_NUCLEO_PORCENTAJE
+            )
+            v.agregar(ahora, x.cpu_porcentaje)
+            ventanas[clave] = v
+            if v.sostenida() and (
+                rec := cpu_sostenida(x.pid, x.nombre, x.create_time, x.cpu_porcentaje)
+            ):
+                recs.append(rec)
+        self._ventanas = ventanas
+        if not any(v.cubierta() for v in ventanas.values()):
+            nd["recomendaciones_sistema"] = "ventana_insuficiente"
+            return None
+        return recs
 
     def _analizar_limpieza(
         self, nd: dict[str, str]
@@ -234,4 +280,5 @@ def analizar_en_vivo(sensor: SensorPort, machine_id: UUID, so: So) -> ReportV1:
     reporte = AnalizarSistema(sensor).ejecutar(machine_id, so)
     reporte.no_disponible["recomendaciones"] = "solo_en_snapshot"
     reporte.no_disponible["cuarentena"] = "solo_en_snapshot"
+    reporte.no_disponible["recomendaciones_sistema"] = "solo_en_snapshot"
     return reporte

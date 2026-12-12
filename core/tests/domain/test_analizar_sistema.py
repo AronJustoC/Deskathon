@@ -17,6 +17,7 @@ from companion.application.ports import (
 from companion.contract.report_v1 import ReportV1, So
 
 MAQUINA = UUID("3f2b8c1e-7a4d-4e0b-9d55-1c2a6b7e8f90")
+VENTANA_INSUFICIENTE = {"recomendaciones_sistema": "ventana_insuficiente"}
 
 
 def _proceso(**cambios: object) -> LecturaProceso:
@@ -86,7 +87,10 @@ def test_cpu_sin_muestra_previa_queda_nulo_con_razon():
 
     assert informe.cpu is not None
     assert informe.cpu.porcentaje is None
-    assert informe.no_disponible == {"cpu.porcentaje": "sin_muestra_previa"}
+    assert informe.no_disponible == {
+        "cpu.porcentaje": "sin_muestra_previa",
+        **VENTANA_INSUFICIENTE,
+    }
 
 
 def test_proceso_sin_memoria_por_acceso_denegado_solo_marca_ese_campo():
@@ -103,13 +107,17 @@ def test_proceso_sin_memoria_por_acceso_denegado_solo_marca_ese_campo():
     assert informe.procesos.top is not None
     assert informe.procesos.top[0].memoria_bytes is None
     assert informe.no_disponible["procesos.top[0].memoria_bytes"] == "acceso_denegado"
-    assert informe.no_disponible == {"procesos.top[0].memoria_bytes": "acceso_denegado"}
+    assert informe.no_disponible == {
+        "procesos.top[0].memoria_bytes": "acceso_denegado",
+        **VENTANA_INSUFICIENTE,
+    }
 
 
 def test_todo_disponible_no_marca_nada_y_valida_como_report_v1():
     informe = _ejecutar(SensorFalso())
 
-    assert informe.no_disponible == {}
+    # Primer snapshot: la ventana de CPU sostenida aún no tiene 600 s.
+    assert informe.no_disponible == VENTANA_INSUFICIENTE
     assert informe.schema_ == "report@1"
     volcado = informe.model_dump(by_alias=True, mode="json")
     assert volcado["schema"] == "report@1"

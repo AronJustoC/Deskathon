@@ -17,6 +17,8 @@ UMBRAL_SWAP_PORCENTAJE = 50.0
 UMBRAL_OOM_PORCENTAJE = 90.0
 UMBRAL_PSI_MEMORIA_AVG10 = 10.0
 UMBRAL_PSI_CPU_AVG60 = 20.0
+UMBRAL_CPU_NUCLEO_PORCENTAJE = 80.0  # estricto: 80 no dispara
+VENTANA_CPU_SOSTENIDA_S = 600
 
 _GLOBAL = "global"
 
@@ -41,6 +43,30 @@ def memoria_proceso(
         riesgo=Riesgo.BAJO,
         beneficio_texto=f"{nombre} usa mucha memoria propia.",
         riesgo_texto="Solo informa; no se toca el proceso.",
+    )
+
+
+def cpu_sostenida(
+    pid: int, nombre: str, create_time: datetime | None, cpu_porcentaje_nucleo: float
+) -> RecomendacionSistema | None:
+    """Valor ya medido; la duración sostenida la verifica la ventana (application)."""
+    if cpu_porcentaje_nucleo <= UMBRAL_CPU_NUCLEO_PORCENTAJE:
+        return None
+    tipo = TipoSistema.CPU_SOSTENIDA
+    return RecomendacionSistema(
+        id=id_recomendacion(tipo, f"pid:{pid}"),
+        tipo=tipo,
+        proceso=ProcesoSistema(pid=pid, nombre=nombre, create_time=create_time),
+        pid_padre=None,
+        metrica=Metrica.CPU_PORCENTAJE_NUCLEO,
+        valor=cpu_porcentaje_nucleo,
+        umbral=UMBRAL_CPU_NUCLEO_PORCENTAJE,
+        ventana_s=VENTANA_CPU_SOSTENIDA_S,
+        accion=Accion.RENICE,
+        reversible=True,
+        riesgo=Riesgo.BAJO,
+        beneficio_texto=f"{nombre} usa mucha CPU sin parar; bajarle la prioridad libera el equipo.",
+        riesgo_texto="Solo cambia su prioridad; el proceso sigue corriendo y se puede revertir.",
     )
 
 
