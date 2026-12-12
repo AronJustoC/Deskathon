@@ -160,16 +160,22 @@ def test_umbral_600_mb_entra_y_50_mb_se_omite() -> None:
 
 
 def _recomendar(cand: Candidato):
-    return AnalizarSistema(
-        SensorFalso(),
-        escaner=EscanerFalso(
-            LecturaCandidatos(candidatos=[cand], raices_escaneadas=RAICES_ESCANEADAS)
-        ),
-        rutas=RutasFalsas(),
-        inspector=InspectorFalso(),
-        cuarentena=CuarentenaFalsa(),
-        home=HOME,
-    ).ejecutar(MAQUINA, So.LINUX).recomendaciones
+    return (
+        AnalizarSistema(
+            SensorFalso(),
+            escaner=EscanerFalso(
+                LecturaCandidatos(
+                    candidatos=[cand], raices_escaneadas=RAICES_ESCANEADAS
+                )
+            ),
+            rutas=RutasFalsas(),
+            inspector=InspectorFalso(),
+            cuarentena=CuarentenaFalsa(),
+            home=HOME,
+        )
+        .ejecutar(MAQUINA, So.LINUX)
+        .recomendaciones
+    )
 
 
 def test_cache_150mb_entra() -> None:
