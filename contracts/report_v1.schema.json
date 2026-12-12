@@ -1,0 +1,483 @@
+{
+  "$defs": {
+    "Consecuencias": {
+      "properties": {
+        "procesos_abiertos": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ProcesoAbierto"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Procesos Abiertos"
+        },
+        "programas": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ProcesoAbierto"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Programas"
+        }
+      },
+      "required": [
+        "procesos_abiertos",
+        "programas"
+      ],
+      "title": "Consecuencias",
+      "type": "object"
+    },
+    "Cpu": {
+      "properties": {
+        "nucleos": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Nucleos"
+        },
+        "porcentaje": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Porcentaje"
+        }
+      },
+      "required": [
+        "porcentaje",
+        "nucleos"
+      ],
+      "title": "Cpu",
+      "type": "object"
+    },
+    "Cuarentena": {
+      "properties": {
+        "bytes_en_cuarentena": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Bytes En Cuarentena"
+        },
+        "elementos": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Elementos"
+        }
+      },
+      "required": [
+        "bytes_en_cuarentena",
+        "elementos"
+      ],
+      "title": "Cuarentena",
+      "type": "object"
+    },
+    "Disco": {
+      "properties": {
+        "libre_bytes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Libre Bytes"
+        },
+        "punto_montaje": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Punto Montaje"
+        },
+        "total_bytes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Total Bytes"
+        }
+      },
+      "required": [
+        "libre_bytes",
+        "total_bytes",
+        "punto_montaje"
+      ],
+      "title": "Disco",
+      "type": "object"
+    },
+    "ProcesoAbierto": {
+      "properties": {
+        "nombre": {
+          "title": "Nombre",
+          "type": "string"
+        },
+        "pid": {
+          "title": "Pid",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pid",
+        "nombre"
+      ],
+      "title": "ProcesoAbierto",
+      "type": "object"
+    },
+    "ProcesoTop": {
+      "properties": {
+        "cpu_porcentaje": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cpu Porcentaje"
+        },
+        "create_time": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Create Time"
+        },
+        "memoria_bytes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Memoria Bytes"
+        },
+        "nombre": {
+          "title": "Nombre",
+          "type": "string"
+        },
+        "pid": {
+          "title": "Pid",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pid",
+        "nombre",
+        "cpu_porcentaje",
+        "memoria_bytes",
+        "create_time"
+      ],
+      "title": "ProcesoTop",
+      "type": "object"
+    },
+    "Procesos": {
+      "properties": {
+        "top": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ProcesoTop"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Top"
+        },
+        "total": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Total"
+        }
+      },
+      "required": [
+        "total",
+        "top"
+      ],
+      "title": "Procesos",
+      "type": "object"
+    },
+    "Ram": {
+      "properties": {
+        "total_bytes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Total Bytes"
+        },
+        "usado_bytes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Usado Bytes"
+        }
+      },
+      "required": [
+        "usado_bytes",
+        "total_bytes"
+      ],
+      "title": "Ram",
+      "type": "object"
+    },
+    "Recomendacion": {
+      "properties": {
+        "beneficio_texto": {
+          "title": "Beneficio Texto",
+          "type": "string"
+        },
+        "consecuencias": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Consecuencias"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "riesgo": {
+          "$ref": "#/$defs/Riesgo"
+        },
+        "riesgo_texto": {
+          "title": "Riesgo Texto",
+          "type": "string"
+        },
+        "ruta": {
+          "title": "Ruta",
+          "type": "string"
+        },
+        "tamano_bytes": {
+          "title": "Tamano Bytes",
+          "type": "integer"
+        },
+        "tipo": {
+          "$ref": "#/$defs/Tipo"
+        }
+      },
+      "required": [
+        "id",
+        "tipo",
+        "ruta",
+        "tamano_bytes",
+        "riesgo",
+        "beneficio_texto",
+        "riesgo_texto",
+        "consecuencias"
+      ],
+      "title": "Recomendacion",
+      "type": "object"
+    },
+    "Riesgo": {
+      "enum": [
+        "bajo",
+        "medio",
+        "alto"
+      ],
+      "title": "Riesgo",
+      "type": "string"
+    },
+    "So": {
+      "enum": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "title": "So",
+      "type": "string"
+    },
+    "Tipo": {
+      "enum": [
+        "cache",
+        "instalador",
+        "archivo_grande"
+      ],
+      "title": "Tipo",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "cpu": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Cpu"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "cuarentena": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Cuarentena"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "disco": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Disco"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "generado_en": {
+      "format": "date-time",
+      "title": "Generado En",
+      "type": "string"
+    },
+    "machine_id": {
+      "format": "uuid",
+      "title": "Machine Id",
+      "type": "string"
+    },
+    "no_disponible": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "No Disponible",
+      "type": "object"
+    },
+    "procesos": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Procesos"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "ram": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Ram"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "recomendaciones": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/Recomendacion"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Recomendaciones"
+    },
+    "report_id": {
+      "format": "uuid",
+      "title": "Report Id",
+      "type": "string"
+    },
+    "schema": {
+      "const": "report@1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "so": {
+      "$ref": "#/$defs/So"
+    }
+  },
+  "required": [
+    "schema",
+    "generado_en",
+    "machine_id",
+    "report_id",
+    "so",
+    "cpu",
+    "ram",
+    "disco",
+    "procesos",
+    "recomendaciones",
+    "cuarentena",
+    "no_disponible"
+  ],
+  "title": "ReportV1",
+  "type": "object"
+}

@@ -1,0 +1,95 @@
+"""Cuerpos JSON de la API v1 (docs/arquitectura/contrato-report-v1.md)."""
+
+from enum import StrEnum
+from typing import Literal
+
+from pydantic import AwareDatetime, BaseModel, ConfigDict, model_validator
+
+from companion.contract.report_v1 import Consecuencias, Riesgo
+
+
+class _Cuerpo(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class PlanEntrada(_Cuerpo):
+    recomendaciones: list[str]
+
+
+class ElementoPlan(_Cuerpo):
+    id: str
+    ruta: str
+    tamano_bytes: int
+    accion: Literal["mover_a_cuarentena"]
+    destino: str
+    riesgo: Riesgo
+    consecuencias: Consecuencias | None
+
+
+class PlanSalida(_Cuerpo):
+    plan_id: str
+    elementos: list[ElementoPlan]
+
+
+class ApplyEntrada(_Cuerpo):
+    plan_id: str
+    confirmar: Literal[True]  # sin confirmar=true no valida: la API responde accion_no_confirmada
+
+
+class ResultadoApply(_Cuerpo):
+    id: str
+    estado: Literal["ok", "error"]
+    id_cuarentena: str | None
+    error: str | None
+
+    @model_validator(mode="after")
+    def _error_si_fallo(self) -> "ResultadoApply":
+        if self.estado == "error" and not self.error:
+            raise ValueError("estado=error exige texto en error")
+        return self
+
+
+class ApplySalida(_Cuerpo):
+    plan_id: str
+    resultados: list[ResultadoApply]
+
+
+class RestoreEntrada(_Cuerpo):
+    id_cuarentena: str
+
+
+class RestoreSalida(_Cuerpo):
+    id_cuarentena: str
+    ruta_restaurada: str
+
+
+class ElementoCuarentena(_Cuerpo):
+    id_cuarentena: str
+    ruta_original: str
+    tamano_bytes: int
+    movido_en: AwareDatetime
+
+
+class QuarantineSalida(_Cuerpo):
+    elementos: list[ElementoCuarentena]
+    bytes_en_cuarentena: int
+
+
+class CodigoError(StrEnum):
+    PLAN_NO_ENCONTRADO = "plan_no_encontrado"
+    RUTA_PROTEGIDA = "ruta_protegida"
+    ACCION_NO_CONFIRMADA = "accion_no_confirmada"
+    ACCESO_DENEGADO = "acceso_denegado"
+    FUERA_DE_DISCO = "fuera_de_disco"
+    NO_IMPLEMENTADO = "no_implementado"
+
+
+class DetalleError(_Cuerpo):
+    codigo: CodigoError
+    mensaje: str
+    detalle: dict[str, object]
+
+
+class ErrorBody(_Cuerpo):
+    # Forma de docs/arquitectura/especificacion-backend.md, sección 5.
+    error: DetalleError
