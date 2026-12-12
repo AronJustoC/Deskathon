@@ -93,36 +93,47 @@ export function Cuarentena({ datos, onCambio }: Props) {
   }
 
   return (
-    <section>
-      <h3 className="font-semibold text-[17px]">{t.titulo}</h3>
-      <p>{`${t.bytes_en_cuarentena}: ${formatoBytes(datos?.bytes_en_cuarentena ?? null)}`}</p>
+    <section className="space-y-5">
+      <p className="text-[#6B6B80] text-sm">{`${t.bytes_en_cuarentena}: ${formatoBytes(datos?.bytes_en_cuarentena ?? null)}`}</p>
       <Button
+        variant="destructive"
+        className="rounded-full px-6"
         disabled={!hayElementos || procesando}
         onClick={() => setVaciarAbierto(true)}
       >
         {t.vaciar}
       </Button>
-      {aviso && <p role="status">{aviso}</p>}
-      {error && <p role="alert">{error}</p>}
+      {aviso && (
+        <p role="status" className="text-[#6B6B80] text-sm">
+          {aviso}
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="text-[#C2410C] text-sm">
+          {error}
+        </p>
+      )}
       {!datos || datos.elementos.length === 0 ? (
-        <p>{t.vacia}</p>
+        <p className="text-[#6B6B80] text-sm">{t.vacia}</p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="grid gap-4 md:grid-cols-2">
           {datos.elementos.map((elemento) => (
             <li
               key={elemento.id_cuarentena}
-              className="space-y-2 rounded-2xl bg-[#F5F0E8] p-4"
+              className="space-y-2 rounded-[22px] bg-white/70 p-5 ring-1 ring-white/80 shadow-[0_6px_20px_rgb(15_15_40/0.05)]"
             >
-              <dl className="text-sm">
-                <dt>{t.ruta_original}</dt>
-                <dd>{elemento.ruta_original}</dd>
-                <dt>{t.tamano}</dt>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-2xl bg-[#F4F3F8] p-3 text-sm">
+                <dt className="text-[#6B6B80]">{t.ruta_original}</dt>
+                <dd className="break-all">{elemento.ruta_original}</dd>
+                <dt className="text-[#6B6B80]">{t.tamano}</dt>
                 <dd>{formatoBytes(elemento.tamano_bytes)}</dd>
-                <dt>{t.movido_en}</dt>
+                <dt className="text-[#6B6B80]">{t.movido_en}</dt>
                 <dd>{formatoFecha(elemento.movido_en)}</dd>
               </dl>
               <div className="flex gap-2">
                 <Button
+                  variant="ghost"
+                  className="h-11 rounded-full bg-[#F5F0E8] hover:bg-[#EDE6DA] text-[15px] font-medium"
                   disabled={restaurando !== null || procesando}
                   onClick={() => void alRestaurar(elemento.id_cuarentena)}
                 >
@@ -131,6 +142,8 @@ export function Cuarentena({ datos, onCambio }: Props) {
                     : t.restaurar}
                 </Button>
                 <Button
+                  variant="ghost"
+                  className="h-11 rounded-full bg-[#F5F0E8] hover:bg-[#EDE6DA] text-[15px] font-medium"
                   disabled={restaurando !== null || procesando}
                   onClick={() => setAEliminar(elemento)}
                 >
@@ -138,7 +151,10 @@ export function Cuarentena({ datos, onCambio }: Props) {
                 </Button>
               </div>
               {resultado?.id === elemento.id_cuarentena && (
-                <p role="status">{`${t.restaurado}: ${resultado.texto}`}</p>
+                <p
+                  role="status"
+                  className="text-[#6B6B80] text-sm"
+                >{`${t.restaurado}: ${resultado.texto}`}</p>
               )}
             </li>
           ))}
@@ -172,12 +188,18 @@ export function Cuarentena({ datos, onCambio }: Props) {
           <DialogFooter>
             <Button
               data-cancelar
+              variant="ghost"
+              className="h-11 rounded-full bg-[#F5F0E8] hover:bg-[#EDE6DA] text-[15px] font-medium"
               disabled={procesando}
               onClick={() => setAEliminar(null)}
             >
               {t.cancelar}
             </Button>
-            <Button disabled={procesando} onClick={() => void alEliminar()}>
+            <Button
+              variant="destructive"
+              disabled={procesando}
+              onClick={() => void alEliminar()}
+            >
               {t.confirmar}
             </Button>
           </DialogFooter>
@@ -206,12 +228,18 @@ export function Cuarentena({ datos, onCambio }: Props) {
           <DialogFooter>
             <Button
               data-cancelar
+              variant="ghost"
+              className="h-11 rounded-full bg-[#F5F0E8] hover:bg-[#EDE6DA] text-[15px] font-medium"
               disabled={procesando}
               onClick={() => setVaciarAbierto(false)}
             >
               {t.cancelar}
             </Button>
-            <Button disabled={procesando} onClick={() => void alVaciar()}>
+            <Button
+              variant="destructive"
+              disabled={procesando}
+              onClick={() => void alVaciar()}
+            >
               {t.confirmar}
             </Button>
           </DialogFooter>
