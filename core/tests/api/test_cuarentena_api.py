@@ -36,6 +36,18 @@ TAMANO_RECOMENDABLE = 524_288_000
 
 @dataclass
 class SensorFalso:
+    def procesos_detalle(self):
+        return []
+
+    def swap(self):
+        return None
+
+    def psi(self):
+        return None
+
+    def zram(self):
+        return []
+
     def cpu(self) -> LecturaCpu:
         return LecturaCpu(23.5, 8)
 

@@ -4,6 +4,7 @@ import psutil
 
 from companion.adapters import sensor_psutil
 from companion.adapters.sensor_psutil import PsutilSensor
+from companion.application.ports import SensorPort
 
 
 class FakeProc:
@@ -164,3 +165,9 @@ def test_zram_detecta_dispositivo_con_tamano(monkeypatch, tmp_path):
     (tmp_path / "zram1").mkdir()
     (tmp_path / "zram1" / "disksize").write_text("0\n")
     assert [z.nombre for z in PsutilSensor().zram()] == ["zram0"]
+
+
+def test_psutil_sensor_satisface_sensor_port():
+    # mypy falla aquí si PsutilSensor deja de cumplir el puerto
+    sensor: SensorPort = PsutilSensor()
+    assert sensor

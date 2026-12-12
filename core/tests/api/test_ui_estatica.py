@@ -20,6 +20,18 @@ MAQUINA = UUID("3f2b8c1e-7a4d-4e0b-9d55-1c2a6b7e8f90")
 
 
 class SensorFalso:
+    def procesos_detalle(self):
+        return []
+
+    def swap(self):
+        return None
+
+    def psi(self):
+        return None
+
+    def zram(self):
+        return []
+
     def cpu(self) -> LecturaCpu:
         return LecturaCpu(porcentaje=23.5, nucleos=8)
 

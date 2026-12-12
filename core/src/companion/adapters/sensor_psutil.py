@@ -3,18 +3,21 @@
 from __future__ import annotations
 
 import threading
-from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
 import psutil
 
 from companion.application.ports import (
+    DetalleProceso,
+    DispositivoZram,
     LecturaCpu,
     LecturaDisco,
     LecturaProceso,
     LecturaProcesos,
+    LecturaPsi,
     LecturaRam,
+    LecturaSwap,
 )
 
 _DENEGADO = "acceso_denegado"
@@ -22,37 +25,6 @@ _DENEGADO = "acceso_denegado"
 # Rutas Linux; los tests las reemplazan con monkeypatch.
 _PSI_DIR = Path("/proc/pressure")
 _SYS_BLOCK = Path("/sys/block")
-
-
-@dataclass(frozen=True)
-class DetalleProceso:
-    pid: int
-    nombre: str
-    memoria_bytes: int | None
-    es_uss: bool  # False: memoria_bytes es RSS (fallback), no USS
-    zombi: bool
-    pid_padre: int | None  # solo se informa en zombis
-
-
-@dataclass(frozen=True)
-class LecturaSwap:
-    usado_bytes: int
-    total_bytes: int
-    porcentaje: float
-
-
-@dataclass(frozen=True)
-class LecturaPsi:
-    some_avg10: float | None
-    some_avg60: float | None
-    full_avg10: float | None
-    full_avg60: float | None
-
-
-@dataclass(frozen=True)
-class DispositivoZram:
-    nombre: str
-    tamano_bytes: int
 
 
 def _parsea_psi(texto: str) -> LecturaPsi:

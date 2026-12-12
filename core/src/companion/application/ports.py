@@ -50,6 +50,37 @@ class LecturaProcesos:
     razon: str | None = None
 
 
+@dataclass(frozen=True)
+class DetalleProceso:
+    pid: int
+    nombre: str
+    memoria_bytes: int | None
+    es_uss: bool  # False: memoria_bytes es RSS (fallback), no USS
+    zombi: bool
+    pid_padre: int | None  # solo se informa en zombis
+
+
+@dataclass(frozen=True)
+class LecturaSwap:
+    usado_bytes: int
+    total_bytes: int
+    porcentaje: float
+
+
+@dataclass(frozen=True)
+class LecturaPsi:
+    some_avg10: float | None
+    some_avg60: float | None
+    full_avg10: float | None
+    full_avg60: float | None
+
+
+@dataclass(frozen=True)
+class DispositivoZram:
+    nombre: str
+    tamano_bytes: int
+
+
 class SensorPort(Protocol):
     def cpu(self) -> LecturaCpu: ...
 
@@ -58,6 +89,14 @@ class SensorPort(Protocol):
     def disco(self) -> LecturaDisco: ...
 
     def procesos_top(self, n: int) -> LecturaProcesos: ...
+
+    def procesos_detalle(self) -> list[DetalleProceso]: ...
+
+    def swap(self) -> LecturaSwap | None: ...
+
+    def psi(self) -> dict[str, LecturaPsi] | None: ...
+
+    def zram(self) -> list[DispositivoZram]: ...
 
 
 @dataclass(frozen=True)

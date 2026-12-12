@@ -30,6 +30,18 @@ MIB = 1024 * 1024
 
 @dataclass
 class SensorFalso:
+    def procesos_detalle(self):
+        return []
+
+    def swap(self):
+        return None
+
+    def psi(self):
+        return None
+
+    def zram(self):
+        return []
+
     def cpu(self) -> LecturaCpu:
         return LecturaCpu(porcentaje=15.0, nucleos=4)
 

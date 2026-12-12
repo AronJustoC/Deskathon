@@ -48,6 +48,18 @@ class SensorFalso:
         default_factory=lambda: LecturaProcesos(total=3, top=[_proceso()])
     )
 
+    def procesos_detalle(self):
+        return []
+
+    def swap(self):
+        return None
+
+    def psi(self):
+        return None
+
+    def zram(self):
+        return []
+
     def cpu(self) -> LecturaCpu:
         return self.cpu_lectura
 
