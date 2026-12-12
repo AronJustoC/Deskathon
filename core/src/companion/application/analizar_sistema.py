@@ -227,3 +227,11 @@ class AnalizarSistema:
             elementos=len(entradas),
         )
         return recomendaciones, cuarentena
+
+
+def analizar_en_vivo(sensor: SensorPort, machine_id: UUID, so: So) -> ReportV1:
+    """Lee los sensores sin calcular recomendaciones ni estado de cuarentena."""
+    reporte = AnalizarSistema(sensor).ejecutar(machine_id, so)
+    reporte.no_disponible["recomendaciones"] = "solo_en_snapshot"
+    reporte.no_disponible["cuarentena"] = "solo_en_snapshot"
+    return reporte
