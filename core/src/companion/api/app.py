@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import platform
 import shutil
+import threading
 from collections.abc import AsyncIterator, Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Annotated
@@ -18,6 +19,7 @@ from fastapi.sse import EventSourceResponse, ServerSentEvent
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from companion.application.analisis_jobs import AlmacenJobs
 from companion.application.analizar_sistema import AnalizarSistema, analizar_en_vivo
 from companion.application.cuarentena import ListarCuarentena, RestaurarElemento
 from companion.application.errores import ErrorAplicacion
@@ -95,6 +97,18 @@ class AnalisisEntrada(BaseModel):
     consentimiento: object = None
 
 
+class JobCreado(BaseModel):
+    id: str
+    estado: str
+
+
+class JobSalida(BaseModel):
+    id: str
+    estado: str
+    analisis: AnalisisV1 | None = None
+    detalle: str | None = None
+
+
 class ApiError(Exception):
     def __init__(self, codigo: CodigoError, mensaje: str, status: int) -> None:
         self.codigo, self.mensaje, self.status = codigo, mensaje, status
@@ -114,8 +128,10 @@ def crear_app(
     prioridad: ProcessPriorityPort | None = None,
     registro: Mapping[str, Fabrica] = REGISTRO,
     which: Callable[[str], str | None] = shutil.which,
+    almacen_jobs: AlmacenJobs | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Penguin Ops")
+    almacen_jobs = almacen_jobs or AlmacenJobs()
     ultimas_recomendaciones: dict[str, Candidato] = {}
     ultimas_sistema: dict[str, RecomendacionSistema] = {}
     planes_vigentes: dict[str, PlanGuardado] = {}
@@ -248,12 +264,25 @@ def crear_app(
         disponibles = set(detectar(which, registro))
         return [HarnessSalida(nombre=n, disponible=n in disponibles) for n in registro]
 
-    @app.post(
-        "/api/v1/analisis", response_model=AnalisisV1, response_model_by_alias=True
-    )
+    def _correr_analisis(
+        id_job: str, fabrica: Fabrica, harness: str, snapshot: ReportV1
+    ) -> None:
+        try:
+            respuesta = fabrica().analizar(snapshot)
+            if respuesta.error:
+                almacen_jobs.terminar(id_job, "error", detalle=respuesta.error)
+                return
+            resultado = AnalisisV1(
+                schema="analisis@1", harness=harness, propuestas=respuesta.propuestas
+            )
+            almacen_jobs.terminar(id_job, "listo", analisis=resultado)
+        except Exception as e:  # noqa: BLE001 - un fallo del hilo no debe tumbar el servidor
+            almacen_jobs.terminar(id_job, "error", detalle=str(e) or type(e).__name__)
+
+    @app.post("/api/v1/analisis", status_code=202, response_model=JobCreado)
     def analisis(
         entrada: AnalisisEntrada, so: Annotated[So, Depends(_so_actual)]
-    ) -> AnalisisV1 | JSONResponse:
+    ) -> JobCreado:
         if entrada.consentimiento is not True:
             raise ApiError(
                 CodigoError.ACCION_NO_CONFIRMADA,
@@ -267,15 +296,30 @@ def crear_app(
                 f"Harness desconocido: {entrada.harness}",
                 404,
             )
-        respuesta = fabrica().analizar(analizador.ejecutar(machine_id, so))
-        if respuesta.error:
-            return JSONResponse(
-                {"error": "error_agente", "detalle": respuesta.error}, 502
+        snapshot = analizador.ejecutar(machine_id, so)
+        id_job = almacen_jobs.crear()
+        threading.Thread(
+            target=_correr_analisis,
+            args=(id_job, fabrica, entrada.harness, snapshot),
+            daemon=True,
+        ).start()
+        return JobCreado(id=id_job, estado="pendiente")
+
+    @app.get(
+        "/api/v1/analisis/{id_job}",
+        response_model=JobSalida,
+        response_model_by_alias=True,
+    )
+    def analisis_estado(id_job: str) -> JobSalida:
+        job = almacen_jobs.obtener(id_job)
+        if job is None:
+            raise ApiError(
+                CodigoError.ELEMENTO_NO_ENCONTRADO,
+                f"Análisis desconocido: {id_job}",
+                404,
             )
-        return AnalisisV1(
-            schema="analisis@1",
-            harness=entrada.harness,
-            propuestas=respuesta.propuestas,
+        return JobSalida(
+            id=job.id, estado=job.estado, analisis=job.analisis, detalle=job.detalle
         )
 
     @app.get("/api/v1/quarantine", response_model=QuarantineSalida)

@@ -1,6 +1,9 @@
-"""GET /api/v1/harnesses y POST /api/v1/analisis con adaptador y `which` falsos."""
+"""GET /api/v1/harnesses y jobs de /api/v1/analisis con adaptador y `which` falsos."""
 
 from __future__ import annotations
+
+import threading
+import time
 
 from fastapi.testclient import TestClient
 from test_snapshot import MAQUINA, SensorFalso
@@ -16,12 +19,23 @@ PROPUESTA = PropuestaAgente(
 
 
 class AgenteFalso:
-    def __init__(self, respuesta: RespuestaAgente) -> None:
+    def __init__(
+        self,
+        respuesta: RespuestaAgente,
+        bloqueo: threading.Event | None = None,
+        excepcion: Exception | None = None,
+    ) -> None:
         self.respuesta = respuesta
+        self.bloqueo = bloqueo
+        self.excepcion = excepcion
         self.snapshots: list[ReportV1] = []
 
     def analizar(self, snapshot: ReportV1) -> RespuestaAgente:
         self.snapshots.append(snapshot)
+        if self.bloqueo is not None:
+            self.bloqueo.wait(timeout=5)
+        if self.excepcion is not None:
+            raise self.excepcion
         return self.respuesta
 
 
@@ -35,6 +49,16 @@ def _cliente(agente: AgenteFalso, which=lambda _: None) -> TestClient:
 
 def _post(c: TestClient, harness: str = "falso", **cuerpo: object):
     return c.post("/api/v1/analisis", json={"harness": harness, **cuerpo})
+
+
+def _esperar(c: TestClient, id_job: str) -> dict:
+    """Consulta hasta que el job deje de estar pendiente."""
+    for _ in range(100):
+        cuerpo = c.get(f"/api/v1/analisis/{id_job}").json()
+        if cuerpo["estado"] != "pendiente":
+            return cuerpo
+        time.sleep(0.02)
+    raise AssertionError("el job sigue pendiente")
 
 
 def test_harnesses_usa_which_inyectado() -> None:
@@ -70,19 +94,55 @@ def test_analisis_harness_desconocido_404() -> None:
     assert r.status_code == 404
 
 
-def test_analisis_error_del_agente_502() -> None:
-    agente = AgenteFalso(RespuestaAgente(propuestas=[], error="tiempo agotado"))
-    r = _post(_cliente(agente), consentimiento=True)
-    assert r.status_code == 502
-    assert r.json() == {"error": "error_agente", "detalle": "tiempo agotado"}
+def test_get_id_desconocido_404() -> None:
+    agente = AgenteFalso(RespuestaAgente(propuestas=[]))
+    assert _cliente(agente).get("/api/v1/analisis/no-existe").status_code == 404
 
 
-def test_analisis_ok_200_con_propuestas() -> None:
-    agente = AgenteFalso(RespuestaAgente(propuestas=[PROPUESTA]))
-    r = _post(_cliente(agente), consentimiento=True)
-    assert r.status_code == 200
-    analisis = AnalisisV1.model_validate(r.json())
+def test_post_202_y_pendiente_hasta_que_termina() -> None:
+    bloqueo = threading.Event()
+    agente = AgenteFalso(RespuestaAgente(propuestas=[PROPUESTA]), bloqueo=bloqueo)
+    c = _cliente(agente)
+    r = _post(c, consentimiento=True)
+    assert r.status_code == 202
+    cuerpo = r.json()
+    assert cuerpo["estado"] == "pendiente" and cuerpo["id"]
+    pendiente = c.get(f"/api/v1/analisis/{cuerpo['id']}")
+    assert pendiente.status_code == 200
+    assert pendiente.json() == {
+        "id": cuerpo["id"],
+        "estado": "pendiente",
+        "analisis": None,
+        "detalle": None,
+    }
+    bloqueo.set()
+    listo = _esperar(c, cuerpo["id"])
+    assert listo["estado"] == "listo" and listo["detalle"] is None
+    analisis = AnalisisV1.model_validate(listo["analisis"])
     assert analisis.harness == "falso"
     assert analisis.propuestas == [PROPUESTA]
-    assert r.json()["schema"] == "analisis@1"
+    assert listo["analisis"]["schema"] == "analisis@1"
     assert len(agente.snapshots) == 1
+
+
+def test_error_del_agente_sale_por_get_como_error() -> None:
+    agente = AgenteFalso(RespuestaAgente(propuestas=[], error="tiempo agotado"))
+    c = _cliente(agente)
+    id_job = _post(c, consentimiento=True).json()["id"]
+    cuerpo = _esperar(c, id_job)
+    assert cuerpo["estado"] == "error"
+    assert cuerpo["detalle"] == "tiempo agotado"
+    assert cuerpo["analisis"] is None
+
+
+def test_excepcion_en_el_hilo_deja_estado_error() -> None:
+    agente = AgenteFalso(
+        RespuestaAgente(propuestas=[]), excepcion=RuntimeError("explotó")
+    )
+    c = _cliente(agente)
+    id_job = _post(c, consentimiento=True).json()["id"]
+    cuerpo = _esperar(c, id_job)
+    assert cuerpo["estado"] == "error"
+    assert "explotó" in cuerpo["detalle"]
+    # el servidor sigue vivo
+    assert c.get("/api/v1/harnesses").status_code == 200

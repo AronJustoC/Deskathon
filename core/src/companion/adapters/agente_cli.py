@@ -88,7 +88,7 @@ class AdaptadorTexto:
     args: tuple[str, ...]
 
     def __init__(
-        self, ejecutor: Ejecutor = ejecutar_cli, timeout_s: float = 120.0
+        self, ejecutor: Ejecutor = ejecutar_cli, timeout_s: float = 300.0
     ) -> None:
         self._ejecutor = ejecutor
         self._timeout_s = timeout_s
@@ -112,7 +112,7 @@ class AdaptadorClaude:
     args = ("claude", "-p", "--output-format", "stream-json", "--verbose")
 
     def __init__(
-        self, ejecutor: Ejecutor = ejecutar_cli, timeout_s: float = 120.0
+        self, ejecutor: Ejecutor = ejecutar_cli, timeout_s: float = 300.0
     ) -> None:
         self._ejecutor = ejecutor
         self._timeout_s = timeout_s
