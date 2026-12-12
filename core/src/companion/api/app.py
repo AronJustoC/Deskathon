@@ -2,16 +2,19 @@
 
 from __future__ import annotations
 
+import asyncio
 import platform
 from collections.abc import Sequence
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.sse import EventSourceResponse, ServerSentEvent
 
-from companion.application.analizar_sistema import AnalizarSistema
+from companion.application.analizar_sistema import AnalizarSistema, analizar_en_vivo
 from companion.application.cuarentena import ListarCuarentena, RestaurarElemento
 from companion.application.errores import ErrorAplicacion
 from companion.application.planificar import (
@@ -53,6 +56,17 @@ _ESTADOS_ERROR = {
 }
 
 
+def _so_actual() -> So:
+    so = _SO.get(platform.system())
+    if so is None:
+        raise ApiError(
+            CodigoError.NO_IMPLEMENTADO,
+            f"SO no soportado: {platform.system()}",
+            501,
+        )
+    return so
+
+
 class ApiError(Exception):
     def __init__(self, codigo: CodigoError, mensaje: str, status: int) -> None:
         self.codigo, self.mensaje, self.status = codigo, mensaje, status
@@ -67,6 +81,7 @@ def crear_app(
     cuarentena: QuarantinePort | None = None,
     home: str | None = None,
     raices_permitidas: Sequence[str] = (),
+    intervalo_stream: float = 2.0,
 ) -> FastAPI:
     app = FastAPI(title="Companion")
     ultimas_recomendaciones: dict[str, Candidato] = {}
@@ -114,14 +129,7 @@ def crear_app(
         return await request_validation_exception_handler(request, exc)
 
     @app.get("/api/v1/snapshot", response_model=ReportV1, response_model_by_alias=True)
-    def snapshot() -> ReportV1:
-        so = _SO.get(platform.system())
-        if so is None:
-            raise ApiError(
-                CodigoError.NO_IMPLEMENTADO,
-                f"SO no soportado: {platform.system()}",
-                501,
-            )
+    def snapshot(so: Annotated[So, Depends(_so_actual)]) -> ReportV1:
         return AnalizarSistema(
             sensor,
             escaner,
@@ -131,6 +139,15 @@ def crear_app(
             home,
             ultimas_recomendaciones,
         ).ejecutar(machine_id, so)
+
+    @app.get("/api/v1/stream", response_class=EventSourceResponse)
+    async def stream(so: Annotated[So, Depends(_so_actual)]):
+        while True:
+            r = await asyncio.to_thread(analizar_en_vivo, sensor, machine_id, so)
+            yield ServerSentEvent(
+                raw_data=r.model_dump_json(by_alias=True), event="snapshot"
+            )
+            await asyncio.sleep(intervalo_stream)
 
     @app.post("/api/v1/plan", response_model=PlanSalida)
     def plan(entrada: PlanEntrada) -> PlanSalida:
