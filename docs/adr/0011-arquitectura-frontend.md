@@ -23,7 +23,7 @@ React + Vite + TypeScript en `ui/`, con tipos y validación generados desde el m
 | # | Decisión | Porqué | Alternativa descartada | Consecuencia |
 |---|---|---|---|---|
 | 1 | Tipos TypeScript desde `contracts/report_v1.schema.json` y `contracts/api_v1.schema.json` | Son los mismos archivos que valida el backend en CI; un cambio de contrato rompe la UI al compilar. `api_v1` cubre los cuerpos de `plan`, `apply`, `restore` y `quarantine` | Tipos desde OpenAPI de FastAPI: exige arrancar el servidor para generar | La CI compara que los tipos estén al día |
-| 2 | Validación en tiempo de ejecución con zod generado del mismo schema | Los tipos no existen al ejecutar; un informe pegado o un SSE malformado debe fallar con error claro | Solo tipos: una respuesta distinta rompe la pantalla sin aviso | Dependencia de generación de zod; herramienta por elegir |
+| 2 | Validación en tiempo de ejecución con zod generado del mismo schema | Los tipos no existen al ejecutar; un informe pegado o un SSE malformado debe fallar con error claro | Solo tipos: una respuesta distinta rompe la pantalla sin aviso | Dependencia de generación de zod. Herramienta: `json-schema-to-zod`; tipos con `z.infer`, sin segundo generador |
 | 3 | Estado con hook SSE y `fetch`, sin librería | El flujo es lineal: un informe vivo y acciones puntuales | TanStack Query o Zustand: capas que el MVP no pide | Si el flujo crece, se reevalúa |
 | 4 | Stream SSE solo mientras la pestaña está visible | El companion no emite a una pestaña oculta; la UI no distorsiona la CPU que mide | Stream siempre abierto: gasto inútil | Al volver a la pestaña hay un snapshot inicial antes del stream |
 | 5 | Emparejamiento por URL con token de un solo uso; canje por cookie `HttpOnly` y reemplazo de URL | Cumple 0007 sin que el token quede en el historial | Código manual: más pasos para la persona | El token viaja una vez por la URL |
@@ -40,7 +40,8 @@ React + Vite + TypeScript en `ui/`, con tipos y validación generados desde el m
 - La UI rechaza un `schema` que no conozca (contrato `report@1`).
 - Cambios de contrato obligan a regenerar tipos y zod; la CI lo detecta.
 - Una acción nunca se dispara sin pasar por `/plan`.
-- Queda por verificar: el empaquetado de `ui/` con bun en Windows y macOS, y la herramienta que genera zod desde el JSON Schema en CI.
+- Queda por verificar: el empaquetado de `ui/` con bun en Windows y macOS.
+- El binario con UI se empaqueta solo en Linux, en el job `ui-ubuntu`; la matriz de binarios de H6 no cambia.
 - Fuera de esta decisión: integración con Deska (etapa 2), historial de lecturas (etapa 2) y gráficas de Deska.
 
 ## Relacionados

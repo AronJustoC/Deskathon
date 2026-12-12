@@ -16,7 +16,7 @@ ui/
 ├── e2e/                 Playwright (solo job de Ubuntu)
 ├── biome.json
 ├── package.json
-└── bun.lockb
+└── bun.lock
 ```
 
 ## 2. Contrato y tipos
@@ -27,7 +27,7 @@ ui/
 - La UI rechaza cualquier `schema` distinto de `report@1` con un mensaje de versión no soportada.
 - Job de CI: regenera tipos y zod y falla si el resultado difiere de lo versionado.
 
-**No verificado:** la herramienta que genera zod desde JSON Schema. Se elige al implementar y se registra en 0011.
+Herramienta: `json-schema-to-zod` (ADR 0011, decisión 2). Los tipos salen de `z.infer`.
 
 ## 3. Cliente y estado
 
@@ -38,12 +38,7 @@ ui/
 
 ## 4. Emparejamiento
 
-- El CLI abre `http://127.0.0.1:<puerto>/?token=<token>`.
-- Al cargar, la UI llama a `POST /api/v1/sesion` con el token (endpoint a definir en el contrato: pendiente). El núcleo responde con cookie `HttpOnly` y `SameSite=Strict`.
-- Luego la UI reemplaza la URL con `history.replaceState` para quitar el token.
-- Ante 401, la UI muestra la pantalla de sesión caducada. No reintenta.
-
-**Pendiente:** el endpoint de canje de token no está en `contrato-report-v1.md`. Se añade antes de implementar.
+Acceso pospuesto en el MVP, ver contrato, sección Acceso. El MVP no usa token ni cookie: el núcleo valida `Host` y `Origin`.
 
 ## 5. Zonas
 
@@ -51,7 +46,7 @@ ui/
 |---|---|---|
 | Dashboard | CPU, RAM, disco y procesos en vivo. Botón Analizar | stream y snapshot |
 | Recomendaciones | Lista con riesgo y beneficio en una frase; Ver detalle; aviso flotante de consecuencias | `recomendaciones[]` |
-| Cuarentena | Lista de elementos y bytes; botón restaurar | `GET /api/v1/quarantine`, `POST /api/v1/restore` |
+| Cuarentena | Historial: lista de elementos movidos con `movido_en`, tamaño y ruta original; botón restaurar | `GET /api/v1/quarantine`, `POST /api/v1/restore` |
 
 Sin router. Una página.
 
@@ -95,15 +90,13 @@ Sin router. Una página.
 
 ## 11. CI (propuesta)
 
-- Job `ui-ubuntu`: biome, tipos, zod, Vitest, build, Playwright.
+- Job `ui-ubuntu`: biome, tipos, zod, Vitest, build, Playwright y binario con UI (solo Linux).
 - Job `ui-empaquetado` (matriz ubuntu, windows, macos): build y prueba de arranque del binario.
 - Nombres de jobs: propuesta, igual que en la especificación del backend.
 
 ## 12. No verificado
 
 - Empaquetado con bun en Windows y macOS.
-- Herramienta de generación de zod desde JSON Schema.
-- Canje de token: endpoint y formato de la cookie (valores exactos).
 
 ## Decisiones confirmadas en la sesión
 
