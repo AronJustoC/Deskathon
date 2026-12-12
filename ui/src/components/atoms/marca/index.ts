@@ -1,0 +1,6 @@
+export { Isotipo } from "./Isotipo"
+export type { IsotipoProps } from "./Isotipo"
+export { Logotipo } from "./Logotipo"
+export { Lockup } from "./Lockup"
+export { LockupInvertido } from "./LockupInvertido"
+export { Favicon } from "./Favicon"
