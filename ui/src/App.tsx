@@ -212,6 +212,7 @@ export default function App() {
           <div id="recomendaciones" className={PANEL}>
             <Recomendaciones
               recomendaciones={informe.recomendaciones ?? []}
+              sistema={informe.recomendaciones_sistema}
               noDisponible={informe.no_disponible}
               onMover={abrirAprobacion}
             />

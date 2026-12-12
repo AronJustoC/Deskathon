@@ -5,7 +5,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/componentes/ui/popover";
-import type { Recomendacion } from "@/contrato/report_v1";
+import type { Recomendacion, RecomendacionSistema } from "@/contrato/report_v1";
 import { formatoBytes } from "@/formato";
 import { textos } from "@/textos/es";
 
@@ -13,6 +13,8 @@ const t = textos.recomendaciones;
 
 interface Props {
   recomendaciones: Recomendacion[];
+  /** Recomendaciones de rendimiento; null o vacío oculta la sección. */
+  sistema?: RecomendacionSistema[] | null;
   /** Mapa `no_disponible` del informe: da la razón cuando `consecuencias` es null. */
   noDisponible?: Record<string, string>;
   onMover: (ids: string[]) => void;
@@ -99,8 +101,60 @@ function Elemento({
   );
 }
 
+// Etiquetas locales: es.ts no tiene estas cadenas y no se toca en esta tarea.
+const etSistema = {
+  titulo: "Rendimiento del equipo",
+  actual: "Valor actual",
+  umbral: "Umbral",
+  proceso: "Proceso",
+  padre: "Proceso padre",
+} as const;
+
+function formatoValor(metrica: RecomendacionSistema["metrica"], n: number) {
+  if (metrica === "uss_bytes") return formatoBytes(n);
+  if (metrica === "procesos_zombi") return String(Math.round(n));
+  return `${Math.round(n * 10) / 10}%`;
+}
+
+function TarjetaSistema({ rec }: { rec: RecomendacionSistema }) {
+  const tx = t.sistema.tipo[rec.tipo];
+  const nombreMetrica = textos.metrica[rec.metrica];
+  const accion = t.sistema.acciones[rec.accion];
+  return (
+    <li className="space-y-2 rounded-[24px] bg-white p-4 text-[#111827] shadow-[0_12px_32px_rgb(0_0_0/8%)]">
+      <h3 className="font-semibold">{tx.titulo}</h3>
+      <p className="text-[#4B5563] text-sm">{tx.explicacion}</p>
+      <p className="text-sm">
+        {`${nombreMetrica}: ${etSistema.actual} ${formatoValor(rec.metrica, rec.valor)}, ${etSistema.umbral} ${formatoValor(rec.metrica, rec.umbral)}`}
+        {rec.ventana_s !== null &&
+          ` durante ${Math.max(1, Math.round(rec.ventana_s / 60))} min`}
+      </p>
+      {rec.proceso && (
+        <p className="text-sm">{`${etSistema.proceso}: ${rec.proceso.nombre} (${rec.proceso.pid})`}</p>
+      )}
+      {rec.tipo === "proceso_zombi" && rec.pid_padre !== null && (
+        <p className="text-sm">{`${etSistema.padre}: ${rec.pid_padre}`}</p>
+      )}
+      {rec.accion === "renice" ? (
+        <Button
+          variant="outline"
+          size="sm"
+          disabled
+          aria-disabled="true"
+          title={textos.nav.proximamente}
+        >
+          {`${accion} · ${textos.nav.proximamente}`}
+        </Button>
+      ) : rec.accion === "cerrar_proceso" ? null : (
+        <p className="text-[#4B5563] text-sm">{accion}</p>
+      )}
+    </li>
+  );
+}
+
 export function Recomendaciones({
   recomendaciones,
+  sistema = null,
   noDisponible = {},
   onMover,
 }: Props) {
@@ -135,6 +189,16 @@ export function Recomendaciones({
             {t.mover_a_cuarentena}
           </Button>
         </>
+      )}
+      {sistema && sistema.length > 0 && (
+        <section aria-label={etSistema.titulo} className="mt-6 space-y-3">
+          <h2>{etSistema.titulo}</h2>
+          <ul className="space-y-3">
+            {sistema.map((rec) => (
+              <TarjetaSistema key={rec.id} rec={rec} />
+            ))}
+          </ul>
+        </section>
       )}
     </section>
   );
