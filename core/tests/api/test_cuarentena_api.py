@@ -36,6 +36,18 @@ TAMANO_RECOMENDABLE = 524_288_000
 
 @dataclass
 class SensorFalso:
+    def procesos_detalle(self):
+        return []
+
+    def swap(self):
+        return None
+
+    def psi(self):
+        return None
+
+    def zram(self):
+        return []
+
     def cpu(self) -> LecturaCpu:
         return LecturaCpu(23.5, 8)
 
@@ -90,7 +102,8 @@ def _cliente(tmp_path: Path, archivo: Path) -> TestClient:
             InspectorFalso(),
             FsQuarantine(tmp_path / "cuarentena"),
             home=str(tmp_path / "home"),
-        )
+        ),
+        base_url="http://127.0.0.1:8765",
     )
 
 
@@ -148,7 +161,9 @@ def test_ciclo_plan_aplicar_listar_y_restaurar(tmp_path: Path) -> None:
 
 
 def test_apply_exige_confirmacion() -> None:
-    client = TestClient(crear_app(SensorFalso(), MAQUINA))
+    client = TestClient(
+        crear_app(SensorFalso(), MAQUINA), base_url="http://127.0.0.1:8765"
+    )
     for body in ({"plan_id": "x"}, {"plan_id": "x", "confirmar": False}):
         response = client.post("/api/v1/apply", json=body)
         assert response.status_code == 400
@@ -163,7 +178,8 @@ def test_apply_plan_desconocido() -> None:
             MAQUINA,
             rutas=FsPathResolver(),
             cuarentena=FsQuarantine("/tmp/companion-test-cuarentena"),
-        )
+        ),
+        base_url="http://127.0.0.1:8765",
     )
     response = client.post("/api/v1/apply", json={"plan_id": "x", "confirmar": True})
     assert response.status_code == 404
@@ -176,7 +192,8 @@ def test_restore_elemento_desconocido(tmp_path: Path) -> None:
     client = TestClient(
         crear_app(
             SensorFalso(), MAQUINA, cuarentena=FsQuarantine(tmp_path / "cuarentena")
-        )
+        ),
+        base_url="http://127.0.0.1:8765",
     )
     response = client.post("/api/v1/restore", json={"id_cuarentena": "x"})
     assert response.status_code == 404

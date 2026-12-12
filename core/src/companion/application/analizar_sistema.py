@@ -9,6 +9,8 @@ from uuid import UUID, uuid4
 from companion.application.ports import (
     Candidato,
     DirectoryScannerPort,
+    LecturaProceso,
+    OcupacionDiscoPort,
     PathResolverPort,
     ProcessInspectorPort,
     QuarantinePort,
@@ -19,11 +21,13 @@ from companion.contract.report_v1 import (
     Cpu,
     Cuarentena,
     Disco,
+    OcupacionCarpeta,
     ProcesoAbierto,
     Procesos,
     ProcesoTop,
     Ram,
     Recomendacion,
+    RecomendacionSistema,
     ReportV1,
     Riesgo,
     So,
@@ -35,6 +39,7 @@ from companion.domain.reglas import (
     id_recomendacion,
     supera_umbral,
 )
+from companion.domain.reglas_sistema import cpu_sostenida
 from companion.domain.textos import TipoItem, riesgo, textos
 
 TOP_PROCESOS = 5
@@ -50,7 +55,11 @@ class AnalizarSistema:
         cuarentena: QuarantinePort | None = None,
         home: str | None = None,
         ultimo_snapshot: dict[str, Candidato] | None = None,
+        ultimas_sistema: dict[str, RecomendacionSistema] | None = None,
+        ocupacion: OcupacionDiscoPort | None = None,
     ) -> None:
+        self._ultimas_sistema = ultimas_sistema
+        self._ocupacion = ocupacion
         self._sensor = sensor
         self._escaner = escaner
         self._rutas = rutas
@@ -104,6 +113,15 @@ class AnalizarSistema:
                 )
 
         recomendaciones, cuarentena = self._analizar_limpieza(nd)
+        recomendaciones_sistema = self._cpu_alta(p.top)
+        if self._ultimas_sistema is not None:
+            # Fuente de verdad del servidor: el renice busca pid y create_time aquí.
+            # Sin clear(): quitar solo las caducas evita un hueco donde una vigente no existe.
+            nuevas = {r.id: r for r in recomendaciones_sistema or []}
+            for caduca in self._ultimas_sistema.keys() - nuevas.keys():
+                self._ultimas_sistema.pop(caduca, None)
+            self._ultimas_sistema.update(nuevas)
+        ocupacion_disco, incompleto = self._leer_ocupacion(nd)
 
         return ReportV1(
             schema="report@1",
@@ -121,8 +139,38 @@ class AnalizarSistema:
             procesos=Procesos(total=p.total, top=top),
             recomendaciones=recomendaciones,
             cuarentena=cuarentena,
+            ocupacion_disco=ocupacion_disco,
+            incompleto=incompleto,
             no_disponible=nd,
+            recomendaciones_sistema=recomendaciones_sistema,
         )
+
+    def _cpu_alta(self, top: list[LecturaProceso] | None) -> list[RecomendacionSistema]:
+        """CPU de los procesos del top en esta lectura. Sin muestra previa no recomienda."""
+        if top is None:
+            return []
+        recs: list[RecomendacionSistema] = []
+        for x in top:
+            if x.cpu_porcentaje is None:
+                continue  # primera lectura de ese proceso: no hay CPU que medir aún
+            if rec := cpu_sostenida(x.pid, x.nombre, x.create_time, x.cpu_porcentaje):
+                recs.append(rec)
+        return recs
+
+    def _leer_ocupacion(
+        self, nd: dict[str, str]
+    ) -> tuple[list[OcupacionCarpeta] | None, bool]:
+        if self._ocupacion is None:
+            return None, False
+        home = self._home if self._home is not None else str(Path.home())
+        lectura = self._ocupacion.top(home)
+        if lectura is None:
+            nd["ocupacion_disco"] = "no_disponible"
+            return None, False
+        carpetas, incompleto = lectura
+        return [
+            OcupacionCarpeta(nombre=c.nombre, bytes=c.bytes) for c in carpetas
+        ], incompleto
 
     def _analizar_limpieza(
         self, nd: dict[str, str]
@@ -148,7 +196,7 @@ class AnalizarSistema:
         aceptados: list[tuple[str, TipoItem, str, Candidato]] = []
         vistos: set[str] = set()
         for cand in lectura_cand.candidatos:
-            if not supera_umbral(cand.tamano_bytes):
+            if not supera_umbral(cand.tamano_bytes, cand.origen):
                 continue
             ruta_resuelta = self._rutas.resolver(cand.ruta)
             if es_protegida(
@@ -234,4 +282,6 @@ def analizar_en_vivo(sensor: SensorPort, machine_id: UUID, so: So) -> ReportV1:
     reporte = AnalizarSistema(sensor).ejecutar(machine_id, so)
     reporte.no_disponible["recomendaciones"] = "solo_en_snapshot"
     reporte.no_disponible["cuarentena"] = "solo_en_snapshot"
+    reporte.no_disponible["recomendaciones_sistema"] = "solo_en_snapshot"
+    reporte.no_disponible["ocupacion_disco"] = "solo_en_snapshot"
     return reporte

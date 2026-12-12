@@ -37,7 +37,49 @@ Estado: 2026-12-11. Contrato de datos entre el núcleo y la UI. Se cambia solo p
 | `recomendaciones[].consecuencias.programas` | array de `{pid, nombre}` | Solo procesos con el archivo abierto ahora; `[]` si no hay |
 | `cuarentena.bytes_en_cuarentena` | integer | Bytes que hay en cuarentena |
 | `cuarentena.elementos` | integer | Número de elementos en cuarentena |
+| `ocupacion_disco[]` | array o `null` | Qué ocupa el disco: máximo 6 carpetas del home, de mayor a menor. Opcional (default `null`) |
+| `ocupacion_disco[].nombre` | string | Solo el nombre de la carpeta, relativo al home; nunca una ruta absoluta. `"Archivos sueltos"` agrupa los archivos sueltos del home |
+| `ocupacion_disco[].bytes` | integer ≥ 0 | Suma recursiva sin seguir symlinks |
+| `incompleto` | boolean | `true` si el recorrido se cortó por tiempo (5 s) o por tope de entradas (200 000). Default `false` |
 | `no_disponible` | object | Razón por cada campo `null` |
+
+### Recomendaciones de sistema (opcional)
+
+Campo nuevo y opcional, al lado de `recomendaciones[]`. Recomienda acciones sobre memoria y procesador. No cambia `report@1`: es un campo extra compatible (ver Versión).
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `recomendaciones_sistema` | array de `RecomendacionSistema` o `null` | Ausente o `null` si no hay recomendaciones de sistema |
+| `recomendaciones_sistema[].id` | string | Hash estable de tipo y proceso |
+| `recomendaciones_sistema[].tipo` | `TipoSistema` | Ver enum |
+| `recomendaciones_sistema[].proceso` | objeto `{pid, nombre, create_time}` o `null` | `null` en reglas globales (swap, PSI) |
+| `recomendaciones_sistema[].pid_padre` | integer o `null` | Solo en `proceso_zombi` |
+| `recomendaciones_sistema[].metrica` | `Metrica` | Ver enum |
+| `recomendaciones_sistema[].valor` | number | Lectura que disparó la regla |
+| `recomendaciones_sistema[].umbral` | number | Umbral de la regla |
+| `recomendaciones_sistema[].ventana_s` | integer o `null` | Ventana del promedio en segundos (PSI); `null` si la regla es una lectura puntual, como la CPU |
+| `recomendaciones_sistema[].accion` | `Accion` | Ver enum |
+| `recomendaciones_sistema[].reversible` | boolean | Si la acción se puede deshacer |
+| `recomendaciones_sistema[].riesgo` | string | `bajo`, `medio` o `alto` |
+| `recomendaciones_sistema[].beneficio_texto` | string | Beneficio en una frase |
+| `recomendaciones_sistema[].riesgo_texto` | string | Riesgo en una frase |
+
+Enums:
+
+- `TipoSistema`: `memoria_proceso`, `cpu_sostenida`, `segundo_plano`, `proceso_zombi`, `swap_alto`, `riesgo_oom`, `presion_memoria`, `presion_cpu`.
+- `Metrica`: `uss_bytes`, `cpu_porcentaje_nucleo`, `swap_porcentaje`, `ram_porcentaje`, `psi_some_avg10`, `psi_some_avg60`, `psi_full_avg60`, `procesos_zombi`.
+- `Accion`: `renice`, `cerrar_proceso`, `reiniciar_padre`, `activar_zram`, `solo_informar`.
+
+Reglas:
+
+- `recomendaciones[]` y su `tipo` no cambian.
+- La cuarentena sigue aceptando solo ids de `recomendaciones[]` (archivos).
+- `recomendaciones_sistema` no se puede mover a cuarentena: no es un archivo y no tiene `ruta` ni `tamano_bytes`.
+
+Compatibilidad:
+
+- Un cliente v1 que ignora campos extra sigue funcionando sin cambios.
+- Un cliente con validación estricta (`extra="forbid"` o `additionalProperties: false`) debe tolerar este campo antes de recibir informes que lo traigan.
 
 ## Reglas
 
@@ -138,6 +180,7 @@ Ejemplo con dato ausente:
 | POST | `/api/v1/apply` | Recibe `plan_id` confirmado y mueve a cuarentena con registro JSON |
 | POST | `/api/v1/restore` | Restaura desde cuarentena |
 | GET | `/api/v1/quarantine` | Lista lo que hay en cuarentena |
+| POST / GET / DELETE | `/api/v1/analisis[/{id}]` | Job de análisis con agente: crear, consultar, cancelar |
 | POST | `/api/v1/explain` | Stub hasta la etapa siguiente |
 
 ## Cuerpos
@@ -209,6 +252,22 @@ Salida:
   "bytes_en_cuarentena": 2147483648
 }
 ```
+
+### Análisis con agente (`/api/v1/analisis`)
+
+Jobs en memoria; el cliente consulta por polling. Modelos: `JobCreado` y `JobSalida` en `contracts/api_v1.schema.json`.
+
+| Método | Ruta | Éxito | Errores |
+|---|---|---|---|
+| POST | `/api/v1/analisis` | 202 `JobCreado` (`{id, estado: "pendiente"}`) | 400 `accion_no_confirmada` (sin `consentimiento: true`), 404 `elemento_no_encontrado` (harness desconocido), 429 `limite_alcanzado` (2 pendientes) |
+| GET | `/api/v1/analisis/{id}` | 200 `JobSalida` | 404 `elemento_no_encontrado` |
+| DELETE | `/api/v1/analisis/{id}` | 200 `JobSalida` (cancela si está pendiente; si ya terminó, devuelve su estado) | 404 `elemento_no_encontrado` |
+
+Entrada del POST: `{ "harness": "claude", "consentimiento": true }`.
+
+`JobSalida`: `{ id, estado, analisis, detalle }`. `analisis` (`analisis@1`) solo con `estado: "listo"`; `detalle` trae el motivo con `estado: "error"`.
+
+`estado`: `pendiente`, `listo`, `error`, `cancelado`. Solo `pendiente` cambia; los otros tres son finales.
 
 ### GET `/api/v1/stream`
 

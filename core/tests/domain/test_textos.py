@@ -33,3 +33,20 @@ def test_textos_por_tipo() -> None:
         assert "2 GB" in beneficio
         assert beneficio.endswith(".")
         assert riesgo_txt.endswith(".")
+
+
+def test_texto_riesgo_cache_navegador() -> None:
+    _, riesgo_txt = textos("cache", 2_147_483_648, "Chrome (caché)")
+    assert riesgo_txt == (
+        "las páginas cargarán más lento la primera vez; "
+        "sesiones y contraseñas no se tocan"
+    )
+    _, riesgo_txt = textos("cache", 2_147_483_648, "Firefox (caché)")
+    assert riesgo_txt.startswith("las páginas cargarán más lento")
+
+
+def test_texto_cache_normal_sin_cambio() -> None:
+    _, riesgo_txt = textos("cache", 2_147_483_648, "npm (caché)")
+    assert riesgo_txt == "Las próximas ejecuciones o instalaciones serán más lentas."
+    _, riesgo_txt = textos("cache", 2_147_483_648, "Chrome")
+    assert riesgo_txt == "Las próximas ejecuciones o instalaciones serán más lentas."

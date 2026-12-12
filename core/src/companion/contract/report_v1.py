@@ -31,6 +31,36 @@ class Riesgo(StrEnum):
     ALTO = "alto"
 
 
+class TipoSistema(StrEnum):
+    MEMORIA_PROCESO = "memoria_proceso"
+    CPU_SOSTENIDA = "cpu_sostenida"
+    SEGUNDO_PLANO = "segundo_plano"
+    PROCESO_ZOMBI = "proceso_zombi"
+    SWAP_ALTO = "swap_alto"
+    RIESGO_OOM = "riesgo_oom"
+    PRESION_MEMORIA = "presion_memoria"
+    PRESION_CPU = "presion_cpu"
+
+
+class Metrica(StrEnum):
+    USS_BYTES = "uss_bytes"
+    CPU_PORCENTAJE_NUCLEO = "cpu_porcentaje_nucleo"
+    SWAP_PORCENTAJE = "swap_porcentaje"
+    RAM_PORCENTAJE = "ram_porcentaje"
+    PSI_SOME_AVG10 = "psi_some_avg10"
+    PSI_SOME_AVG60 = "psi_some_avg60"
+    PSI_FULL_AVG60 = "psi_full_avg60"
+    PROCESOS_ZOMBI = "procesos_zombi"
+
+
+class Accion(StrEnum):
+    RENICE = "renice"
+    CERRAR_PROCESO = "cerrar_proceso"
+    REINICIAR_PADRE = "reiniciar_padre"
+    ACTIVAR_ZRAM = "activar_zram"
+    SOLO_INFORMAR = "solo_informar"
+
+
 class _Modelo(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
@@ -85,9 +115,37 @@ class Recomendacion(_Modelo):
     consecuencias: Consecuencias | None
 
 
+class ProcesoSistema(_Modelo):
+    pid: int
+    nombre: str
+    create_time: AwareDatetime | None
+
+
+class RecomendacionSistema(_Modelo):
+    id: str
+    tipo: TipoSistema
+    proceso: ProcesoSistema | None  # None en reglas globales (swap, PSI)
+    pid_padre: int | None  # solo en proceso_zombi
+    metrica: Metrica
+    valor: float
+    umbral: float
+    ventana_s: int | None  # None si la lectura es instantánea
+    accion: Accion
+    reversible: bool
+    riesgo: Riesgo
+    beneficio_texto: str
+    riesgo_texto: str
+
+
 class Cuarentena(_Modelo):
     bytes_en_cuarentena: int | None
     elementos: int | None
+
+
+class OcupacionCarpeta(_Modelo):
+    # Solo el nombre de la carpeta (relativo al home), nunca una ruta absoluta.
+    nombre: str
+    bytes: int = Field(ge=0)
 
 
 class ReportV1(_Modelo):
@@ -103,4 +161,9 @@ class ReportV1(_Modelo):
     procesos: Procesos | None
     recomendaciones: list[Recomendacion] | None
     cuarentena: Cuarentena | None
+    # Top 6 de carpetas del home, de mayor a menor; `incompleto` si se cortó por tiempo.
+    ocupacion_disco: list[OcupacionCarpeta] | None = Field(default=None, max_length=6)
+    incompleto: bool = False
     no_disponible: dict[str, str]
+    # Opcional: report@1 sin el campo sigue siendo válido.
+    recomendaciones_sistema: list[RecomendacionSistema] | None = None

@@ -17,6 +17,7 @@ from companion.application.ports import (
 from companion.contract.report_v1 import ReportV1, So
 
 MAQUINA = UUID("3f2b8c1e-7a4d-4e0b-9d55-1c2a6b7e8f90")
+VENTANA_INSUFICIENTE = {"recomendaciones_sistema": "ventana_insuficiente"}
 
 
 def _proceso(**cambios: object) -> LecturaProceso:
@@ -47,6 +48,18 @@ class SensorFalso:
     procesos_lectura: LecturaProcesos = field(
         default_factory=lambda: LecturaProcesos(total=3, top=[_proceso()])
     )
+
+    def procesos_detalle(self):
+        return []
+
+    def swap(self):
+        return None
+
+    def psi(self):
+        return None
+
+    def zram(self):
+        return []
 
     def cpu(self) -> LecturaCpu:
         return self.cpu_lectura

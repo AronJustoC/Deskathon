@@ -22,6 +22,9 @@ CODIGOS = [
     "acceso_denegado",
     "fuera_de_disco",
     "no_implementado",
+    "proceso_no_encontrado",
+    "proceso_cambiado",
+    "limite_alcanzado",
 ]
 
 
@@ -35,7 +38,7 @@ def test_apply_con_confirmar_true_valida():
     assert entrada.confirmar is True
 
 
-def test_codigo_error_tiene_los_siete_codigos():
+def test_codigo_error_tiene_los_codigos_del_contrato():
     assert sorted(c.value for c in CodigoError) == sorted(CODIGOS)
 
 

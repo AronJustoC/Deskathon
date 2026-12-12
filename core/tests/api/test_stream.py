@@ -11,7 +11,10 @@ from companion.contract.report_v1 import ReportV1
 
 
 def test_stream_emite_snapshots() -> None:
-    client = TestClient(crear_app(SensorFalso(), MAQUINA, intervalo_stream=0.01))
+    client = TestClient(
+        crear_app(SensorFalso(), MAQUINA, intervalo_stream=0.01),
+        base_url="http://127.0.0.1:8765",
+    )
     eventos: list[dict[str, str]] = []
     with client.stream("GET", "/api/v1/stream") as r:
         assert r.status_code == 200
@@ -42,6 +45,8 @@ def test_stream_emite_snapshots() -> None:
 
 def test_stream_so_no_soportado(monkeypatch) -> None:
     monkeypatch.setattr("companion.api.app.platform.system", lambda: "Plan9")
-    r = TestClient(crear_app(SensorFalso(), MAQUINA)).get("/api/v1/stream")
+    r = TestClient(
+        crear_app(SensorFalso(), MAQUINA), base_url="http://127.0.0.1:8765"
+    ).get("/api/v1/stream")
     assert r.status_code == 501
     assert ErrorBody.model_validate(r.json()).error.codigo.value == "no_implementado"

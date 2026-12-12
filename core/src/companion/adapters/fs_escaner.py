@@ -11,37 +11,82 @@ from pathlib import Path
 from companion.application.ports import Candidato, LecturaCandidatos
 from companion.domain.reglas import EXTENSIONES_BD
 
+Raiz = tuple[Path, str | None]
+
+# Solo carpetas de caché dentro de cada perfil; nunca el perfil completo.
+_PERFILES_LINUX = (
+    ("google-chrome/*/Cache", "Chrome (caché)"),
+    ("google-chrome/*/Code Cache", "Chrome (caché)"),
+    ("chromium/*/Cache", "Chromium (caché)"),
+    ("BraveSoftware/Brave-Browser/*/Cache", "Brave (caché)"),
+    ("mozilla/firefox/*/cache2", "Firefox (caché)"),
+)
+
+_PERFILES_DARWIN = (
+    ("Google/Chrome/*/Cache", "Chrome (caché)"),
+    ("Firefox/Profiles/*/cache2", "Firefox (caché)"),
+)
+_PERFILES_WINDOWS = (
+    ("Google/Chrome/User Data/*/Cache", "Chrome (caché)"),
+    ("Mozilla/Firefox/Profiles/*/cache2", "Firefox (caché)"),
+)
+
+
+def _expandir_perfiles(base: Path, patron: str, etiqueta: str) -> list[Raiz]:
+    """Expande el glob de perfiles; descarta symlinks y lo que no sea carpeta."""
+    try:
+        return [
+            (ruta, etiqueta)
+            for ruta in sorted(base.glob(patron))
+            if ruta.is_dir() and not ruta.is_symlink() and not ruta.parent.is_symlink()
+        ]
+    except OSError:
+        return []
+
 
 def raices_por_defecto(
     home: Path | None = None, sistema: str | None = None
-) -> tuple[tuple[Path, ...], Path]:
-    """Devuelve raíces conocidas de caché y la carpeta de descargas."""
+) -> tuple[tuple[Raiz, ...], Path]:
+    """Devuelve raíces (ruta, etiqueta) de caché y la carpeta de descargas."""
     home = home or Path.home()
     sistema = sistema or platform.system()
 
+    caches: tuple[Raiz, ...]
     if sistema == "Linux":
         xdg_cache = Path(os.environ.get("XDG_CACHE_HOME", home / ".cache"))
         caches = (
-            xdg_cache / "pip",
-            home / ".npm",
-            xdg_cache / "npm",
-            xdg_cache / "thumbnails",
+            (xdg_cache / "pip", "pip"),
+            (home / ".npm", "npm"),
+            (xdg_cache / "npm", "npm"),
+            (xdg_cache / "thumbnails", "Miniaturas"),
+            (xdg_cache / "yarn", "Yarn"),
+            (xdg_cache / "pnpm", "pnpm"),
+            (xdg_cache / "go-build", "Go (compilación)"),
+            (home / ".gradle/caches", "Gradle"),
         )
+        for patron, etiqueta in _PERFILES_LINUX:
+            caches += tuple(_expandir_perfiles(xdg_cache, patron, etiqueta))
     elif sistema == "Darwin":
         caches = (
-            home / "Library/Caches/pip",
-            home / ".npm",
-            home / "Library/Caches/npm",
-            home / "Library/Caches/com.apple.QuickLook.thumbnailcache",
+            (home / "Library/Caches/pip", None),
+            (home / ".npm", None),
+            (home / "Library/Caches/npm", None),
+            (home / "Library/Caches/com.apple.QuickLook.thumbnailcache", None),
         )
+        for patron, etiqueta in _PERFILES_DARWIN:
+            caches += tuple(
+                _expandir_perfiles(home / "Library/Caches", patron, etiqueta)
+            )
     elif sistema == "Windows":
         local = Path(os.environ.get("LOCALAPPDATA", home / "AppData/Local"))
         caches = (
-            local / "pip/Cache",
-            local / "npm-cache",
-            home / "AppData/Roaming/npm-cache",
-            local / "Microsoft/Windows/Explorer",
+            (local / "pip/Cache", None),
+            (local / "npm-cache", None),
+            (home / "AppData/Roaming/npm-cache", None),
+            (local / "Microsoft/Windows/Explorer", None),
         )
+        for patron, etiqueta in _PERFILES_WINDOWS:
+            caches += tuple(_expandir_perfiles(local, patron, etiqueta))
     else:
         caches = ()
 
@@ -87,12 +132,14 @@ class FsDirectoryScanner:
 
     def __init__(
         self,
-        raices_cache: Sequence[Path | str] | None = None,
+        raices_cache: Sequence[Path | str | tuple[Path | str, str | None]]
+        | None = None,
         raiz_descargas: Path | str | None = None,
     ) -> None:
         cache_default, downloads_default = raices_por_defecto()
-        self.raices_cache = tuple(
-            Path(r) for r in (cache_default if raices_cache is None else raices_cache)
+        self.raices_cache: tuple[Raiz, ...] = tuple(
+            (Path(r[0]), r[1]) if isinstance(r, tuple) else (Path(r), None)
+            for r in (cache_default if raices_cache is None else raices_cache)
         )
         self.raiz_descargas = Path(
             downloads_default if raiz_descargas is None else raiz_descargas
@@ -100,7 +147,7 @@ class FsDirectoryScanner:
 
     def candidatos(self, timeout_s: float = 5.0) -> LecturaCandidatos:
         deadline = time.monotonic() + timeout_s
-        raices = (*self.raices_cache, self.raiz_descargas)
+        raices = (*(r for r, _ in self.raices_cache), self.raiz_descargas)
         resueltas = tuple(dict.fromkeys(os.path.realpath(str(r)) for r in raices))
         candidatos: list[Candidato] = []
         razon: str | None = None
@@ -109,7 +156,7 @@ class FsDirectoryScanner:
         def agotado() -> bool:
             return time.monotonic() >= deadline
 
-        for raiz in self.raices_cache:
+        for raiz, etiqueta in self.raices_cache:
             if agotado():
                 incompleto = True
                 break
@@ -123,7 +170,7 @@ class FsDirectoryScanner:
                     continue
                 tamano, vencido = _tamano_directorio(ruta_real, deadline, agotado)
                 candidatos.append(
-                    Candidato(ruta_real, tamano, True, "cache", raiz.name)
+                    Candidato(ruta_real, tamano, True, "cache", etiqueta or raiz.name)
                 )
                 if vencido or agotado():
                     incompleto = True

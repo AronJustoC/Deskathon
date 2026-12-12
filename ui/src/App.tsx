@@ -1,3 +1,5 @@
+import { Brain, Pulse, ShieldCheck, Sparkle } from "@phosphor-icons/react";
+
 import { useCallback, useEffect, useState } from "react";
 import {
   ErrorApi,
@@ -7,17 +9,38 @@ import {
   obtenerSnapshot,
 } from "@/api/cliente";
 import { useStream } from "@/api/useStream";
+import { Logo } from "@/componentes/Logo";
+import { ZonaCabecera } from "@/componentes/ZonaCabecera";
 import type { ApplySalida, QuarantineSalida } from "@/contrato/api_v1";
 import type { ReportV1 } from "@/contrato/report_v1";
 import { formatoBytes } from "@/formato";
+import type { Recurso } from "@/lib/recursos";
+import { cn } from "@/lib/utils";
 import { textos } from "@/textos/es";
 import { Cuarentena } from "@/zonas/Cuarentena";
 import { Dashboard } from "@/zonas/Dashboard";
 import { DialogoAprobacion } from "@/zonas/DialogoAprobacion";
 import { Recomendaciones } from "@/zonas/Recomendaciones";
 
+const TARJETA_ZONA =
+  "rounded-[28px] bg-white p-7 shadow-[0_2px_16px_rgb(90_60_30/0.06)]";
+
+// Textos de la navegación y zonas: viven aquí porque son propios de la estructura.
+const etZonas = {
+  liberar_desc: "Recomendaciones para mover archivos a cuarentena.",
+  cuarentena_desc: "Archivos movidos que puedes restaurar.",
+} as const;
+
+const ENLACES = [
+  { id: "estado", texto: textos.nav.estado, icono: Pulse },
+  { id: "recomendaciones", texto: textos.nav.liberar, icono: Sparkle },
+  { id: "cuarentena", texto: textos.nav.cuarentena, icono: ShieldCheck },
+  { id: "analisis-ia", texto: textos.nav.analisis, icono: Brain },
+] as const;
+
 export default function App() {
   const [informe, setInforme] = useState<ReportV1 | null>(null);
+  const [recurso, setRecurso] = useState<Recurso>("ram");
   const [cuarentena, setCuarentena] = useState<QuarantineSalida | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [puedeReintentar, setPuedeReintentar] = useState(false);
@@ -28,6 +51,28 @@ export default function App() {
   const [dialogoAbierto, setDialogoAbierto] = useState(false);
   const [cambioCuarentena, setCambioCuarentena] = useState<string | null>(null);
   const [historial, setHistorial] = useState<ReportV1[]>([]);
+  const [seccionActiva, setSeccionActiva] = useState("estado");
+
+  // Marca en la barra lateral la sección que está en pantalla.
+  useEffect(() => {
+    if (!informe || typeof IntersectionObserver === "undefined") return;
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        const visible = entradas
+          .filter((e) => e.isIntersecting)
+          .sort(
+            (a, b) => a.boundingClientRect.top - b.boundingClientRect.top,
+          )[0];
+        if (visible) setSeccionActiva(visible.target.id);
+      },
+      { rootMargin: "-30% 0px -60% 0px" },
+    );
+    for (const { id } of ENLACES) {
+      const el = document.getElementById(id);
+      if (el) observador.observe(el);
+    }
+    return () => observador.disconnect();
+  }, [informe]);
 
   const guardarError = useCallback((e: unknown) => {
     if (e instanceof ErrorApi && e.codigo === "sesion") {
@@ -108,6 +153,10 @@ export default function App() {
     return (
       <main className="mx-auto flex min-h-screen max-w-3xl items-center justify-center p-8">
         <section className="space-y-2 text-center" role="alert">
+          <p className="flex items-center justify-center gap-2 text-[17px] font-semibold">
+            <Logo tamano={48} />
+            {textos.marca}
+          </p>
           <h1 className="text-2xl font-semibold">{textos.errores.sesion}</h1>
           <p>{textos.sesion.caducada}</p>
         </section>
@@ -116,65 +165,132 @@ export default function App() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl space-y-8 p-6 md:p-8">
-      <header>
-        <h1 className="text-3xl font-semibold tracking-tight">Deskathon</h1>
-        <p className="text-muted-foreground">Panel del companion</p>
-      </header>
-
-      {error && (
-        <div className="flex flex-wrap items-center gap-3" role="alert">
-          <p>{error}</p>
-          {puedeReintentar && (
-            <button
-              type="button"
-              className="underline"
-              onClick={() => void recargar()}
-            >
-              {textos.comun.reintentar}
-            </button>
-          )}
+    <div className="mx-auto grid max-w-[1200px] gap-8 px-6 py-8 pb-16 text-[#1d1d1f] md:grid-cols-[220px_minmax(0,1fr)]">
+      <aside className="space-y-6 md:sticky md:top-8 md:self-start">
+        <div className="flex items-center gap-3 px-2">
+          <Logo tamano={34} />
+          <h1 className="font-semibold text-[17px] tracking-[-0.02em]">
+            {textos.marca}
+          </h1>
         </div>
-      )}
+        <nav aria-label={textos.nav.aria}>
+          <ul className="flex gap-1 overflow-x-auto md:flex-col">
+            {ENLACES.filter(
+              (e) => e.id !== "cuarentena" || recurso === "disco",
+            ).map((e) => {
+              const activo = seccionActiva === e.id;
+              return (
+                <li key={e.id}>
+                  <a
+                    href={`#${e.id}`}
+                    aria-current={activo ? "page" : undefined}
+                    className={cn(
+                      "inline-flex h-10 items-center gap-3 whitespace-nowrap rounded-full px-4 font-medium text-[15px] transition-colors duration-150 ease-out",
+                      activo
+                        ? "bg-[#111827] text-white"
+                        : "text-[#4B4B5E] hover:bg-white hover:text-[#1F1F2E]",
+                    )}
+                  >
+                    <e.icono aria-hidden="true" className="size-4" />
+                    {e.texto}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </aside>
 
-      {cargando && !informe && (
-        <p role="status">Cargando el estado del equipo…</p>
-      )}
+      <main className="min-w-0 space-y-12">
+        {error && (
+          <div className="flex flex-wrap items-center gap-3" role="alert">
+            <p>{error}</p>
+            {puedeReintentar && (
+              <button
+                type="button"
+                className="underline"
+                onClick={() => void recargar()}
+              >
+                {textos.comun.reintentar}
+              </button>
+            )}
+          </div>
+        )}
 
-      {informe && (
-        <>
-          <Dashboard
-            informe={vivo ?? informe}
-            historial={historial}
-            onAnalizar={() => void analizar()}
-            analizando={analizando}
-          />
+        {cargando && !informe && (
+          <p role="status">Cargando el estado del equipo…</p>
+        )}
 
-          {cambioCuarentena && (
-            <p role="status" aria-live="polite">
-              {`${textos.aprobacion.antes_despues}: ${cambioCuarentena}`}
-            </p>
-          )}
+        {informe && (
+          <>
+            <Dashboard
+              informe={vivo ?? informe}
+              historial={historial}
+              onAnalizar={() => void analizar()}
+              analizando={analizando}
+              enVivo={vivo !== null}
+              recurso={recurso}
+              onElegirRecurso={setRecurso}
+            />
 
-          <Recomendaciones
-            recomendaciones={informe.recomendaciones ?? []}
-            noDisponible={informe.no_disponible}
-            onMover={abrirAprobacion}
-          />
+            {cambioCuarentena && (
+              <p role="status" aria-live="polite">
+                {`${textos.aprobacion.antes_despues}: ${cambioCuarentena}`}
+              </p>
+            )}
 
-          <Cuarentena
-            datos={cuarentena}
-            onRestaurado={() => void actualizarTrasCambio()}
-          />
-        </>
-      )}
+            <section
+              id="recomendaciones"
+              aria-labelledby="zona-liberar"
+              className="space-y-5"
+            >
+              <ZonaCabecera
+                id="zona-liberar"
+                icono={Sparkle}
+                titulo={textos.nav.liberar}
+                descripcion={etZonas.liberar_desc}
+              />
+              <div className={TARJETA_ZONA}>
+                <Recomendaciones
+                  recurso={recurso}
+                  recomendaciones={informe.recomendaciones ?? []}
+                  sistema={informe.recomendaciones_sistema}
+                  noDisponible={informe.no_disponible}
+                  onMover={abrirAprobacion}
+                />
+              </div>
+            </section>
 
-      <DialogoAprobacion
-        ids={idsAprobados}
-        abierto={dialogoAbierto}
-        onCerrar={() => setDialogoAbierto(false)}
-        onAplicado={(salida) => void alAplicado(salida)}
-      />
-    </main>
+            {recurso === "disco" && (
+              <section
+                id="cuarentena"
+                aria-labelledby="zona-cuarentena"
+                className="space-y-5"
+              >
+                <ZonaCabecera
+                  id="zona-cuarentena"
+                  icono={ShieldCheck}
+                  titulo={textos.nav.cuarentena}
+                  descripcion={etZonas.cuarentena_desc}
+                />
+                <div className={TARJETA_ZONA}>
+                  <Cuarentena
+                    datos={cuarentena}
+                    onRestaurado={() => void actualizarTrasCambio()}
+                  />
+                </div>
+              </section>
+            )}
+          </>
+        )}
+
+        <DialogoAprobacion
+          ids={idsAprobados}
+          abierto={dialogoAbierto}
+          onCerrar={() => setDialogoAbierto(false)}
+          onAplicado={(salida) => void alAplicado(salida)}
+        />
+      </main>
+    </div>
   );
 }

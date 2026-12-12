@@ -1,5 +1,44 @@
 {
   "$defs": {
+    "Accion": {
+      "enum": [
+        "renice",
+        "cerrar_proceso",
+        "reiniciar_padre",
+        "activar_zram",
+        "solo_informar"
+      ],
+      "title": "Accion",
+      "type": "string"
+    },
+    "AnalisisV1": {
+      "additionalProperties": false,
+      "properties": {
+        "harness": {
+          "title": "Harness",
+          "type": "string"
+        },
+        "propuestas": {
+          "items": {
+            "$ref": "#/$defs/PropuestaAgente"
+          },
+          "title": "Propuestas",
+          "type": "array"
+        },
+        "schema": {
+          "const": "analisis@1",
+          "title": "Schema",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "harness",
+        "propuestas"
+      ],
+      "title": "AnalisisV1",
+      "type": "object"
+    },
     "ApplyEntrada": {
       "additionalProperties": false,
       "properties": {
@@ -44,13 +83,16 @@
     },
     "CodigoError": {
       "enum": [
+        "proceso_no_encontrado",
+        "proceso_cambiado",
         "plan_no_encontrado",
         "elemento_no_encontrado",
         "ruta_protegida",
         "accion_no_confirmada",
         "acceso_denegado",
         "fuera_de_disco",
-        "no_implementado"
+        "no_implementado",
+        "limite_alcanzado"
       ],
       "title": "CodigoError",
       "type": "string"
@@ -210,6 +252,81 @@
       "title": "ErrorBody",
       "type": "object"
     },
+    "JobCreado": {
+      "additionalProperties": false,
+      "description": "Respuesta 202 de POST /api/v1/analisis.",
+      "properties": {
+        "estado": {
+          "enum": [
+            "pendiente",
+            "listo",
+            "error",
+            "cancelado"
+          ],
+          "title": "Estado",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "estado"
+      ],
+      "title": "JobCreado",
+      "type": "object"
+    },
+    "JobSalida": {
+      "additionalProperties": false,
+      "description": "Respuesta 200 de GET y DELETE /api/v1/analisis/{id}.",
+      "properties": {
+        "analisis": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AnalisisV1"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "detalle": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detalle"
+        },
+        "estado": {
+          "enum": [
+            "pendiente",
+            "listo",
+            "error",
+            "cancelado"
+          ],
+          "title": "Estado",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "estado"
+      ],
+      "title": "JobSalida",
+      "type": "object"
+    },
     "PlanEntrada": {
       "additionalProperties": false,
       "properties": {
@@ -267,6 +384,45 @@
       "title": "ProcesoAbierto",
       "type": "object"
     },
+    "PropuestaAgente": {
+      "additionalProperties": false,
+      "properties": {
+        "accion": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Accion"
+            },
+            {
+              "const": "mover_a_cuarentena",
+              "type": "string"
+            }
+          ],
+          "title": "Accion"
+        },
+        "justificacion": {
+          "maxLength": 400,
+          "title": "Justificacion",
+          "type": "string"
+        },
+        "orden": {
+          "minimum": 1,
+          "title": "Orden",
+          "type": "integer"
+        },
+        "recomendacion_id": {
+          "title": "Recomendacion Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "recomendacion_id",
+        "accion",
+        "justificacion",
+        "orden"
+      ],
+      "title": "PropuestaAgente",
+      "type": "object"
+    },
     "QuarantineSalida": {
       "additionalProperties": false,
       "properties": {
@@ -287,6 +443,55 @@
         "bytes_en_cuarentena"
       ],
       "title": "QuarantineSalida",
+      "type": "object"
+    },
+    "ReniceEntrada": {
+      "additionalProperties": false,
+      "properties": {
+        "confirmacion": {
+          "const": true,
+          "title": "Confirmacion",
+          "type": "boolean"
+        },
+        "id_recomendacion": {
+          "title": "Id Recomendacion",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id_recomendacion",
+        "confirmacion"
+      ],
+      "title": "ReniceEntrada",
+      "type": "object"
+    },
+    "ReniceSalida": {
+      "additionalProperties": false,
+      "properties": {
+        "id_recomendacion": {
+          "title": "Id Recomendacion",
+          "type": "string"
+        },
+        "nice_anterior": {
+          "title": "Nice Anterior",
+          "type": "integer"
+        },
+        "nice_nuevo": {
+          "title": "Nice Nuevo",
+          "type": "integer"
+        },
+        "pid": {
+          "title": "Pid",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id_recomendacion",
+        "pid",
+        "nice_anterior",
+        "nice_nuevo"
+      ],
+      "title": "ReniceSalida",
       "type": "object"
     },
     "RestoreEntrada": {

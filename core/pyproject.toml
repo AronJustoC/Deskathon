@@ -1,7 +1,7 @@
 [project]
 name = "companion"
 version = "0.1.0"
-description = "Companion: núcleo local (dominio, contrato, API)"
+description = "Penguin Ops: núcleo local (dominio, contrato, API)"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.168.0",

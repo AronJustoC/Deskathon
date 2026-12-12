@@ -1,8 +1,10 @@
+import { PropuestaAgente } from "../contrato/analisis_v1";
 import {
   ApplySalida,
   ErrorBody,
   PlanSalida,
   QuarantineSalida,
+  ReniceSalida,
   RestoreSalida,
 } from "../contrato/api_v1";
 import { ReportV1 } from "../contrato/report_v1";
@@ -100,6 +102,158 @@ export function aplicarPlan(planId: string) {
     method: "POST",
     body: JSON.stringify({ plan_id: planId, confirmar: true }),
   });
+}
+
+// El clic de la persona es la aprobación: confirmacion siempre true.
+export function renice(idRecomendacion: string) {
+  return solicitar("/api/v1/renice", ReniceSalida, {
+    method: "POST",
+    body: JSON.stringify({
+      id_recomendacion: idRecomendacion,
+      confirmacion: true,
+    }),
+  });
+}
+
+export interface Harness {
+  nombre: string;
+  disponible: boolean;
+}
+
+export class ErrorAgente extends Error {
+  constructor(public readonly detalle: string) {
+    super(detalle);
+    this.name = "ErrorAgente";
+  }
+}
+
+export async function obtenerHarnesses(): Promise<Harness[]> {
+  let r: Response;
+  try {
+    r = await fetch("/api/v1/harnesses", { credentials: "same-origin" });
+  } catch {
+    throw new ErrorRed();
+  }
+  if (r.status === 401) throw new ErrorApi("sesion", 401);
+  if (!r.ok) throw new ErrorApi("desconocido", r.status);
+  const cuerpo: unknown = await r.json().catch(() => null);
+  if (!Array.isArray(cuerpo)) throw new ErrorContrato();
+  return cuerpo.filter(
+    (h): h is Harness =>
+      typeof h?.nombre === "string" && typeof h?.disponible === "boolean",
+  );
+}
+
+export const INTERVALO_ANALISIS_MS = 2000;
+
+function esperar(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const abortar = () => {
+      clearTimeout(id);
+      reject(new DOMException("abortado", "AbortError"));
+    };
+    const id = setTimeout(() => {
+      signal.removeEventListener("abort", abortar);
+      resolve();
+    }, ms);
+    if (signal.aborted) abortar();
+    else signal.addEventListener("abort", abortar, { once: true });
+  });
+}
+
+async function pedir(
+  url: string,
+  init: RequestInit,
+  signal: AbortSignal,
+): Promise<unknown> {
+  let r: Response;
+  try {
+    r = await fetch(url, { ...init, credentials: "same-origin", signal });
+  } catch (e) {
+    if (signal.aborted) throw e;
+    throw new ErrorRed();
+  }
+  if (r.status === 401) throw new ErrorApi("sesion", 401);
+  if (!r.ok) {
+    // La API responde {error:{codigo,mensaje,detalle}}; se muestra el mensaje real.
+    const cuerpo = (await r.json().catch(() => null)) as {
+      error?: { mensaje?: unknown };
+    } | null;
+    const mensaje = cuerpo?.error?.mensaje;
+    if (typeof mensaje === "string" && mensaje) throw new ErrorAgente(mensaje);
+    throw new ErrorApi("desconocido", r.status);
+  }
+  return r.json().catch(() => null);
+}
+
+/**
+ * Pide el análisis al harness (POST -> id) y consulta cada 2 s hasta listo o error.
+ * Solo se llama tras aceptar el consentimiento. Abortar `signal` corta el polling.
+ * Las propuestas con acción fuera del enum se descartan una a una.
+ * Devuelve null si el job fue cancelado. `alCrear` recibe el id del job.
+ */
+export async function analizarConHarness(
+  harness: string,
+  signal: AbortSignal,
+  alCrear?: (id: string) => void,
+): Promise<PropuestaAgente[] | null> {
+  const creado = (await pedir(
+    "/api/v1/analisis",
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ harness, consentimiento: true }),
+    },
+    signal,
+  )) as { id?: unknown } | null;
+  if (typeof creado?.id !== "string") throw new ErrorContrato();
+  alCrear?.(creado.id);
+  for (;;) {
+    await esperar(INTERVALO_ANALISIS_MS, signal);
+    const job = (await pedir(
+      `/api/v1/analisis/${encodeURIComponent(creado.id)}`,
+      {},
+      signal,
+    )) as {
+      estado?: unknown;
+      analisis?: { schema?: unknown; propuestas?: unknown } | null;
+      detalle?: unknown;
+    } | null;
+    if (job?.estado === "pendiente") continue;
+    if (job?.estado === "cancelado") return null;
+    if (job?.estado === "error")
+      throw new ErrorAgente(
+        typeof job.detalle === "string"
+          ? job.detalle
+          : textos.errores.desconocido,
+      );
+    const datos = job?.analisis;
+    if (
+      job?.estado !== "listo" ||
+      datos?.schema !== "analisis@1" ||
+      !Array.isArray(datos.propuestas)
+    )
+      throw new ErrorContrato();
+    return datos.propuestas
+      .flatMap((p) => {
+        const ok = PropuestaAgente.safeParse(p);
+        return ok.success ? [ok.data] : [];
+      })
+      .sort((a, b) => a.orden - b.orden);
+  }
+}
+
+/** Cancela un análisis; de mejor esfuerzo: ignora errores de red y 404. */
+export async function cancelarAnalisis(id: string): Promise<void> {
+  try {
+    await fetch(`/api/v1/analisis/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      credentials: "same-origin",
+      keepalive: true,
+    });
+  } catch {
+    // mejor esfuerzo
+  }
 }
 
 export function restaurar(id: string) {

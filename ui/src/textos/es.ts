@@ -1,5 +1,14 @@
 // Textos de la interfaz en español neutro. Fuente única de cadenas visibles.
 export const textos = {
+  marca: "Penguin Ops",
+  nav: {
+    aria: "Navegación principal",
+    estado: "Estado",
+    liberar: "Liberar espacio",
+    cuarentena: "Cuarentena",
+    analisis: "Análisis IA",
+    proximamente: "Próximamente",
+  },
   errores: {
     plan_no_encontrado: "El plan ya no existe. Vuelve a revisar los elementos.",
     elemento_no_encontrado: "Ese elemento ya no está disponible.",
@@ -8,6 +17,9 @@ export const textos = {
     acceso_denegado: "No tienes permiso para esta acción desde aquí.",
     fuera_de_disco: "El elemento está fuera del disco permitido.",
     no_implementado: "Esta función todavía no está disponible.",
+    proceso_no_encontrado: "Ese proceso ya no existe.",
+    proceso_cambiado: "Ese proceso ya no es el mismo. Vuelve a analizar.",
+    limite_alcanzado: "Ya hay análisis en curso. Espera o cancela uno.",
     desconocido: "Ocurrió un error inesperado.",
     red: "No hay conexión con el panel. Revisa que siga abierto.",
     sesion: "La sesión caducó.",
@@ -24,6 +36,60 @@ export const textos = {
     analizando: "Analizando…",
     ultima_lectura: "Última lectura",
     no_disponible: "No disponible",
+    titular_bien: "Tu equipo ",
+    titular_bien_fuerte: "va bien",
+    titular_pero: "Tu equipo va bien, pero ",
+    atencion_frase: {
+      ram: "la memoria está casi llena",
+      cpu: "el procesador está muy ocupado",
+      disco: "el disco está casi lleno",
+    },
+    equipo: "Equipo principal",
+    so: { linux: "Linux", windows: "Windows", macos: "macOS" },
+    paso: "Paso",
+    paso1: "Elige qué revisar",
+    paso2: "Mira qué lo usa",
+    paso3: "Actúa: qué puedes liberar",
+    de: "de",
+    nucleos: "núcleos",
+    chip_bien: "Bien",
+    chip_atencion: "Atención",
+    chip_viendo: "Viendo",
+    en_vivo: "En vivo",
+    usando: {
+      ram: "Qué está usando tu memoria ahora",
+      cpu: "Qué está usando tu procesador ahora",
+      disco: "Qué está usando tu disco ahora",
+    },
+    sin_procesos: "Sin lista de procesos en esta lectura.",
+    sin_dato_disco: "El informe no detalla qué proceso usa el disco.",
+    ver_mas_procesos: "Ver más procesos",
+    ver_menos_procesos: "Ver menos procesos",
+    reparto: {
+      ram: "Uso de la memoria",
+      cpu: "Uso del procesador",
+      disco: "Uso del disco",
+    },
+    usado: "Usado",
+    libre: "Libre",
+    desglose: "Desglose por categoría",
+    recomendamos: "Te recomendamos",
+    puedes_liberar: "Puedes liberar",
+    elementos: "elementos revisables",
+    libre_ahora: "Libre ahora",
+    libre_despues: "Libre después",
+    ver_recomendaciones: "Ver recomendaciones",
+    nada_que_liberar: "Por ahora no hay nada que liberar.",
+    historial_titulo: "Consumo en el tiempo",
+    lecturas: "lecturas",
+    historial_inicio: "Más antigua",
+    historial_ahora: "Ahora",
+    leyenda_anterior: "Lecturas anteriores",
+    leyenda_actual: "Última lectura",
+    seguro: "Seguro",
+    revisar: "Revisar",
+    sin_elementos: "Nada que liberar",
+    cuarentena_nota: "Nada se borra: puedes restaurar lo que muevas.",
   },
   recomendaciones: {
     titulo: "Recomendaciones",
@@ -50,6 +116,79 @@ export const textos = {
     sin_consecuencias: "Ningún proceso lo está usando.",
     consecuencias_desconocidas: "No se pudo comprobar si algún proceso lo usa.",
     mover_a_cuarentena: "Mover a cuarentena",
+    sistema: {
+      tipo: {
+        memoria_proceso: {
+          titulo: "Proceso con mucha memoria",
+          explicacion:
+            "Un programa ocupa una parte grande de la memoria del equipo.",
+        },
+        cpu_sostenida: {
+          titulo: "Proceso usando mucho el procesador",
+          explicacion:
+            "Un proceso usa más del 80 % de un núcleo en la lectura actual.",
+        },
+        segundo_plano: {
+          titulo: "Programa en segundo plano",
+          explicacion:
+            "Un proceso que no usas en primer plano sigue gastando procesador o memoria.",
+        },
+        proceso_zombi: {
+          titulo: "Proceso zombi",
+          explicacion:
+            "Un proceso terminó, pero su programa padre no lo ha liberado.",
+        },
+        swap_alto: {
+          titulo: "Mucho uso de swap",
+          explicacion:
+            "El equipo usa disco como memoria extra, lo que lo vuelve lento.",
+        },
+        riesgo_oom: {
+          titulo: "Riesgo de quedarse sin memoria",
+          explicacion:
+            "La memoria está tan llena que el sistema podría cerrar programas a la fuerza.",
+        },
+        presion_memoria: {
+          titulo: "Presión de memoria",
+          explicacion: "Los programas esperan memoria libre con frecuencia.",
+        },
+        presion_cpu: {
+          titulo: "Presión de procesador",
+          explicacion:
+            "Los programas esperan turno para usar el procesador con frecuencia.",
+        },
+      },
+      acciones: {
+        renice: "Bajar prioridad",
+        cerrar_proceso: "Cerrar proceso",
+        reiniciar_padre: "Reiniciar programa",
+        activar_zram: "Ver cómo activar zram",
+        solo_informar: "Entendido",
+        mover_a_cuarentena: "Mover a cuarentena",
+      },
+    },
+  },
+  analisis: {
+    titulo: "Análisis con asistente",
+    harness: "Asistente",
+    elegir: "Elige un asistente",
+    sin_disponibles: "No hay asistentes disponibles en este equipo.",
+    analizar: "Analizar",
+    ejecutar_plan: "Ejecutar plan",
+    consentimiento_titulo: "Antes de analizar",
+    consentimiento_aviso:
+      "Se enviarán métricas del equipo y nombres de procesos (sin rutas) al asistente elegido:",
+    aceptar: "Aceptar y analizar",
+    cancelar: "Cancelar",
+    analizando: "Analizando…",
+    listo: "Análisis listo",
+    cancelado: "Análisis cancelado",
+    error: "No se pudo analizar",
+    error_fallback: "Se muestran las recomendaciones por reglas.",
+    propuestas: "Propuestas del asistente",
+    sin_propuestas: "El asistente no propuso acciones.",
+    aprobar_renice: "Aprobar: bajar prioridad",
+    solo_lectura: "Solo informativa",
   },
   aprobacion: {
     titulo: "Confirmar movimiento",
@@ -81,5 +220,15 @@ export const textos = {
   },
   comun: {
     reintentar: "Reintentar",
+  },
+  metrica: {
+    uss_bytes: "Memoria propia",
+    cpu_porcentaje_nucleo: "CPU por núcleo",
+    swap_porcentaje: "Swap usado",
+    ram_porcentaje: "RAM usada",
+    psi_some_avg10: "Presión (10 s)",
+    psi_some_avg60: "Presión (60 s)",
+    psi_full_avg60: "Bloqueo total (60 s)",
+    procesos_zombi: "Procesos zombi",
   },
 } as const;

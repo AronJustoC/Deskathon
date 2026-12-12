@@ -9,6 +9,8 @@ _RIESGO_BASE: dict[TipoItem, NivelRiesgo] = {
     "archivo_grande": "medio",
 }
 
+_NAVEGADORES = ("Chrome", "Chromium", "Brave", "Firefox")
+
 _GIB = 1024**3
 _MIB = 1024**2
 
@@ -38,9 +40,15 @@ def textos(tipo: TipoItem, tamano_bytes: int, nombre: str) -> tuple[str, str]:
     """Devuelve (beneficio_texto, riesgo_texto) en español para el elemento."""
     tam = formatear_tamano(tamano_bytes)
     if tipo == "cache":
+        riesgo_cache = "Las próximas ejecuciones o instalaciones serán más lentas."
+        if "(caché)" in nombre and nombre.startswith(_NAVEGADORES):
+            riesgo_cache = (
+                "las páginas cargarán más lento la primera vez; "
+                "sesiones y contraseñas no se tocan"
+            )
         return (
             f"Libera {tam}; {nombre} vuelve a descargar lo que necesite.",
-            "Las próximas ejecuciones o instalaciones serán más lentas.",
+            riesgo_cache,
         )
     if tipo == "instalador":
         return (

@@ -5,6 +5,7 @@ from pathlib import PurePosixPath, PureWindowsPath
 from typing import Literal
 
 UMBRAL_BYTES = 524_288_000
+UMBRAL_CACHE_BYTES = 104_857_600  # 100 MB
 EXTENSIONES_INSTALADOR = frozenset(
     {".exe", ".msi", ".dmg", ".pkg", ".deb", ".rpm", ".appimage", ".iso"}
 )
@@ -102,6 +103,7 @@ def id_recomendacion(tipo: str, ruta_resuelta: str) -> str:
     return f"rec-{digest}"
 
 
-def supera_umbral(tamano_bytes: int) -> bool:
-    """Indica si el tamaño alcanza el umbral de recomendación."""
-    return tamano_bytes >= UMBRAL_BYTES
+def supera_umbral(tamano_bytes: int, origen: str = "descargas") -> bool:
+    """Indica si el tamaño alcanza el umbral de recomendación según el origen."""
+    umbral = UMBRAL_CACHE_BYTES if origen == "cache" else UMBRAL_BYTES
+    return tamano_bytes >= umbral

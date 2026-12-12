@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import asyncio
 import platform
-from collections.abc import AsyncIterator, Sequence
+import shutil
+import threading
+from collections.abc import AsyncIterator, Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Annotated
 from urllib.parse import urlsplit
@@ -16,10 +18,13 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 
+from companion.application.analisis_jobs import AlmacenJobs
 from companion.application.analizar_sistema import AnalizarSistema, analizar_en_vivo
 from companion.application.cuarentena import ListarCuarentena, RestaurarElemento
 from companion.application.errores import ErrorAplicacion
+from companion.application.harnesses import Fabrica, detectar
 from companion.application.planificar import (
     AplicarPlan,
     ConstruirPlan,
@@ -28,24 +33,32 @@ from companion.application.planificar import (
 from companion.application.ports import (
     Candidato,
     DirectoryScannerPort,
+    OcupacionDiscoPort,
     PathResolverPort,
     ProcessInspectorPort,
+    ProcessPriorityPort,
     QuarantinePort,
     SensorPort,
 )
+from companion.application.renice import ReniceProceso
+from companion.contract.analisis_v1 import AnalisisV1
 from companion.contract.api_v1 import (
     ApplyEntrada,
     ApplySalida,
     CodigoError,
     DetalleError,
     ErrorBody,
+    JobCreado,
+    JobSalida,
     PlanEntrada,
     PlanSalida,
     QuarantineSalida,
+    ReniceEntrada,
+    ReniceSalida,
     RestoreEntrada,
     RestoreSalida,
 )
-from companion.contract.report_v1 import ReportV1, So
+from companion.contract.report_v1 import RecomendacionSistema, ReportV1, So
 
 _SO = {"Linux": So.LINUX, "Windows": So.WINDOWS, "Darwin": So.MACOS}
 _ESTADOS_ERROR = {
@@ -56,6 +69,14 @@ _ESTADOS_ERROR = {
     CodigoError.FUERA_DE_DISCO: 507,
     CodigoError.NO_IMPLEMENTADO: 501,
     CodigoError.ACCION_NO_CONFIRMADA: 400,
+    CodigoError.PROCESO_NO_ENCONTRADO: 404,
+    CodigoError.PROCESO_CAMBIADO: 409,
+    CodigoError.LIMITE_ALCANZADO: 429,
+}
+# Ruta de cuerpo con confirmación -> nombre del campo que debe ser true.
+_CAMPO_CONFIRMACION = {
+    "/api/v1/apply": "confirmar",
+    "/api/v1/renice": "confirmacion",
 }
 
 
@@ -70,6 +91,17 @@ def _so_actual() -> So:
     return so
 
 
+class HarnessSalida(BaseModel):
+    nombre: str
+    disponible: bool
+
+
+class AnalisisEntrada(BaseModel):
+    harness: str
+    # Sin tipo estricto: cualquier valor distinto de true (ausente, "true", 1) da 400, no 422.
+    consentimiento: object = None
+
+
 class ApiError(Exception):
     def __init__(self, codigo: CodigoError, mensaje: str, status: int) -> None:
         self.codigo, self.mensaje, self.status = codigo, mensaje, status
@@ -82,37 +114,58 @@ def crear_app(
     rutas: PathResolverPort | None = None,
     inspector: ProcessInspectorPort | None = None,
     cuarentena: QuarantinePort | None = None,
+    ocupacion: OcupacionDiscoPort | None = None,
     home: str | None = None,
     raices_permitidas: Sequence[str] = (),
     intervalo_stream: float = 2.0,
     dir_ui: Path | None = None,
-    hosts_permitidos: frozenset[str] | None = None,
+    prioridad: ProcessPriorityPort | None = None,
+    registro: Mapping[str, Fabrica] | None = None,
+    which: Callable[[str], str | None] = shutil.which,
+    almacen_jobs: AlmacenJobs | None = None,
+    hosts_permitidos: frozenset[str] = frozenset({"127.0.0.1", "localhost"}),
+    origenes_permitidos: frozenset[str] = frozenset(
+        {"http://127.0.0.1:8765", "http://localhost:8765"}
+    ),
 ) -> FastAPI:
-    app = FastAPI(title="Companion")
+    app = FastAPI(title="Penguin Ops")
+    registro = registro or {}
+    almacen_jobs = almacen_jobs or AlmacenJobs()
     ultimas_recomendaciones: dict[str, Candidato] = {}
+    ultimas_sistema: dict[str, RecomendacionSistema] = {}
     planes_vigentes: dict[str, PlanGuardado] = {}
+    # Una instancia para todos los snapshots: comparte con renice las recomendaciones vigentes.
+    analizador = AnalizarSistema(
+        sensor,
+        escaner,
+        rutas,
+        inspector,
+        cuarentena,
+        home,
+        ultimas_recomendaciones,
+        ultimas_sistema=ultimas_sistema,
+        ocupacion=ocupacion,
+    )
 
-    if hosts_permitidos is not None:
+    origenes = frozenset(o.lower() for o in origenes_permitidos)
 
-        @app.middleware("http")
-        async def _acceso(request: Request, call_next):
-            host = urlsplit(f"//{request.headers.get('host', '')}").hostname
-            origin = request.headers.get("origin")
-            permitido = host in hosts_permitidos and (
-                request.method in {"GET", "HEAD"}
-                or origin is None
-                or urlsplit(origin).hostname in hosts_permitidos
+    @app.middleware("http")
+    async def _acceso(request: Request, call_next):
+        host = urlsplit(f"//{request.headers.get('host', '')}").hostname
+        origin = request.headers.get("origin")
+        permitido = host in hosts_permitidos and (
+            origin is None or origin.lower() in origenes
+        )
+        if permitido:
+            return await call_next(request)
+        body = ErrorBody(
+            error=DetalleError(
+                codigo=CodigoError.ACCESO_DENEGADO,
+                mensaje="Host u Origin no permitido",
+                detalle={},
             )
-            if permitido:
-                return await call_next(request)
-            body = ErrorBody(
-                error=DetalleError(
-                    codigo=CodigoError.ACCESO_DENEGADO,
-                    mensaje="Host u Origin no permitido",
-                    detalle={},
-                )
-            )
-            return JSONResponse(body.model_dump(mode="json", by_alias=True), 403)
+        )
+        return JSONResponse(body.model_dump(mode="json", by_alias=True), 403)
 
     @app.exception_handler(ApiError)
     async def _api_error(_: Request, exc: ApiError) -> JSONResponse:
@@ -135,10 +188,11 @@ def crear_app(
 
     @app.exception_handler(RequestValidationError)
     async def _validacion(request: Request, exc: RequestValidationError):
-        if request.url.path == "/api/v1/apply":
+        campo = _CAMPO_CONFIRMACION.get(request.url.path)
+        if campo is not None:
             errores = exc.errors()
             confirma_invalida = any(
-                error.get("loc", ())[-1:] == ("confirmar",)
+                error.get("loc", ())[-1:] == (campo,)
                 and error.get("type") in {"missing", "literal_error"}
                 for error in errores
             )
@@ -146,7 +200,7 @@ def crear_app(
                 body = ErrorBody(
                     error=DetalleError(
                         codigo=CodigoError.ACCION_NO_CONFIRMADA,
-                        mensaje="Debes confirmar la acción con confirmar=true",
+                        mensaje=f"Debes confirmar la acción con {campo}=true",
                         detalle={},
                     )
                 )
@@ -157,15 +211,7 @@ def crear_app(
 
     @app.get("/api/v1/snapshot", response_model=ReportV1, response_model_by_alias=True)
     def snapshot(so: Annotated[So, Depends(_so_actual)]) -> ReportV1:
-        return AnalizarSistema(
-            sensor,
-            escaner,
-            rutas,
-            inspector,
-            cuarentena,
-            home,
-            ultimas_recomendaciones,
-        ).ejecutar(machine_id, so)
+        return analizador.ejecutar(machine_id, so)
 
     @app.get("/api/v1/stream", response_class=EventSourceResponse)
     async def stream(
@@ -220,6 +266,106 @@ def crear_app(
                 501,
             )
         return RestaurarElemento(cuarentena).ejecutar(entrada.id_cuarentena)
+
+    @app.post("/api/v1/renice", response_model=ReniceSalida)
+    def renice(entrada: ReniceEntrada) -> ReniceSalida:
+        if prioridad is None:
+            raise ApiError(
+                CodigoError.NO_IMPLEMENTADO,
+                "Servicio de prioridad no configurado",
+                501,
+            )
+        return ReniceProceso(ultimas_sistema, prioridad).ejecutar(
+            entrada.id_recomendacion
+        )
+
+    @app.get("/api/v1/harnesses", response_model=list[HarnessSalida])
+    def harnesses() -> list[HarnessSalida]:
+        disponibles = set(detectar(which, registro))
+        return [HarnessSalida(nombre=n, disponible=n in disponibles) for n in registro]
+
+    def _correr_analisis(
+        id_job: str, fabrica: Fabrica, harness: str, snapshot: ReportV1
+    ) -> None:
+        try:
+            respuesta = fabrica().analizar(
+                snapshot, almacen_jobs.evento_cancelacion(id_job)
+            )
+            if respuesta.error:
+                almacen_jobs.terminar(id_job, "error", detalle=respuesta.error)
+                return
+            resultado = AnalisisV1(
+                schema="analisis@1", harness=harness, propuestas=respuesta.propuestas
+            )
+            almacen_jobs.terminar(id_job, "listo", analisis=resultado)
+        except Exception as e:  # noqa: BLE001 - un fallo del hilo no debe tumbar el servidor
+            almacen_jobs.terminar(id_job, "error", detalle=str(e) or type(e).__name__)
+
+    @app.post("/api/v1/analisis", status_code=202, response_model=JobCreado)
+    def analisis(
+        entrada: AnalisisEntrada, so: Annotated[So, Depends(_so_actual)]
+    ) -> JobCreado:
+        if entrada.consentimiento is not True:
+            raise ApiError(
+                CodigoError.ACCION_NO_CONFIRMADA,
+                "Debes dar consentimiento con consentimiento=true",
+                400,
+            )
+        fabrica = registro.get(entrada.harness)
+        if fabrica is None:
+            raise ApiError(
+                CodigoError.ELEMENTO_NO_ENCONTRADO,
+                f"Harness desconocido: {entrada.harness}",
+                404,
+            )
+        snapshot = analizador.ejecutar(machine_id, so)
+        id_job = almacen_jobs.crear()
+        if id_job is None:
+            raise ApiError(
+                CodigoError.LIMITE_ALCANZADO,
+                "Ya hay análisis en curso; espera o cancela uno",
+                429,
+            )
+        threading.Thread(
+            target=_correr_analisis,
+            args=(id_job, fabrica, entrada.harness, snapshot),
+            daemon=True,
+        ).start()
+        return JobCreado(id=id_job, estado="pendiente")
+
+    @app.get(
+        "/api/v1/analisis/{id_job}",
+        response_model=JobSalida,
+        response_model_by_alias=True,
+    )
+    def analisis_estado(id_job: str) -> JobSalida:
+        job = almacen_jobs.obtener(id_job)
+        if job is None:
+            raise ApiError(
+                CodigoError.ELEMENTO_NO_ENCONTRADO,
+                f"Análisis desconocido: {id_job}",
+                404,
+            )
+        return JobSalida(
+            id=job.id, estado=job.estado, analisis=job.analisis, detalle=job.detalle
+        )
+
+    @app.delete(
+        "/api/v1/analisis/{id_job}",
+        response_model=JobSalida,
+        response_model_by_alias=True,
+    )
+    def analisis_cancelar(id_job: str) -> JobSalida:
+        job = almacen_jobs.cancelar(id_job)
+        if job is None:
+            raise ApiError(
+                CodigoError.ELEMENTO_NO_ENCONTRADO,
+                f"Análisis desconocido: {id_job}",
+                404,
+            )
+        return JobSalida(
+            id=job.id, estado=job.estado, analisis=job.analisis, detalle=job.detalle
+        )
 
     @app.get("/api/v1/quarantine", response_model=QuarantineSalida)
     def quarantine() -> QuarantineSalida:

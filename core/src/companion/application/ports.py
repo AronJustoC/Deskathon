@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal, Protocol
+
+from companion.contract.analisis_v1 import PropuestaAgente
+from companion.contract.report_v1 import ReportV1
 
 OrigenCandidato = Literal["cache", "descargas"]
 
@@ -50,6 +54,37 @@ class LecturaProcesos:
     razon: str | None = None
 
 
+@dataclass(frozen=True)
+class DetalleProceso:
+    pid: int
+    nombre: str
+    memoria_bytes: int | None
+    es_uss: bool  # False: memoria_bytes es RSS (fallback), no USS
+    zombi: bool
+    pid_padre: int | None  # solo se informa en zombis
+
+
+@dataclass(frozen=True)
+class LecturaSwap:
+    usado_bytes: int
+    total_bytes: int
+    porcentaje: float
+
+
+@dataclass(frozen=True)
+class LecturaPsi:
+    some_avg10: float | None
+    some_avg60: float | None
+    full_avg10: float | None
+    full_avg60: float | None
+
+
+@dataclass(frozen=True)
+class DispositivoZram:
+    nombre: str
+    tamano_bytes: int
+
+
 class SensorPort(Protocol):
     def cpu(self) -> LecturaCpu: ...
 
@@ -58,6 +93,28 @@ class SensorPort(Protocol):
     def disco(self) -> LecturaDisco: ...
 
     def procesos_top(self, n: int) -> LecturaProcesos: ...
+
+    def procesos_detalle(self) -> list[DetalleProceso]: ...
+
+    def swap(self) -> LecturaSwap | None: ...
+
+    def psi(self) -> dict[str, LecturaPsi] | None: ...
+
+    def zram(self) -> list[DispositivoZram]: ...
+
+
+@dataclass(frozen=True)
+class ResultadoRenice:
+    nice_anterior: int
+    nice_nuevo: int
+
+
+class ProcessPriorityPort(Protocol):
+    """Sube el nice (baja prioridad) de un proceso. Lanza ErrorAplicacion si no puede."""
+
+    def renice(
+        self, pid: int, create_time: datetime | None, nice_nuevo: int
+    ) -> ResultadoRenice: ...
 
 
 @dataclass(frozen=True)
@@ -125,3 +182,27 @@ class QuarantinePort(Protocol):
     def restaurar(self, id_cuarentena: str) -> str: ...
 
     def listar(self) -> list[EntradaCuarentena]: ...
+
+
+@dataclass(frozen=True)
+class RespuestaAgente:
+    propuestas: list[PropuestaAgente]
+    error: str | None = None
+
+
+class AnalisisAgentePort(Protocol):
+    def analizar(
+        self, snapshot: ReportV1, cancelar: threading.Event | None = None
+    ) -> RespuestaAgente: ...
+
+
+@dataclass(frozen=True)
+class CarpetaOcupada:
+    nombre: str
+    bytes: int
+
+
+class OcupacionDiscoPort(Protocol):
+    def top(self, home: str) -> tuple[list[CarpetaOcupada], bool] | None:
+        """Carpetas más grandes del home (mayor a menor) e `incompleto`; None si falla."""
+        ...

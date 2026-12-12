@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, model_validator
 
+from companion.contract.analisis_v1 import AnalisisV1
 from companion.contract.report_v1 import Consecuencias, Riesgo
 
 
@@ -76,7 +77,42 @@ class QuarantineSalida(_Cuerpo):
     bytes_en_cuarentena: int
 
 
+class ReniceEntrada(_Cuerpo):
+    id_recomendacion: str
+    # sin confirmacion=true no valida: la API responde accion_no_confirmada
+    confirmacion: Literal[True]
+
+
+class ReniceSalida(_Cuerpo):
+    id_recomendacion: str
+    pid: int
+    nice_anterior: int
+    nice_nuevo: int
+
+
+# Estados de un job de análisis; el contrato TS se genera desde este Literal.
+EstadoJob = Literal["pendiente", "listo", "error", "cancelado"]
+
+
+class JobCreado(_Cuerpo):
+    """Respuesta 202 de POST /api/v1/analisis."""
+
+    id: str
+    estado: EstadoJob
+
+
+class JobSalida(_Cuerpo):
+    """Respuesta 200 de GET y DELETE /api/v1/analisis/{id}."""
+
+    id: str
+    estado: EstadoJob
+    analisis: AnalisisV1 | None = None
+    detalle: str | None = None
+
+
 class CodigoError(StrEnum):
+    PROCESO_NO_ENCONTRADO = "proceso_no_encontrado"
+    PROCESO_CAMBIADO = "proceso_cambiado"
     PLAN_NO_ENCONTRADO = "plan_no_encontrado"
     ELEMENTO_NO_ENCONTRADO = "elemento_no_encontrado"
     RUTA_PROTEGIDA = "ruta_protegida"
@@ -84,6 +120,7 @@ class CodigoError(StrEnum):
     ACCESO_DENEGADO = "acceso_denegado"
     FUERA_DE_DISCO = "fuera_de_disco"
     NO_IMPLEMENTADO = "no_implementado"
+    LIMITE_ALCANZADO = "limite_alcanzado"
 
 
 class DetalleError(_Cuerpo):

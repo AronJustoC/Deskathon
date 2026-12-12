@@ -1,4 +1,4 @@
-"""Exporta los esquemas JSON de report@1 y api@1.
+"""Exporta los esquemas JSON de report@1, analisis@1 y api@1.
 
 Uso: uv run python -m companion.contract.export [directorio]
 Por defecto escribe en `contracts/` de la raíz del repo.
@@ -12,13 +12,18 @@ from typing import Any
 from pydantic import BaseModel
 from pydantic.json_schema import models_json_schema
 
+from companion.contract.analisis_v1 import AnalisisV1
 from companion.contract.api_v1 import (
     ApplyEntrada,
     ApplySalida,
     ErrorBody,
+    JobCreado,
+    JobSalida,
     PlanEntrada,
     PlanSalida,
     QuarantineSalida,
+    ReniceEntrada,
+    ReniceSalida,
     RestoreEntrada,
     RestoreSalida,
 )
@@ -35,6 +40,10 @@ MODELOS_API: tuple[type[BaseModel], ...] = (
     RestoreEntrada,
     RestoreSalida,
     QuarantineSalida,
+    ReniceEntrada,
+    ReniceSalida,
+    JobCreado,
+    JobSalida,
     ErrorBody,
 )
 
@@ -46,6 +55,10 @@ def _serializar(esquema: dict[str, Any]) -> str:
 
 def esquema_report_v1() -> dict[str, Any]:
     return ReportV1.model_json_schema(by_alias=True)
+
+
+def esquema_analisis_v1() -> dict[str, Any]:
+    return AnalisisV1.model_json_schema(by_alias=True)
 
 
 def esquema_api_v1() -> dict[str, Any]:
@@ -60,6 +73,9 @@ def exportar(directorio: Path) -> None:
     directorio.mkdir(parents=True, exist_ok=True)
     (directorio / "report_v1.schema.json").write_text(
         _serializar(esquema_report_v1()), encoding="utf-8"
+    )
+    (directorio / "analisis_v1.schema.json").write_text(
+        _serializar(esquema_analisis_v1()), encoding="utf-8"
     )
     (directorio / "api_v1.schema.json").write_text(
         _serializar(esquema_api_v1()), encoding="utf-8"

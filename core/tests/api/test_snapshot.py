@@ -49,6 +49,18 @@ class SensorFalso:
         )
     )
 
+    def procesos_detalle(self):
+        return []
+
+    def swap(self):
+        return None
+
+    def psi(self):
+        return None
+
+    def zram(self):
+        return []
+
     def cpu(self) -> LecturaCpu:
         return self.cpu_lectura
 
@@ -63,7 +75,9 @@ class SensorFalso:
 
 
 def _cliente() -> TestClient:
-    return TestClient(crear_app(SensorFalso(), MAQUINA))
+    return TestClient(
+        crear_app(SensorFalso(), MAQUINA), base_url="http://127.0.0.1:8765"
+    )
 
 
 def test_snapshot_responde_200_y_valida_report_v1() -> None:
