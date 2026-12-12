@@ -23,6 +23,11 @@ class PsutilSensor:
         self._lock = threading.Lock()
         self._cpu_primed = False
         self._procs: dict[int, psutil.Process] = {}
+        try:
+            psutil.cpu_percent(interval=None)  # cebado, valor descartado
+            self._cpu_primed = True
+        except (psutil.Error, OSError):
+            pass
 
     def cpu(self) -> LecturaCpu:
         with self._lock:
@@ -65,15 +70,20 @@ class PsutilSensor:
             try:
                 vivos: dict[int, psutil.Process] = {}
                 lecturas: list[LecturaProceso] = []
+                total = 0
                 for p in psutil.process_iter():
-                    # Se reutiliza la instancia para que cpu_percent tenga muestra previa.
-                    p = self._procs.get(p.pid, p)
+                    total += 1
+                    # Se reutiliza la instancia solo si es el mismo proceso (pid + create_time).
+                    cached = self._procs.get(p.pid)
+                    reutiliza = cached is not None and cached == p
+                    if reutiliza:
+                        p = cached
                     vivos[p.pid] = p
                     try:
                         with p.oneshot():
                             nombre = p.name()
                             cpu, r_cpu = None, None
-                            if p.pid not in self._procs:
+                            if not reutiliza:
                                 r_cpu = "sin_muestra_previa"
                                 try:
                                     p.cpu_percent(
@@ -107,6 +117,6 @@ class PsutilSensor:
                         continue
                 self._procs = vivos
                 lecturas.sort(key=lambda x: x.memoria_bytes or 0, reverse=True)
-                return LecturaProcesos(len(lecturas), lecturas[: max(n, 0)])
+                return LecturaProcesos(total, lecturas[: max(n, 0)])
             except (psutil.Error, OSError):
                 return LecturaProcesos(None, None, "no_disponible")
