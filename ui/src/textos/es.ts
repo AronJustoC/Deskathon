@@ -63,10 +63,13 @@ export const textos = {
   cuarentena: {
     titulo: "Cuarentena",
     vacia: "La cuarentena está vacía.",
+    bytes_en_cuarentena: "Tamaño total en cuarentena",
     restaurar: "Restaurar",
+    restaurando: "Restaurando…",
     restaurado: "Restaurado en su ruta original",
     movido_en: "Movido el",
     ruta_original: "Ruta original",
+    tamano: "Tamaño",
   },
   sesion: {
     caducada: "Vuelve a abrir el panel desde la terminal",
