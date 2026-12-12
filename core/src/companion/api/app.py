@@ -7,6 +7,7 @@ import platform
 from collections.abc import AsyncIterator, Sequence
 from pathlib import Path
 from typing import Annotated
+from urllib.parse import urlsplit
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, Request
@@ -85,10 +86,33 @@ def crear_app(
     raices_permitidas: Sequence[str] = (),
     intervalo_stream: float = 2.0,
     dir_ui: Path | None = None,
+    hosts_permitidos: frozenset[str] | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Companion")
     ultimas_recomendaciones: dict[str, Candidato] = {}
     planes_vigentes: dict[str, PlanGuardado] = {}
+
+    if hosts_permitidos is not None:
+
+        @app.middleware("http")
+        async def _acceso(request: Request, call_next):
+            host = urlsplit(f"//{request.headers.get('host', '')}").hostname
+            origin = request.headers.get("origin")
+            permitido = host in hosts_permitidos and (
+                request.method in {"GET", "HEAD"}
+                or origin is None
+                or urlsplit(origin).hostname in hosts_permitidos
+            )
+            if permitido:
+                return await call_next(request)
+            body = ErrorBody(
+                error=DetalleError(
+                    codigo=CodigoError.ACCESO_DENEGADO,
+                    mensaje="Host u Origin no permitido",
+                    detalle={},
+                )
+            )
+            return JSONResponse(body.model_dump(mode="json", by_alias=True), 403)
 
     @app.exception_handler(ApiError)
     async def _api_error(_: Request, exc: ApiError) -> JSONResponse:
