@@ -174,7 +174,15 @@ async function pedir(
     throw new ErrorRed();
   }
   if (r.status === 401) throw new ErrorApi("sesion", 401);
-  if (!r.ok) throw new ErrorApi("desconocido", r.status);
+  if (!r.ok) {
+    // La API responde {error:{codigo,mensaje,detalle}}; se muestra el mensaje real.
+    const cuerpo = (await r.json().catch(() => null)) as {
+      error?: { mensaje?: unknown };
+    } | null;
+    const mensaje = cuerpo?.error?.mensaje;
+    if (typeof mensaje === "string" && mensaje) throw new ErrorAgente(mensaje);
+    throw new ErrorApi("desconocido", r.status);
+  }
   return r.json().catch(() => null);
 }
 

@@ -147,6 +147,30 @@ describe("Análisis con harness", () => {
     expect(sessionStorage.getItem("analisis.consentimiento.claude")).toBe("1");
   });
 
+  it.each([
+    [404, "harness_desconocido", "Harness desconocido: claude"],
+    [400, "consentimiento_ausente", "Falta el consentimiento del usuario"],
+  ])(
+    "POST %i muestra el mensaje real del servidor",
+    async (status, codigo, mensaje) => {
+      fetchMock.mockImplementation(async (url, init) => {
+        if (url === "/api/v1/harnesses")
+          return json([{ nombre: "claude", disponible: true }]);
+        if (url === "/api/v1/analisis" && init?.method === "POST")
+          return json({ error: { codigo, mensaje, detalle: {} } }, status);
+        throw new Error(`fetch inesperado: ${String(url)}`);
+      });
+      sessionStorage.setItem("analisis.consentimiento.claude", "1");
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      montar();
+      await elegirYAnalizar(user);
+      expect(await screen.findByText(new RegExp(mensaje))).toBeVisible();
+      expect(
+        screen.queryByText(new RegExp(textos.errores.desconocido)),
+      ).toBeNull();
+    },
+  );
+
   it("propuestas en orden, descarta acciones fuera del enum y aprobar dispara renice", async () => {
     const listo = (analisis: unknown) => ({
       id: "j1",
