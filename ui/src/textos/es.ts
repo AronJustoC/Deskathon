@@ -32,10 +32,13 @@ export const textos = {
     ocultar_detalle: "Ocultar detalle",
     ruta: "Ruta",
     tamano: "Tamaño",
+    tipo_etiqueta: "Tipo",
     tipo: {
       descarga: "Descarga",
       cache: "Caché",
       temporal: "Temporal",
+      instalador: "Instalador",
+      archivo_grande: "Archivo grande",
     },
     riesgo: {
       bajo: "Riesgo bajo",
