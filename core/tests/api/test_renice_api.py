@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from datetime import UTC, datetime
 from uuid import UUID
 
@@ -16,6 +17,7 @@ from companion.application.ports import (
     LecturaProceso,
     LecturaProcesos,
     LecturaRam,
+    RespuestaAgente,
     ResultadoRenice,
 )
 from companion.contract.api_v1 import CodigoError, ErrorBody, ReniceSalida
@@ -151,3 +153,37 @@ def test_sin_servicio_configurado_da_501():
         "/api/v1/renice", json={"id_recomendacion": "x", "confirmacion": True}
     )
     assert r.status_code == 501
+
+
+def test_renice_acepta_id_del_snapshot_tomado_por_analisis():
+    # Sin GET /snapshot previo: el id solo existe en el snapshot del análisis.
+    vistos: list[ReportV1] = []
+    hecho = threading.Event()
+
+    class Agente:
+        def analizar(self, snapshot: ReportV1) -> RespuestaAgente:
+            vistos.append(snapshot)
+            hecho.set()
+            return RespuestaAgente(propuestas=[])
+
+    cliente = TestClient(
+        crear_app(
+            SensorCpu(),
+            MAQUINA,
+            prioridad=PrioridadFalsa(),  # type: ignore[arg-type]
+            registro={"falso": Agente},
+        )
+    )
+    r = cliente.post(
+        "/api/v1/analisis", json={"harness": "falso", "consentimiento": True}
+    )
+    assert r.status_code == 202
+    assert hecho.wait(timeout=5)
+    assert vistos[0].recomendaciones_sistema
+    rec_id = vistos[0].recomendaciones_sistema[0].id
+
+    r = cliente.post(
+        "/api/v1/renice", json={"id_recomendacion": rec_id, "confirmacion": True}
+    )
+
+    assert r.status_code == 200
