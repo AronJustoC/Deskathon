@@ -263,7 +263,7 @@ export function Recomendaciones({
       m.includes(id) ? m.filter((x) => x !== id) : [...m, id],
     );
 
-  // Aprobación de una propuesta del agente: reutiliza renice y cuarentena.
+  // Aprobación de una propuesta del agente: reutiliza el flujo de renice.
   const aprobacion = (p: PropuestaAgente) => {
     if (
       p.accion === "renice" &&
@@ -272,20 +272,7 @@ export function Recomendaciones({
       return (
         <AccionRenice id={p.recomendacion_id} etiqueta={ta.aprobar_renice} />
       );
-    if (
-      p.accion !== "solo_informar" &&
-      recomendaciones.some((r) => r.id === p.recomendacion_id)
-    )
-      return (
-        <Button
-          variant="ghost"
-          size="sm"
-          className={BOTON_SECUNDARIO}
-          onClick={() => onMover([p.recomendacion_id])}
-        >
-          {ta.aprobar_cuarentena}
-        </Button>
-      );
+    // Sin acción de cuarentena en el enum del agente: solo se aprueba renice.
     return null;
   };
 

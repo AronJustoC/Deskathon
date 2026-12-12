@@ -184,7 +184,6 @@ export const textos = {
     propuestas: "Propuestas del asistente",
     sin_propuestas: "El asistente no propuso acciones.",
     aprobar_renice: "Aprobar: bajar prioridad",
-    aprobar_cuarentena: "Aprobar: mover a cuarentena",
     solo_lectura: "Solo informativa",
   },
   aprobacion: {
