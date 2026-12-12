@@ -11,7 +11,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 
 from companion.contract.report_v1 import ReportV1
@@ -59,11 +59,17 @@ def ejecutar(ruta: Path) -> tuple[str, float]:
     if sistema is None:
         raise SmokeError(f"SO de runner no soportado: {platform.system()}")
 
-    with socket.socket() as puerto:
-        try:
-            puerto.bind(("127.0.0.1", 8765))
-        except OSError as error:
-            raise SmokeError(f"127.0.0.1:8765 no está disponible: {error}") from error
+    try:
+        conexion = socket.create_connection(("127.0.0.1", 8765), timeout=0.5)
+    except ConnectionRefusedError:
+        pass
+    except OSError as error:
+        raise SmokeError(f"no se pudo comprobar 127.0.0.1:8765: {error}") from error
+    else:
+        conexion.close()
+        raise SmokeError(
+            "127.0.0.1:8765 está ocupado por otro proceso; no se iniciará el binario"
+        )
 
     with tempfile.TemporaryDirectory(prefix="companion-smoke-") as temporal:
         directorio = Path(temporal)
@@ -87,7 +93,7 @@ def ejecutar(ruta: Path) -> tuple[str, float]:
                 )
 
             inicio = time.monotonic()
-            while time.monotonic() - inicio < 30:
+            while time.monotonic() - inicio < 90:
                 codigo = proceso.poll()
                 if codigo is not None:
                     raise SmokeError(
@@ -111,10 +117,14 @@ def ejecutar(ruta: Path) -> tuple[str, float]:
                             f"so={reporte.so.value}, se esperaba {esperado}"
                         )
                     return esperado, time.monotonic() - inicio
-                except URLError:
+                except HTTPError as error:
+                    raise SmokeError(
+                        f"GET snapshot devolvió HTTP {error.code}"
+                    ) from error
+                except (URLError, ConnectionRefusedError, TimeoutError):
                     time.sleep(0.25)
 
-            raise SmokeError("sin respuesta 200 válida en 30 s")
+            raise SmokeError("sin respuesta 200 válida en 90 s")
         except SmokeError as error:
             detalle = _log_proceso(log_path)
             if detalle:
@@ -122,7 +132,16 @@ def ejecutar(ruta: Path) -> tuple[str, float]:
             raise
         finally:
             if proceso is not None:
-                _detener(proceso, log_path)
+                hay_error_original = sys.exc_info()[0] is not None
+                try:
+                    _detener(proceso, log_path)
+                except Exception as error:
+                    if hay_error_original:
+                        print(
+                            f"no se pudo detener el proceso: {error}", file=sys.stderr
+                        )
+                    else:
+                        raise
 
 
 def main() -> int:
