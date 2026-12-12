@@ -63,7 +63,7 @@ export const textos = {
     resultados: "Resultados",
     ok: "Movido a cuarentena",
     error: "No se pudo mover",
-    antes_despues: "Espacio liberado",
+    antes_despues: "En cuarentena",
   },
   cuarentena: {
     titulo: "Cuarentena",
