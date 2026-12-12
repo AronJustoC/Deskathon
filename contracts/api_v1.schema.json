@@ -45,6 +45,7 @@
     "CodigoError": {
       "enum": [
         "plan_no_encontrado",
+        "elemento_no_encontrado",
         "ruta_protegida",
         "accion_no_confirmada",
         "acceso_denegado",
