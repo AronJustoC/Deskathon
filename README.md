@@ -7,7 +7,7 @@ Hackathon: [Deskathon](https://deskathon.deska.dev/), tema "Agentes para todos".
 | Entregable | Enlace |
 |---|---|
 | Repo (público, en `main`) | https://github.com/AronJustoC/PenguinOps |
-| Video (2 min o menos, sin login) | _(pendiente: aún no grabado)_ |
+| Video (2 min o menos, sin login) | https://youtu.be/GY6SsjE2Gbo |
 | Enlace para probarlo | _(pendiente: no hay URL pública; se prueba en local, ver abajo)_ |
 | Panel de Deska (+10) | _(pendiente: aún no hay `panel.json`)_ |
 
