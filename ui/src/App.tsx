@@ -7,6 +7,7 @@ import {
   obtenerSnapshot,
 } from "@/api/cliente";
 import { useStream } from "@/api/useStream";
+import { Logo } from "@/componentes/Logo";
 import type { ApplySalida, QuarantineSalida } from "@/contrato/api_v1";
 import type { ReportV1 } from "@/contrato/report_v1";
 import { formatoBytes } from "@/formato";
@@ -15,6 +16,9 @@ import { Cuarentena } from "@/zonas/Cuarentena";
 import { Dashboard } from "@/zonas/Dashboard";
 import { DialogoAprobacion } from "@/zonas/DialogoAprobacion";
 import { Recomendaciones } from "@/zonas/Recomendaciones";
+
+const PANEL =
+  "rounded-3xl border border-white/60 bg-white/90 p-6 shadow-[0_12px_32px_rgb(0_0_0/0.08)]";
 
 export default function App() {
   const [informe, setInforme] = useState<ReportV1 | null>(null);
@@ -108,6 +112,10 @@ export default function App() {
     return (
       <main className="mx-auto flex min-h-screen max-w-3xl items-center justify-center p-8">
         <section className="space-y-2 text-center" role="alert">
+          <p className="flex items-center justify-center gap-2 text-[17px] font-semibold">
+            <Logo />
+            {textos.marca}
+          </p>
           <h1 className="text-2xl font-semibold">{textos.errores.sesion}</h1>
           <p>{textos.sesion.caducada}</p>
         </section>
@@ -116,10 +124,54 @@ export default function App() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl space-y-8 p-6 md:p-8">
+    <main className="mx-auto max-w-[1280px] space-y-8 px-6 py-5 text-[#111827]">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight">Deskathon</h1>
-        <p className="text-muted-foreground">Panel del companion</p>
+        <nav
+          aria-label={textos.nav.aria}
+          className="flex items-center justify-between gap-4 rounded-full border border-white/60 bg-white py-2 pr-3 pl-5 shadow-[0_12px_32px_rgb(0_0_0/0.08)]"
+        >
+          <div className="flex items-center gap-2">
+            <Logo />
+            <h1 className="text-[17px] font-semibold">{textos.marca}</h1>
+          </div>
+          <ul className="hidden items-center gap-1 text-[15px] md:flex">
+            <li>
+              <a
+                href="#estado"
+                aria-current="page"
+                className="inline-flex h-11 items-center rounded-full bg-[#111827] px-5 font-medium text-white"
+              >
+                {textos.nav.estado}
+              </a>
+            </li>
+            <li>
+              <a
+                href="#recomendaciones"
+                className="inline-flex h-11 items-center rounded-full px-5 font-medium text-[#4B5563] hover:bg-[#F5F5F5]"
+              >
+                {textos.nav.liberar}
+              </a>
+            </li>
+            <li>
+              <a
+                href="#cuarentena"
+                className="inline-flex h-11 items-center rounded-full px-5 font-medium text-[#4B5563] hover:bg-[#F5F5F5]"
+              >
+                {textos.nav.cuarentena}
+              </a>
+            </li>
+            <li>
+              <span
+                aria-disabled="true"
+                title={textos.nav.proximamente}
+                className="inline-flex h-11 items-center rounded-full px-5 font-medium text-[#4B5563] opacity-50"
+              >
+                {textos.nav.analisis}
+              </span>
+            </li>
+          </ul>
+          <span aria-hidden="true" className="w-8 md:w-0" />
+        </nav>
       </header>
 
       {error && (
@@ -148,6 +200,7 @@ export default function App() {
             historial={historial}
             onAnalizar={() => void analizar()}
             analizando={analizando}
+            enVivo={vivo !== null}
           />
 
           {cambioCuarentena && (
@@ -156,16 +209,20 @@ export default function App() {
             </p>
           )}
 
-          <Recomendaciones
-            recomendaciones={informe.recomendaciones ?? []}
-            noDisponible={informe.no_disponible}
-            onMover={abrirAprobacion}
-          />
+          <div id="recomendaciones" className={PANEL}>
+            <Recomendaciones
+              recomendaciones={informe.recomendaciones ?? []}
+              noDisponible={informe.no_disponible}
+              onMover={abrirAprobacion}
+            />
+          </div>
 
-          <Cuarentena
-            datos={cuarentena}
-            onRestaurado={() => void actualizarTrasCambio()}
-          />
+          <div id="cuarentena" className={PANEL}>
+            <Cuarentena
+              datos={cuarentena}
+              onRestaurado={() => void actualizarTrasCambio()}
+            />
+          </div>
         </>
       )}
 

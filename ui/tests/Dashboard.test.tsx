@@ -1,7 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Sparkline } from "../src/componentes/Sparkline";
 import { ReportV1 } from "../src/contrato/report_v1";
 import { textos } from "../src/textos/es";
 import { Dashboard } from "../src/zonas/Dashboard";
@@ -9,9 +8,6 @@ import fixture from "./fixtures/report.json";
 
 const informe = ReportV1.parse(fixture);
 afterEach(cleanup);
-
-const puntos = (el: Element) =>
-  (el.getAttribute("points") ?? "").split(" ").filter(Boolean).length;
 
 describe("Dashboard", () => {
   it("muestra el % de CPU, un proceso y la hora de la lectura", () => {
@@ -49,7 +45,7 @@ describe("Dashboard", () => {
     ).toBeDisabled();
   });
 
-  it("dibuja un sparkline de CPU con una lectura por informe del historial", () => {
+  it("dibuja el histograma con una lectura por informe del historial", () => {
     render(
       <Dashboard
         informe={informe}
@@ -57,24 +53,17 @@ describe("Dashboard", () => {
         onAnalizar={() => {}}
       />,
     );
-    const svg = screen.getByRole("img", { name: textos.dashboard.cpu });
-    const polyline = svg.querySelector("polyline");
-    expect(polyline && puntos(polyline)).toBe(4);
-  });
-});
-
-describe("Sparkline", () => {
-  it("dibuja un polyline con N puntos para N lecturas", () => {
-    const { container } = render(<Sparkline valores={[10, 20, 30, 40, 50]} />);
-    const polyline = container.querySelector("polyline");
-    expect(polyline && puntos(polyline)).toBe(5);
+    expect(
+      screen.getByRole("img", {
+        name: new RegExp(`4 ${textos.dashboard.lecturas}`),
+      }),
+    ).toBeInTheDocument();
   });
 
-  it("recorta a las últimas 60 lecturas", () => {
-    const { container } = render(
-      <Sparkline valores={Array.from({ length: 100 }, (_, i) => i)} />,
-    );
-    const polyline = container.querySelector("polyline");
-    expect(polyline && puntos(polyline)).toBe(60);
+  it("cambiar de recurso con los radios actualiza la lista de procesos", async () => {
+    render(<Dashboard informe={informe} onAnalizar={() => {}} />);
+    await userEvent.click(screen.getByRole("radio", { name: /Procesador/ }));
+    expect(screen.getByText(textos.dashboard.usando.cpu)).toBeInTheDocument();
+    expect(screen.getByText("12.4%")).toBeInTheDocument();
   });
 });
