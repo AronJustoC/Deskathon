@@ -5,6 +5,7 @@ from __future__ import annotations
 import errno
 import json
 import os
+import platform
 import shutil
 import tempfile
 import threading
@@ -15,6 +16,24 @@ from uuid import uuid4
 from companion.application.errores import ErrorAplicacion
 from companion.application.ports import EntradaCuarentena
 from companion.contract.api_v1 import CodigoError
+
+
+def raiz_cuarentena_por_defecto(
+    home: Path | None = None, sistema: str | None = None
+) -> Path:
+    home = home or Path.home()
+    sistema = sistema or platform.system()
+    if sistema == "Linux":
+        return Path(os.environ.get("XDG_DATA_HOME", home / ".local/share")) / (
+            "companion/cuarentena"
+        )
+    if sistema == "Windows":
+        return Path(os.environ.get("LOCALAPPDATA", home / "AppData/Local")) / (
+            "companion/cuarentena"
+        )
+    if sistema == "Darwin":
+        return home / "Library/Application Support/companion/cuarentena"
+    return home / ".local/share/companion/cuarentena"
 
 
 class FsQuarantine:
