@@ -1,96 +1,166 @@
-# Deskathon
+# PenguinOps de recursos
 
-## Pilar: Agentes para todos
+**Agentes para todos.** PenguinOps revisa cómo está tu computadora, explica qué ocupa espacio y propone qué liberar. Un asistente de IA (opcional, con tu permiso) analiza un resumen del equipo; tú apruebas cada acción y el núcleo la ejecuta de forma reversible. Nunca borra nada.
 
-> Construye en tres días un producto que una persona común pueda usar, donde uno o varios agentes de IA hagan un trabajo completo por ella, no solo que le respondan.
+Hackathon: [Deskathon](https://deskathon.deska.dev/), tema "Agentes para todos". Equipo: _(completar)_.
 
-No queremos otro chat: alguien pide algo y recibe el resultado terminado. Detalle, criterios y candidatos en [docs/reglas-concurso/pilar-agentes-para-todos.md](docs/reglas-concurso/pilar-agentes-para-todos.md).
-
----
-
-Hackathon de tres días organizado por [deska](https://deska.dev). Temática: **"Agentes para todos"**. Los equipos construyen un proyecto y lo entregan para que el jurado lo revise.
-
-- **Fechas:** del 10 al 12 de diciembre de 2026 (hora de México, UTC−6).
-- **Sede presencial:** UNIAT, Chimalhuacán 20, Ciudad del Sol, Zapopan, Jalisco (cerca de Plaza del Sol, Guadalajara).
-- **En línea:** stream en el mismo horario; compiten igual que los presenciales.
-- **Web oficial:** https://deskathon.deska.dev/
-
-## Cronograma
-
-| Momento | Fecha y hora |
+| Entregable | Enlace |
 |---|---|
-| Arranque | Jueves 10 de diciembre, 1:00 p.m. |
-| Cierre de registro | Jueves 10 de diciembre, 6:00 p.m. (ver nota) |
-| Cierre de entregas | Sábado 12 de diciembre, 12:00 p.m. |
-| Premiación | Sábado 12 de diciembre, 2:00 p.m. |
+| Repo (público, en `main`) | https://github.com/AronJustoC/PenguinOps |
+| Video (2 min o menos, sin login) | _(pendiente: aún no grabado)_ |
+| Enlace para probarlo | _(pendiente: no hay URL pública; se prueba en local, ver abajo)_ |
+| Panel de Deska (+10) | _(pendiente: aún no hay `panel.json`)_ |
 
-Horario de sede: jueves y viernes de 1:00 a 6:00 p.m.; sábado desde las 11:00 a.m. hasta terminar la premiación. La agenda completa está en https://deskathon.deska.dev/agenda.
+## Qué problema resuelve
 
-> **Nota:** la home indica que el registro cierra a la 1:00 p.m. y la FAQ indica las 6:00 p.m. Confirmar con los organizadores.
+Una computadora llena se vuelve lenta, y la mayoría no sabe qué borrar ni se atreve. Las herramientas actuales muestran números o comandos. PenguinOps hace el trabajo completo:
 
-## Cómo participar
+1. **Analiza** CPU, RAM, disco y procesos, y las cachés, instaladores y archivos grandes que se pueden liberar.
+2. **Propone** acciones con evidencia: ruta exacta, tamaño y motivo.
+3. **Ejecuta** solo lo que apruebas: mueve a cuarentena y anota un registro.
+4. **Restaura** cualquier elemento con `companion restore <id>` si cambias de opinión.
 
-1. Regístrate en https://deskathon.deska.dev/registro (presencial o en línea).
-2. Forma o únete a un equipo de **1 a 4 personas**. También se puede participar solo. Los equipos pueden ser mixtos (presenciales y en línea).
-3. Construye con cualquier herramienta.
-4. Antes del **sábado 12 a las 12:00 p.m.** sube:
-   - Repositorio.
-   - Video de **hasta 2 minutos**.
-   - Descripción del proyecto.
+Para quién: personas que no programan. La interfaz usa botones y lenguaje normal; no hace falta escribir comandos para usarla.
 
-Nadie presenta en vivo. No es obligatorio estar los tres días: lo que cuenta es la entrega antes del cierre.
+## Resultado de punta a punta
 
-## Normas
+> Analizar → revisar propuestas → aprobar → mover a cuarentena con registro → restaurar.
 
-- El equipo de Deska puede participar, pero no gana premios.
-- Programar con Deska no da puntos extra por sí mismo.
-- Integrar el proyecto a Deska como community panel da **hasta 10 puntos extra** (ver criterios). El README debe explicar cómo instalarlo.
-- Las calificaciones del jurado no se publican.
-- Cada persona elige sede o en línea en su perfil y puede cambiarlo después desde "Mi perfil". Los equipos se pueden editar desde "Mi equipo".
+Cifra medida (espacio liberado antes y después de aplicar): _(pendiente: se mide al grabar el video)_.
 
-## Criterios de evaluación
+## Qué hacen los agentes
 
-Cada entrega recibe hasta 100 puntos, más hasta 10 extra.
+Hay dos capas de decisión, y ambas pasan por el núcleo local:
 
-| Criterio | Puntos |
+- **Lectura (sensores):** mide CPU, RAM, disco y procesos con `psutil`. No cambia nada.
+- **Clasificador por reglas (siempre activo):** agrupa cachés, instaladores (`.deb`, `.rpm`, `.AppImage`, `.iso`, `.msi`, `.exe`…) y archivos grandes según reglas de riesgo. Funciona sin IA.
+- **Asistente de IA (opcional):** la persona elige un harness instalado en su equipo (`claude`, `codex`, `gemini` o `agy`). El núcleo lo ejecuta por su CLI en modo no interactivo (para Claude: `claude -p --output-format stream-json --verbose`). Recibe solo métricas, nombres de procesos e ids: las rutas de usuario se sustituyen por `[ruta]` antes de enviarse. Su respuesta se valida contra el contrato `analisis@1`; una propuesta que no corresponde a un id real del snapshot se descarta. Si el asistente falla, la UI muestra las recomendaciones por reglas.
+- **Acción:** el núcleo mueve a cuarentena solo lo aprobado. Nada se borra.
+
+Antes del primer análisis con asistente, la UI pide consentimiento y explica qué se envía.
+
+## Seguridad y control
+
+- **Sin borrado:** lo aprobado va a la cuarentena (`~/.local/share/companion/cuarentena` en Linux, `~/Library/Application Support/companion/cuarentena` en macOS; respeta `XDG_DATA_HOME`). Cada elemento tiene un registro y se restaura con `companion restore <id>`.
+- **Aprobación obligatoria:** nada se mueve sin que lo apruebes.
+- **Solo local:** la API escucha en `127.0.0.1:8765`.
+- **Entorno mínimo para el asistente:** el CLI recibe solo `PATH`, `HOME`, `LANG`, variables de configuración y las claves de API necesarias; el resto del entorno no pasa.
+
+## Instalación de la demo
+
+Requisitos:
+
+- Python 3.12 o superior y [uv](https://docs.astral.sh/uv/).
+- [Bun](https://bun.sh) para compilar la interfaz.
+- Opcional, para el análisis con asistente: al menos uno de `claude`, `codex`, `gemini` o `agy` instalado y con sesión iniciada. Sin ninguno, la app funciona con reglas.
+
+Pasos (Linux o macOS):
+
+```bash
+git clone https://github.com/AronJustoC/PenguinOps.git
+cd PenguinOps
+
+# 1. Compilar la interfaz (el núcleo sirve ui/dist/)
+cd ui
+bun install
+bun run build
+cd ..
+
+# 2. Instalar el núcleo
+cd core
+uv sync --locked
+
+# 3. Arrancar y abrir el navegador en http://127.0.0.1:8765
+uv run penguin
+```
+
+`uv run penguin` arranca el núcleo y abre el navegador. Alternativa sin abrirlo: `uv run python -m companion.api`.
+
+Comandos útiles del núcleo:
+
+```bash
+uv run companion quarantine        # lista lo que hay en cuarentena
+uv run companion restore <id>      # restaura un elemento
+```
+
+Desarrollo de la interfaz con recarga en caliente: en `ui/`, `bun run dev` (puerto 5173). Necesita el núcleo corriendo en 8765.
+
+Pruebas (lo que corre el CI):
+
+```bash
+cd core && uv run ruff check && uv run pytest tests/contract
+cd ui && bun run test && bunx tsc -b
+```
+
+Si el dashboard muestra "La versión del panel no es compatible", el núcleo no está corriendo o sirve un `ui/dist/` distinto: vuelve a ejecutar `bun run build` y arranca el núcleo.
+
+## Video (plan, aún no grabado)
+
+| Tiempo | Contenido |
 |---|---|
-| Resultado de punta a punta | 30 |
-| Los agentes hacen el trabajo | 25 |
-| Para el consumidor | 20 |
-| Originalidad | 15 |
-| Video y descripción | 10 |
-| **Extra:** integrado a Deska | +10 (hasta 7 como community panel y 3 si otros agentes pueden usar sus acciones) |
+| 0:00 | Para quién y qué problema |
+| 0:10 | Flujo en vivo en `127.0.0.1` (hasta que haya URL pública) |
+| 1:10 | Reglas + asistente de IA con consentimiento; validación de su respuesta |
+| 1:35 | Un número medido: GB antes y después de aplicar _(pendiente)_ |
+| 1:50 | Repo y URL en pantalla |
 
-Fuente: https://deskathon.deska.dev/premios
+## Instalar como panel de Deska
 
-## Premios
+_Pendiente: aún no hay `panel.json`. Se documenta cuando el panel esté integrado (criterio extra de +10)._
 
-Más de **US$1,000** en total. Es un solo premio por equipo, sin importar el número de integrantes.
+## Arquitectura
 
-| Lugar | Efectivo | Tokens (cheapllm) |
+![Arquitectura de PenguinOps: la persona aprueba en la UI, el núcleo local mide, clasifica, consulta opcionalmente al asistente y mueve a cuarentena solo lo aprobado](docs/img/arquitectura-penguinops.svg)
+
+Diagrama generado con Archify. Verificado con comprobaciones automáticas; no revisado visualmente.
+
+Versión en Mermaid:
+
+```mermaid
+flowchart LR
+    P([Persona<br/>aprueba cada acción]) --> UI
+    subgraph Maquina[Núcleo por máquina · 127.0.0.1]
+        UI[UI del navegador<br/>React + Vite] -->|API HTTP + SSE| N[Núcleo<br/>Python FastAPI]
+        N --> S[Sensores psutil]
+        N --> A[Clasificador por reglas]
+        N --> L[Asistente vía CLI<br/>claude · codex · gemini · agy]
+        N --> C[(Cuarentena<br/>nunca se borra)]
+    end
+    N -. fase 2 .-> R[Núcleo remoto<br/>mismo contrato]
+```
+
+Decisiones que sostienen el diseño (en `docs/adr/`): [ADR 0004](docs/adr/0004-agente-recursos.md) (recomienda y actúa solo con aprobación), [ADR 0005](docs/adr/0005-penguinops-local-remoto.md) (local primero), [ADR 0006](docs/adr/0006-stack-frontend-escalable.md) y [ADR 0007](docs/adr/0007-arquitectura-tipo-t3.md) (frontend).
+
+Capas del núcleo: `domain` no importa nada externo; `application` usa `ports`; `adapters` implementan los puertos; `api` (FastAPI) llama a `application`.
+
+## Qué hay en el repo
+
+| Carpeta | Contenido |
+|---|---|
+| `core/` | Núcleo Python FastAPI, CLI `companion` y lanzador `penguin` |
+| `ui/` | Dashboard React + Vite + Tailwind |
+| `docs/` | Reglas del concurso, arquitectura, ADR |
+| `.github/workflows/` | CI: contrato, pruebas y binarios para Linux, Windows y macOS |
+
+## Criterios del concurso
+
+| Criterio | Pts | Cómo lo cubrimos |
 |---|---|---|
-| 1.º | US$300 | US$200 |
-| 2.º | US$150 | US$150 |
-| 3.º | US$100 | US$100 |
+| Resultado de punta a punta | 30 | Flujo completo en el video, con una cifra medida _(pendiente)_ |
+| Los agentes hacen el trabajo | 25 | Asistente de IA que propone; el núcleo ejecuta acciones reales y reversibles con aprobación |
+| Para el consumidor | 20 | Botones y lenguaje normal; el asistente es opcional |
+| Originalidad | 15 | Asistente que propone, validación de su salida y ejecución solo con aprobación; no es un chat ni un limpiador que borra |
+| Video y descripción | 10 | Qué es, para quién, cómo funciona |
+| Extra: integrado a Deska | +10 | Pendiente |
 
-Cada equipo ganador además recibe **Deska Teams por 6 meses** y **mentoría con Pasho por dos meses** después del evento.
+## Descripción (5 partes, para el formulario de entrega)
 
-## Pláticas
+1. **Qué resuelve:** Una computadora llena se vuelve lenta y la mayoría no sabe qué borrar. PenguinOps revisa la máquina, explica qué ocupa espacio y propone liberar lo seguro, sin borrar nada.
+2. **Para quién:** Personas que no programan. Se abre en el navegador, se pulsa Analizar y se lee un resumen con botones. Cada propuesta muestra la ruta exacta, el tamaño y el motivo.
+3. **Cómo se usa:** 1) Analizar. 2) Revisar las propuestas con su evidencia. 3) Aprobar las que quieras. 4) PenguinOps las mueve a cuarentena y anota un registro. 5) Si cambias de opinión, restauras el elemento.
+4. **Qué hacen los agentes:** Un agente de lectura mide el equipo. Un clasificador por reglas agrupa lo liberable. Un asistente de IA opcional, con tu consentimiento, propone acciones a partir de métricas sin rutas; sus propuestas se validan y el núcleo solo mueve lo que apruebas.
+5. **Qué lo hace distinto:** No es un chat ni un limpiador que borra. La IA propone, pero no actúa sin permiso, y todo es reversible. Repo público con historial desde el primer día.
 
-- **Pasho** (organizador): jueves 2:00 p.m. "Todo lo que necesitas saber para trabajar con IA"; viernes 2:00 p.m. "Cómo usar varios agentes a la vez"; viernes 5:00 p.m. "Cómo hacer deploy de tu proyecto".
-- **Markos Aguilar** (organizador): jueves, UI y UX para apps hechas con IA.
-- **UNIAT**: una el jueves y otra el viernes.
-- **Howdy** (patrocinador): jueves.
-- **Zeyry Miranda**: viernes.
+## Equipo
 
-Detalle en https://deskathon.deska.dev/platicas. Stream en el canal de YouTube https://youtube.com/@pashoai.
-
-## Ponente: Pasho
-
-Ingeniero de software con más de 13 años construyendo software; organiza el Deskathon. Perfil y enlaces: https://deskathon.deska.dev/ponentes/pasho
-
-## Enlaces
-
-- Home: https://deskathon.deska.dev/
-- Preguntas frecuentes: https://deskathon.deska.dev/preguntas
-- Premios y bases: https://deskathon.deska.dev/premios
+_(completar nombres y sede)_
