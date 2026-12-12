@@ -99,6 +99,28 @@ def test_restaurar_id_desconocido_lanza_error_de_elemento_no_encontrado(
     assert exc_info.value.codigo == CodigoError.ELEMENTO_NO_ENCONTRADO
 
 
+def test_restaurar_rechaza_ruta_fuera_de_la_raiz(tmp_path: Path) -> None:
+    import json
+
+    raiz = tmp_path / "q"
+    original = tmp_path / "doc.txt"
+    original.write_bytes(b"x")
+    adapter = FsQuarantine(raiz)
+    entrada = adapter.mover(str(original), adapter.destino("p", "r"))
+    fuera = tmp_path / "fuera.txt"
+    fuera.write_bytes(b"y")
+    registro = raiz / "registro.json"
+    datos = json.loads(registro.read_text())
+    datos[0]["ruta_cuarentena"] = str(fuera)
+    registro.write_text(json.dumps(datos))
+
+    with pytest.raises(ErrorAplicacion) as exc_info:
+        adapter.restaurar(entrada.id_cuarentena)
+
+    assert exc_info.value.codigo == CodigoError.ACCESO_DENEGADO
+    assert fuera.read_bytes() == b"y"
+
+
 def test_espacio_insuficiente_entre_volumenes_no_mueve_origen(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
