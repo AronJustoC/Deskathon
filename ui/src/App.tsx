@@ -276,7 +276,7 @@ export default function App() {
                 <div className={TARJETA_ZONA}>
                   <Cuarentena
                     datos={cuarentena}
-                    onRestaurado={() => void actualizarTrasCambio()}
+                    onCambio={() => void actualizarTrasCambio()}
                   />
                 </div>
               </section>

@@ -16,6 +16,7 @@ from companion.contract.analisis_v1 import AnalisisV1
 from companion.contract.api_v1 import (
     ApplyEntrada,
     ApplySalida,
+    EliminarSalida,
     ErrorBody,
     JobCreado,
     JobSalida,
@@ -26,6 +27,8 @@ from companion.contract.api_v1 import (
     ReniceSalida,
     RestoreEntrada,
     RestoreSalida,
+    VaciarEntrada,
+    VaciarSalida,
 )
 from companion.contract.report_v1 import ReportV1
 
@@ -40,6 +43,9 @@ MODELOS_API: tuple[type[BaseModel], ...] = (
     RestoreEntrada,
     RestoreSalida,
     QuarantineSalida,
+    EliminarSalida,
+    VaciarEntrada,
+    VaciarSalida,
     ReniceEntrada,
     ReniceSalida,
     JobCreado,

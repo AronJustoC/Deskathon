@@ -22,7 +22,12 @@ from pydantic import BaseModel
 
 from companion.application.analisis_jobs import AlmacenJobs
 from companion.application.analizar_sistema import AnalizarSistema, analizar_en_vivo
-from companion.application.cuarentena import ListarCuarentena, RestaurarElemento
+from companion.application.cuarentena import (
+    EliminarElemento,
+    ListarCuarentena,
+    RestaurarElemento,
+    VaciarCuarentena,
+)
 from companion.application.errores import ErrorAplicacion
 from companion.application.harnesses import Fabrica, detectar
 from companion.application.planificar import (
@@ -47,6 +52,7 @@ from companion.contract.api_v1 import (
     ApplySalida,
     CodigoError,
     DetalleError,
+    EliminarSalida,
     ErrorBody,
     JobCreado,
     JobSalida,
@@ -57,6 +63,8 @@ from companion.contract.api_v1 import (
     ReniceSalida,
     RestoreEntrada,
     RestoreSalida,
+    VaciarEntrada,
+    VaciarSalida,
 )
 from companion.contract.report_v1 import RecomendacionSistema, ReportV1, So
 
@@ -77,6 +85,7 @@ _ESTADOS_ERROR = {
 _CAMPO_CONFIRMACION = {
     "/api/v1/apply": "confirmar",
     "/api/v1/renice": "confirmacion",
+    "/api/v1/quarantine": "confirmar",
 }
 
 
@@ -192,8 +201,14 @@ def crear_app(
         if campo is not None:
             errores = exc.errors()
             confirma_invalida = any(
-                error.get("loc", ())[-1:] == (campo,)
-                and error.get("type") in {"missing", "literal_error"}
+                (
+                    error.get("loc", ())[-1:] == (campo,)
+                    and error.get("type") in {"missing", "literal_error"}
+                )
+                # sin cuerpo tampoco hay confirmación
+                or (
+                    error.get("loc", ()) == ("body",) and error.get("type") == "missing"
+                )
                 for error in errores
             )
             if confirma_invalida:
@@ -376,6 +391,26 @@ def crear_app(
                 501,
             )
         return ListarCuarentena(cuarentena).ejecutar()
+
+    @app.delete("/api/v1/quarantine/{id_cuarentena}", response_model=EliminarSalida)
+    def eliminar_cuarentena(id_cuarentena: str) -> EliminarSalida:
+        if cuarentena is None:
+            raise ApiError(
+                CodigoError.NO_IMPLEMENTADO,
+                "Servicio de cuarentena no configurado",
+                501,
+            )
+        return EliminarElemento(cuarentena).ejecutar(id_cuarentena)
+
+    @app.delete("/api/v1/quarantine", response_model=VaciarSalida)
+    def vaciar_cuarentena(entrada: VaciarEntrada) -> VaciarSalida:
+        if cuarentena is None:
+            raise ApiError(
+                CodigoError.NO_IMPLEMENTADO,
+                "Servicio de cuarentena no configurado",
+                501,
+            )
+        return VaciarCuarentena(cuarentena).ejecutar()
 
     if dir_ui is not None and (dir_ui / "index.html").is_file():
         app.mount("/", StaticFiles(directory=dir_ui, html=True), name="ui")

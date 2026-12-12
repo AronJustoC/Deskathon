@@ -180,6 +180,8 @@ Ejemplo con dato ausente:
 | POST | `/api/v1/apply` | Recibe `plan_id` confirmado y mueve a cuarentena con registro JSON |
 | POST | `/api/v1/restore` | Restaura desde cuarentena |
 | GET | `/api/v1/quarantine` | Lista lo que hay en cuarentena |
+| DELETE | `/api/v1/quarantine/{id}` | Borra definitivamente un elemento de cuarentena (ADR 0013). Solo por acción de la persona |
+| DELETE | `/api/v1/quarantine` | Vacía la cuarentena. Body `{ "confirmar": true }` obligatorio; sin él, 400 `accion_no_confirmada` |
 | POST / GET / DELETE | `/api/v1/analisis[/{id}]` | Job de análisis con agente: crear, consultar, cancelar |
 | POST | `/api/v1/explain` | Stub hasta la etapa siguiente |
 

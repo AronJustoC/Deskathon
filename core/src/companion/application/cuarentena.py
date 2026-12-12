@@ -5,9 +5,35 @@ from __future__ import annotations
 from companion.application.ports import QuarantinePort
 from companion.contract.api_v1 import (
     ElementoCuarentena,
+    EliminarSalida,
     QuarantineSalida,
     RestoreSalida,
+    VaciarSalida,
 )
+
+
+class EliminarElemento:
+    """Borra definitivamente un elemento de cuarentena. Solo por acción explícita."""
+
+    def __init__(self, cuarentena: QuarantinePort) -> None:
+        self._cuarentena = cuarentena
+
+    def ejecutar(self, id_cuarentena: str) -> EliminarSalida:
+        bytes_liberados = self._cuarentena.eliminar(id_cuarentena)
+        return EliminarSalida(
+            id_cuarentena=id_cuarentena, bytes_liberados=bytes_liberados
+        )
+
+
+class VaciarCuarentena:
+    """Borra definitivamente todo lo que hay en cuarentena. Solo por acción explícita."""
+
+    def __init__(self, cuarentena: QuarantinePort) -> None:
+        self._cuarentena = cuarentena
+
+    def ejecutar(self) -> VaciarSalida:
+        eliminados, bytes_liberados = self._cuarentena.vaciar()
+        return VaciarSalida(eliminados=eliminados, bytes_liberados=bytes_liberados)
 
 
 class RestaurarElemento:

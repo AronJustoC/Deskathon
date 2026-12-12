@@ -30,6 +30,9 @@ export type ElementoCuarentena = z.infer<typeof ElementoCuarentena>;
 export const ElementoPlan = z.object({ "accion": z.literal("mover_a_cuarentena"), "consecuencias": z.union([z.object({ "procesos_abiertos": z.union([z.array(z.object({ "nombre": z.string(), "pid": z.number().int() })), z.null()]), "programas": z.union([z.array(z.object({ "nombre": z.string(), "pid": z.number().int() })), z.null()]) }), z.null()]), "destino": z.string(), "id": z.string(), "riesgo": z.enum(["bajo","medio","alto"]), "ruta": z.string(), "tamano_bytes": z.number().int() }).strict();
 export type ElementoPlan = z.infer<typeof ElementoPlan>;
 
+export const EliminarSalida = z.object({ "bytes_liberados": z.number().int(), "id_cuarentena": z.string() }).strict();
+export type EliminarSalida = z.infer<typeof EliminarSalida>;
+
 export const ErrorBody = z.object({ "error": z.object({ "codigo": z.enum(["proceso_no_encontrado","proceso_cambiado","plan_no_encontrado","elemento_no_encontrado","ruta_protegida","accion_no_confirmada","acceso_denegado","fuera_de_disco","no_implementado","limite_alcanzado"]), "detalle": z.record(z.string(), z.any()), "mensaje": z.string() }).strict() }).strict();
 export type ErrorBody = z.infer<typeof ErrorBody>;
 
@@ -71,3 +74,9 @@ export type ResultadoApply = z.infer<typeof ResultadoApply>;
 
 export const Riesgo = z.enum(["bajo","medio","alto"]);
 export type Riesgo = z.infer<typeof Riesgo>;
+
+export const VaciarEntrada = z.object({ "confirmar": z.literal(true) }).strict();
+export type VaciarEntrada = z.infer<typeof VaciarEntrada>;
+
+export const VaciarSalida = z.object({ "bytes_liberados": z.number().int(), "eliminados": z.number().int() }).strict();
+export type VaciarSalida = z.infer<typeof VaciarSalida>;

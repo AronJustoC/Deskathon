@@ -239,6 +239,25 @@
       "title": "ElementoPlan",
       "type": "object"
     },
+    "EliminarSalida": {
+      "additionalProperties": false,
+      "properties": {
+        "bytes_liberados": {
+          "title": "Bytes Liberados",
+          "type": "integer"
+        },
+        "id_cuarentena": {
+          "title": "Id Cuarentena",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id_cuarentena",
+        "bytes_liberados"
+      ],
+      "title": "EliminarSalida",
+      "type": "object"
+    },
     "ErrorBody": {
       "additionalProperties": false,
       "properties": {
@@ -582,6 +601,40 @@
       ],
       "title": "Riesgo",
       "type": "string"
+    },
+    "VaciarEntrada": {
+      "additionalProperties": false,
+      "properties": {
+        "confirmar": {
+          "const": true,
+          "title": "Confirmar",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "confirmar"
+      ],
+      "title": "VaciarEntrada",
+      "type": "object"
+    },
+    "VaciarSalida": {
+      "additionalProperties": false,
+      "properties": {
+        "bytes_liberados": {
+          "title": "Bytes Liberados",
+          "type": "integer"
+        },
+        "eliminados": {
+          "title": "Eliminados",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "eliminados",
+        "bytes_liberados"
+      ],
+      "title": "VaciarSalida",
+      "type": "object"
     }
   }
 }

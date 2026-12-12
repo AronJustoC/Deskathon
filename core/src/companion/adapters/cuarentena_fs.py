@@ -275,6 +275,73 @@ class FsQuarantine:
                 raise
             return str(objetivo)
 
+    @staticmethod
+    def _indice(registro: list[dict[str, object]], id_cuarentena: str) -> int:
+        idx = next(
+            (
+                i
+                for i, item in enumerate(registro)
+                if item.get("id_cuarentena") == id_cuarentena
+            ),
+            None,
+        )
+        if idx is None:
+            raise ErrorAplicacion(
+                CodigoError.ELEMENTO_NO_ENCONTRADO,
+                f"Elemento en cuarentena no encontrado: {id_cuarentena}",
+                {"id_cuarentena": id_cuarentena},
+            )
+        return idx
+
+    def _retirar(self, entrada: dict[str, object]) -> None:
+        """Borra el elemento de cuarentena. Nunca sigue enlaces ni sale de la raíz."""
+        cuarentena = Path(str(entrada["ruta_cuarentena"]))
+        # Un nombre `..` o `.` no se resuelve con is_relative_to: se rechaza.
+        if cuarentena.name in ("", ".", ".."):
+            raise ErrorAplicacion(
+                CodigoError.ACCESO_DENEGADO,
+                "Ruta de cuarentena fuera de la raíz de cuarentena",
+            )
+        # El padre se resuelve, el nombre no: un enlace dentro de la cuarentena
+        # se borra como enlace, sin tocar su destino.
+        real = Path(os.path.realpath(cuarentena.parent)) / cuarentena.name
+        raiz = Path(self.raiz())
+        if real == raiz or not real.is_relative_to(raiz):
+            raise ErrorAplicacion(
+                CodigoError.ACCESO_DENEGADO,
+                "Ruta de cuarentena fuera de la raíz de cuarentena",
+            )
+        if cuarentena.is_symlink() or cuarentena.is_file():
+            cuarentena.unlink()
+        elif cuarentena.is_dir():
+            shutil.rmtree(cuarentena)
+
+    def eliminar(self, id_cuarentena: str) -> int:
+        with self._lock:
+            registro = self._leer_registro()
+            idx = self._indice(registro, id_cuarentena)
+            entrada = registro[idx]
+            self._retirar(entrada)
+            self._escribir_registro(registro[:idx] + registro[idx + 1 :])
+            return int(str(entrada["tamano_bytes"]))
+
+    def vaciar(self) -> tuple[int, int]:
+        with self._lock:
+            pendientes = self._leer_registro()
+            eliminados = 0
+            bytes_liberados = 0
+            try:
+                while pendientes:
+                    entrada = pendientes[0]
+                    self._retirar(entrada)
+                    eliminados += 1
+                    bytes_liberados += int(str(entrada["tamano_bytes"]))
+                    pendientes.pop(0)
+            finally:
+                # Si algo falla a medias, el registro sigue listando lo que queda.
+                self._escribir_registro(pendientes)
+            return eliminados, bytes_liberados
+
     def listar(self) -> list[EntradaCuarentena]:
         with self._lock:
             return [
