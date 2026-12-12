@@ -1,3 +1,4 @@
+import { PropuestaAgente } from "../contrato/analisis_v1";
 import {
   ApplySalida,
   ErrorBody,
@@ -112,6 +113,72 @@ export function renice(idRecomendacion: string) {
       confirmacion: true,
     }),
   });
+}
+
+export interface Harness {
+  nombre: string;
+  disponible: boolean;
+}
+
+export class ErrorAgente extends Error {
+  constructor(public readonly detalle: string) {
+    super(detalle);
+    this.name = "ErrorAgente";
+  }
+}
+
+export async function obtenerHarnesses(): Promise<Harness[]> {
+  let r: Response;
+  try {
+    r = await fetch("/api/v1/harnesses", { credentials: "same-origin" });
+  } catch {
+    throw new ErrorRed();
+  }
+  if (r.status === 401) throw new ErrorApi("sesion", 401);
+  if (!r.ok) throw new ErrorApi("desconocido", r.status);
+  const cuerpo: unknown = await r.json().catch(() => null);
+  if (!Array.isArray(cuerpo)) throw new ErrorContrato();
+  return cuerpo.filter(
+    (h): h is Harness =>
+      typeof h?.nombre === "string" && typeof h?.disponible === "boolean",
+  );
+}
+
+/**
+ * Pide el análisis al harness. Solo se llama tras aceptar el consentimiento.
+ * Las propuestas con acción fuera del enum se descartan una a una.
+ */
+export async function analizarConHarness(
+  harness: string,
+): Promise<PropuestaAgente[]> {
+  let r: Response;
+  try {
+    r = await fetch("/api/v1/analisis", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ harness, consentimiento: true }),
+    });
+  } catch {
+    throw new ErrorRed();
+  }
+  if (r.status === 401) throw new ErrorApi("sesion", 401);
+  const cuerpo: unknown = await r.json().catch(() => null);
+  if (!r.ok) {
+    const detalle = (cuerpo as { detalle?: unknown } | null)?.detalle;
+    throw new ErrorAgente(
+      typeof detalle === "string" ? detalle : textos.errores.desconocido,
+    );
+  }
+  const datos = cuerpo as { schema?: unknown; propuestas?: unknown } | null;
+  if (datos?.schema !== "analisis@1" || !Array.isArray(datos.propuestas))
+    throw new ErrorContrato();
+  return datos.propuestas
+    .flatMap((p) => {
+      const ok = PropuestaAgente.safeParse(p);
+      return ok.success ? [ok.data] : [];
+    })
+    .sort((a, b) => a.orden - b.orden);
 }
 
 export function restaurar(id: string) {

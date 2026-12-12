@@ -6,12 +6,15 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/componentes/ui/popover";
+import type { PropuestaAgente } from "@/contrato/analisis_v1";
 import type { Recomendacion, RecomendacionSistema } from "@/contrato/report_v1";
 import { formatoBytes } from "@/formato";
 import type { Recurso } from "@/lib/recursos";
 import { textos } from "@/textos/es";
+import { AnalisisAgente } from "./AnalisisAgente";
 
 const t = textos.recomendaciones;
+const ta = textos.analisis;
 
 interface Props {
   /** Recurso elegido en el paso 1: solo se muestran sus recomendaciones. */
@@ -260,12 +263,36 @@ export function Recomendaciones({
       m.includes(id) ? m.filter((x) => x !== id) : [...m, id],
     );
 
-  // ram/cpu sin recomendaciones propias: la sección no aparece.
-  // Disco conserva su estado vacío ("t.vacio"), que sí le pertenece.
-  if (recurso !== "disco" && sistemaVisible.length === 0) return null;
+  // Aprobación de una propuesta del agente: reutiliza renice y cuarentena.
+  const aprobacion = (p: PropuestaAgente) => {
+    if (
+      p.accion === "renice" &&
+      (sistema ?? []).some((r) => r.id === p.recomendacion_id)
+    )
+      return (
+        <AccionRenice id={p.recomendacion_id} etiqueta={ta.aprobar_renice} />
+      );
+    if (
+      p.accion !== "solo_informar" &&
+      recomendaciones.some((r) => r.id === p.recomendacion_id)
+    )
+      return (
+        <Button
+          variant="ghost"
+          size="sm"
+          className={BOTON_SECUNDARIO}
+          onClick={() => onMover([p.recomendacion_id])}
+        >
+          {ta.aprobar_cuarentena}
+        </Button>
+      );
+    return null;
+  };
 
+  // El panel del agente siempre aparece: no depende del recurso elegido.
   return (
     <section className="space-y-10">
+      <AnalisisAgente renderAprobacion={aprobacion} />
       {recurso === "disco" && (
         <div className="space-y-5">
           <header className="flex items-center justify-between gap-3">

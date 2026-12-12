@@ -1,0 +1,163 @@
+import { type ReactNode, useEffect, useState } from "react";
+import {
+  analizarConHarness,
+  ErrorAgente,
+  type Harness,
+  mensajeDeError,
+  obtenerHarnesses,
+} from "@/api/cliente";
+import { Button } from "@/componentes/ui/button";
+import type { PropuestaAgente } from "@/contrato/analisis_v1";
+import { textos } from "@/textos/es";
+
+const t = textos.analisis;
+
+const clave = (harness: string) => `analisis.consentimiento.${harness}`;
+const yaAceptado = (harness: string) =>
+  sessionStorage.getItem(clave(harness)) === "1";
+
+type Estado =
+  | { fase: "libre" }
+  | { fase: "consentir" }
+  | { fase: "analizando" }
+  | { fase: "listo"; propuestas: PropuestaAgente[] }
+  | { fase: "error"; mensaje: string };
+
+interface Props {
+  /** Botón de aprobación de una propuesta; null si solo es informativa. */
+  renderAprobacion: (propuesta: PropuestaAgente) => ReactNode;
+}
+
+export function AnalisisAgente({ renderAprobacion }: Props) {
+  const [harnesses, setHarnesses] = useState<Harness[]>([]);
+  const [elegido, setElegido] = useState("");
+  const [estado, setEstado] = useState<Estado>({ fase: "libre" });
+
+  useEffect(() => {
+    obtenerHarnesses()
+      .then((hs) => setHarnesses(hs.filter((h) => h.disponible)))
+      .catch(() => setHarnesses([]));
+  }, []);
+
+  async function ejecutar(harness: string) {
+    setEstado({ fase: "analizando" });
+    try {
+      setEstado({
+        fase: "listo",
+        propuestas: await analizarConHarness(harness),
+      });
+    } catch (e) {
+      setEstado({
+        fase: "error",
+        mensaje: e instanceof ErrorAgente ? e.detalle : mensajeDeError(e),
+      });
+    }
+  }
+
+  function pedirAnalisis() {
+    if (!elegido) return;
+    if (yaAceptado(elegido)) void ejecutar(elegido);
+    else setEstado({ fase: "consentir" });
+  }
+
+  function aceptar() {
+    sessionStorage.setItem(clave(elegido), "1");
+    void ejecutar(elegido);
+  }
+
+  return (
+    <section aria-label={t.titulo} className="space-y-4">
+      <h3 className="font-semibold text-[#1F1F2E] text-lg tracking-[-0.02em]">
+        {t.titulo}
+      </h3>
+      {harnesses.length === 0 ? (
+        <p className="text-[#6B6B80] text-sm">{t.sin_disponibles}</p>
+      ) : (
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-2 text-sm">
+            {t.harness}
+            <select
+              className="rounded-full bg-[#EEEDF4] px-3 py-1.5"
+              value={elegido}
+              onChange={(e) => {
+                setElegido(e.target.value);
+                setEstado({ fase: "libre" });
+              }}
+            >
+              <option value="">{t.elegir}</option>
+              {harnesses.map((h) => (
+                <option key={h.nombre} value={h.nombre}>
+                  {h.nombre}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Button
+            className="rounded-full bg-[#1C1C22] px-6 text-white hover:bg-[#33333D] disabled:opacity-40"
+            disabled={!elegido || estado.fase === "analizando"}
+            onClick={pedirAnalisis}
+          >
+            {t.analizar}
+          </Button>
+        </div>
+      )}
+
+      {estado.fase === "consentir" && (
+        <div
+          role="alertdialog"
+          aria-label={t.consentimiento_titulo}
+          className="space-y-3 rounded-2xl bg-[#F4F3F8] p-4 text-sm"
+        >
+          <p className="font-semibold">{t.consentimiento_titulo}</p>
+          <p>{`${t.consentimiento_aviso} ${elegido}.`}</p>
+          <div className="flex gap-2">
+            <Button
+              className="rounded-full bg-[#1C1C22] px-5 text-white"
+              onClick={aceptar}
+            >
+              {t.aceptar}
+            </Button>
+            <Button
+              variant="ghost"
+              className="rounded-full bg-[#EEEDF4] px-5"
+              onClick={() => setEstado({ fase: "libre" })}
+            >
+              {t.cancelar}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <p role="status" className="text-[#6B6B80] text-sm">
+        {estado.fase === "analizando" && t.analizando}
+        {estado.fase === "listo" && t.listo}
+        {estado.fase === "error" &&
+          `${t.error}: ${estado.mensaje}. ${t.error_fallback}`}
+      </p>
+
+      {estado.fase === "listo" && (
+        <div className="space-y-3">
+          <h4 className="font-medium">{t.propuestas}</h4>
+          {estado.propuestas.length === 0 ? (
+            <p className="text-[#6B6B80] text-sm">{t.sin_propuestas}</p>
+          ) : (
+            <ol className="space-y-3">
+              {estado.propuestas.map((p) => (
+                <li
+                  key={`${p.orden}-${p.recomendacion_id}`}
+                  className="space-y-2 rounded-2xl bg-[#F4F3F8] p-3 text-sm"
+                >
+                  <p>{`${p.orden}. ${textos.recomendaciones.sistema.acciones[p.accion]}`}</p>
+                  <p className="text-[#6B6B80]">{p.justificacion}</p>
+                  {renderAprobacion(p) ?? (
+                    <p className="text-[#6B6B80]">{t.solo_lectura}</p>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
