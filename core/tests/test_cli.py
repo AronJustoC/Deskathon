@@ -28,7 +28,7 @@ def test_cli_quarantine_y_list_con_elementos(
         captured = capsys.readouterr()
         assert entrada.id_cuarentena in captured.out
         assert entrada.ruta_original in captured.out
-        assert f"Total: {entrada.tamano_bytes} bytes en 1 elementos." in captured.out
+        assert f"Total: {entrada.tamano_bytes} bytes en 1 elemento." in captured.out
 
 
 def test_cli_restore_restaura_archivo(

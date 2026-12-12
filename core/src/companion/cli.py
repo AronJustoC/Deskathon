@@ -37,10 +37,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                     f"{elemento.id_cuarentena} | {elemento.tamano_bytes} bytes | "
                     f"{elemento.movido_en.isoformat()} | {elemento.ruta_original}"
                 )
-            print(
-                f"Total: {salida.bytes_en_cuarentena} bytes en "
-                f"{len(salida.elementos)} elementos."
-            )
+            n = len(salida.elementos)
+            etiqueta = "elemento" if n == 1 else "elementos"
+            print(f"Total: {salida.bytes_en_cuarentena} bytes en {n} {etiqueta}.")
             return 0
 
         salida = RestaurarElemento(cuarentena).ejecutar(args.id_cuarentena)
