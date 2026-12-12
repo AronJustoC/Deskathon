@@ -280,7 +280,10 @@ export function Recomendaciones({
   return (
     <section className="space-y-10">
       <div id="analisis-ia" className="scroll-mt-24">
-        <AnalisisAgente renderAprobacion={aprobacion} />
+        <AnalisisAgente
+          renderAprobacion={aprobacion}
+          onEjecutarPlan={onMover}
+        />
       </div>
       {recurso === "disco" && (
         <div className="space-y-5">

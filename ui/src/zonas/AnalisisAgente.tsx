@@ -28,9 +28,11 @@ type Estado =
 interface Props {
   /** Botón de aprobación de una propuesta; null si solo es informativa. */
   renderAprobacion: (propuesta: PropuestaAgente) => ReactNode;
+  /** Abre la aprobación con los ids del plan (cuarentena); reutiliza el diálogo. */
+  onEjecutarPlan?: (ids: string[]) => void;
 }
 
-export function AnalisisAgente({ renderAprobacion }: Props) {
+export function AnalisisAgente({ renderAprobacion, onEjecutarPlan }: Props) {
   const [harnesses, setHarnesses] = useState<Harness[]>([]);
   const [elegido, setElegido] = useState("");
   const [estado, setEstado] = useState<Estado>({ fase: "libre" });
@@ -92,6 +94,14 @@ export function AnalisisAgente({ renderAprobacion }: Props) {
     sessionStorage.setItem(clave(elegido), "1");
     void ejecutar(elegido);
   }
+
+  // Plan: los archivos que el agente propone mover a cuarentena (ids de disco).
+  const planIds =
+    estado.fase === "listo"
+      ? estado.propuestas
+          .filter((p) => p.accion === "mover_a_cuarentena")
+          .map((p) => p.recomendacion_id)
+      : [];
 
   return (
     <section aria-label={t.titulo} className="space-y-4">
@@ -167,6 +177,14 @@ export function AnalisisAgente({ renderAprobacion }: Props) {
       {estado.fase === "listo" && (
         <div className="space-y-3">
           <h4 className="font-medium">{t.propuestas}</h4>
+          {planIds.length > 0 && onEjecutarPlan && (
+            <Button
+              className="rounded-full bg-[#FF6B3D] px-6 font-semibold text-[#1F1F2E] hover:bg-[#ff8a5c]"
+              onClick={() => onEjecutarPlan(planIds)}
+            >
+              {`${t.ejecutar_plan} (${planIds.length})`}
+            </Button>
+          )}
           {estado.propuestas.length === 0 ? (
             <p className="text-[#6B6B80] text-sm">{t.sin_propuestas}</p>
           ) : (
@@ -178,9 +196,11 @@ export function AnalisisAgente({ renderAprobacion }: Props) {
                 >
                   <p>{`${p.orden}. ${textos.recomendaciones.sistema.acciones[p.accion]}`}</p>
                   <p className="text-[#6B6B80]">{p.justificacion}</p>
-                  {renderAprobacion(p) ?? (
-                    <p className="text-[#6B6B80]">{t.solo_lectura}</p>
-                  )}
+                  {p.accion === "mover_a_cuarentena"
+                    ? null
+                    : (renderAprobacion(p) ?? (
+                        <p className="text-[#6B6B80]">{t.solo_lectura}</p>
+                      ))}
                 </li>
               ))}
             </ol>

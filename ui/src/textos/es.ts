@@ -164,6 +164,7 @@ export const textos = {
         reiniciar_padre: "Reiniciar programa",
         activar_zram: "Ver cómo activar zram",
         solo_informar: "Entendido",
+        mover_a_cuarentena: "Mover a cuarentena",
       },
     },
   },
@@ -173,6 +174,7 @@ export const textos = {
     elegir: "Elige un asistente",
     sin_disponibles: "No hay asistentes disponibles en este equipo.",
     analizar: "Analizar",
+    ejecutar_plan: "Ejecutar plan",
     consentimiento_titulo: "Antes de analizar",
     consentimiento_aviso:
       "Se enviarán métricas del equipo y nombres de procesos (sin rutas) al asistente elegido:",
