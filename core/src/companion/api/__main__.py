@@ -36,6 +36,7 @@ def crear_app_local() -> FastAPI:
         FsQuarantine(raiz_cuarentena_por_defecto(home)),
         home=str(home),
         dir_ui=_dir_ui(),
+        hosts_permitidos=frozenset({"127.0.0.1", "localhost"}),
     )
 
 
