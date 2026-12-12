@@ -19,6 +19,7 @@ export const textos = {
     no_implementado: "Esta función todavía no está disponible.",
     proceso_no_encontrado: "Ese proceso ya no existe.",
     proceso_cambiado: "Ese proceso ya no es el mismo. Vuelve a analizar.",
+    limite_alcanzado: "Ya hay análisis en curso. Espera o cancela uno.",
     desconocido: "Ocurrió un error inesperado.",
     red: "No hay conexión con el panel. Revisa que siga abierto.",
     sesion: "La sesión caducó.",
