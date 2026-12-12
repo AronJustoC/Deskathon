@@ -29,7 +29,7 @@ interface Props {
 
 /** Tarjeta de vidrio: fondo tenue, borde blanco y sombra suave. */
 const TARJETA =
-  "rounded-[22px] bg-white/70 p-5 text-[#1F1F2E] ring-1 ring-white/80 shadow-[0_6px_20px_rgb(15_15_40/0.05)]";
+  "rounded-[28px] bg-[#F5F0E8] p-7 text-[#1F1F2E] shadow-[0_2px_16px_rgb(90_60_30/0.06)]";
 
 const CHIP_RIESGO = {
   bajo: "bg-[#FF6B3D]/12 text-[#C2410C]",
@@ -38,7 +38,7 @@ const CHIP_RIESGO = {
 } as const;
 
 const BOTON_SECUNDARIO =
-  "rounded-full bg-[#EEEDF4] px-4 text-[#1F1F2E] hover:bg-[#E4E2EE]";
+  "h-11 rounded-full bg-[#F5F0E8] px-4 font-medium text-[#1F1F2E] text-[15px] hover:bg-[#EDE6DA] active:scale-[0.98] focus-visible:outline-[#FF6B3D]";
 
 function Consecuencias({ rec, razon }: { rec: Recomendacion; razon?: string }) {
   const procesos = rec.consecuencias?.procesos_abiertos;
@@ -87,11 +87,11 @@ function Elemento({
   const [abierto, setAbierto] = useState(false);
   return (
     <li
-      className={`${TARJETA} space-y-3 ${marcada ? "ring-[#FF6B3D]/60" : ""}`}
+      className={`${TARJETA} space-y-3 ${marcada ? "ring-1 ring-[#FF6B3D]/60" : ""}`}
     >
       <div className="flex items-center justify-between gap-3">
         <span
-          className={`rounded-full px-3 py-1 font-medium text-xs ${CHIP_RIESGO[rec.riesgo]}`}
+          className={`rounded-full px-3 py-1 font-medium text-[13px] tracking-[-0.005em] ${CHIP_RIESGO[rec.riesgo]}`}
         >
           {t.riesgo[rec.riesgo]}
         </span>
@@ -107,7 +107,7 @@ function Elemento({
         <p className="font-semibold text-[17px] leading-snug tracking-[-0.01em]">
           {rec.beneficio_texto}
         </p>
-        <p className="text-[#6B6B80] text-sm">{rec.riesgo_texto}</p>
+        <p className="text-[#6B6B80] text-[15px]">{rec.riesgo_texto}</p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <Button
@@ -122,7 +122,7 @@ function Elemento({
         <Consecuencias rec={rec} razon={razon} />
       </div>
       {abierto && (
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-2xl bg-[#F4F3F8] p-3 text-sm">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-2xl bg-white/70 p-3 text-[15px]">
           <dt className="text-[#6B6B80]">{t.ruta}</dt>
           <dd className="break-all">{rec.ruta}</dd>
           <dt className="text-[#6B6B80]">{t.tamano}</dt>
@@ -188,7 +188,7 @@ function AccionRenice({ id, etiqueta }: { id: string; etiqueta: string }) {
       >
         {etiqueta}
       </Button>
-      <p role="status" className="text-[#6B6B80] text-sm">
+      <p role="status" className="text-[#6B6B80] text-[15px]">
         {estado.fase === "aplicando" && etRenice.aplicando}
         {estado.fase === "aplicado" &&
           `${etRenice.aplicado} (nice ${estado.anterior} → ${estado.nuevo})`}
@@ -205,29 +205,29 @@ function TarjetaSistema({ rec }: { rec: RecomendacionSistema }) {
   return (
     <li className={`${TARJETA} space-y-2`}>
       <span
-        className={`inline-block rounded-full px-3 py-1 font-medium text-xs ${CHIP_RIESGO[rec.riesgo]}`}
+        className={`inline-block rounded-full px-3 py-1 font-medium text-[13px] tracking-[-0.005em] ${CHIP_RIESGO[rec.riesgo]}`}
       >
         {t.riesgo[rec.riesgo]}
       </span>
       <h3 className="font-semibold text-[17px] tracking-[-0.01em]">
         {tx.titulo}
       </h3>
-      <p className="text-[#6B6B80] text-sm">{tx.explicacion}</p>
-      <p className="rounded-2xl bg-[#F4F3F8] px-3 py-2 text-sm">
+      <p className="text-[#6B6B80] text-[15px]">{tx.explicacion}</p>
+      <p className="rounded-2xl bg-white/70 px-3 py-2 text-[15px]">
         {`${nombreMetrica}: ${etSistema.actual} ${formatoValor(rec.metrica, rec.valor)}, ${etSistema.umbral} ${formatoValor(rec.metrica, rec.umbral)}`}
         {rec.ventana_s !== null &&
           ` durante ${Math.max(1, Math.round(rec.ventana_s / 60))} min`}
       </p>
       {rec.proceso && (
-        <p className="text-sm">{`${etSistema.proceso}: ${rec.proceso.nombre} (${rec.proceso.pid})`}</p>
+        <p className="text-[15px]">{`${etSistema.proceso}: ${rec.proceso.nombre} (${rec.proceso.pid})`}</p>
       )}
       {rec.tipo === "proceso_zombi" && rec.pid_padre !== null && (
-        <p className="text-sm">{`${etSistema.padre}: ${rec.pid_padre}`}</p>
+        <p className="text-[15px]">{`${etSistema.padre}: ${rec.pid_padre}`}</p>
       )}
       {rec.accion === "renice" ? (
         <AccionRenice id={rec.id} etiqueta={accion} />
       ) : rec.accion === "cerrar_proceso" ? null : (
-        <p className="text-[#6B6B80] text-sm">{accion}</p>
+        <p className="text-[#6B6B80] text-[15px]">{accion}</p>
       )}
     </li>
   );
@@ -279,7 +279,10 @@ export function Recomendaciones({
   // El panel del agente siempre aparece: no depende del recurso elegido.
   return (
     <section className="space-y-10">
-      <div id="analisis-ia" className="scroll-mt-24">
+      <div
+        id="analisis-ia"
+        className="scroll-mt-24 border-[#EDE6DA] border-b pb-10"
+      >
         <AnalisisAgente
           renderAprobacion={aprobacion}
           onEjecutarPlan={onMover}
@@ -299,7 +302,7 @@ export function Recomendaciones({
           </header>
           {visibles.length === 0 ? (
             sistemaVisible.length === 0 && (
-              <p className="text-[#6B6B80] text-sm">{t.vacio}</p>
+              <p className="text-[#6B6B80] text-[15px]">{t.vacio}</p>
             )
           ) : (
             <>
@@ -318,7 +321,7 @@ export function Recomendaciones({
               </ul>
               <div className="flex justify-end">
                 <Button
-                  className="rounded-full bg-[#1C1C22] px-6 text-white hover:bg-[#33333D] disabled:opacity-40"
+                  className="h-11 rounded-full bg-[#1C1C22] px-6 font-medium text-[15px] text-white transition hover:bg-[#33333D] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B3D] disabled:opacity-50"
                   disabled={marcadas.length === 0}
                   onClick={() => onMover(marcadas)}
                 >
@@ -331,7 +334,7 @@ export function Recomendaciones({
       )}
       {sistemaVisible.length > 0 && (
         <section aria-label={etSistema.titulo} className="space-y-5">
-          <h3 className="font-semibold text-[#1F1F2E] text-lg tracking-[-0.02em]">
+          <h3 className="font-semibold text-[#1F1F2E] text-[17px] tracking-[-0.01em]">
             {etSistema.titulo}
           </h3>
           <ul className="grid gap-4 md:grid-cols-2">

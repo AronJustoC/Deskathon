@@ -104,18 +104,20 @@ export function AnalisisAgente({ renderAprobacion, onEjecutarPlan }: Props) {
       : [];
 
   return (
-    <section aria-label={t.titulo} className="space-y-4">
-      <h3 className="font-semibold text-[#1F1F2E] text-lg tracking-[-0.02em]">
-        {t.titulo}
-      </h3>
+    <section aria-label={t.titulo} className="space-y-5">
+      <header className="flex items-center justify-between gap-3">
+        <h3 className="font-semibold text-[#1F1F2E] text-[17px] tracking-[-0.01em]">
+          {t.titulo}
+        </h3>
+      </header>
       {harnesses.length === 0 ? (
         <p className="text-[#6B6B80] text-sm">{t.sin_disponibles}</p>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex items-center gap-2 text-[#6B6B80] text-sm">
             {t.harness}
             <select
-              className="rounded-full bg-[#EEEDF4] px-3 py-1.5"
+              className="rounded-full bg-[#EEEDF4] px-4 py-1.5 text-[#1F1F2E] hover:bg-[#E4E2EE]"
               value={elegido}
               onChange={(e) => {
                 setElegido(e.target.value);
@@ -144,20 +146,19 @@ export function AnalisisAgente({ renderAprobacion, onEjecutarPlan }: Props) {
         <div
           role="alertdialog"
           aria-label={t.consentimiento_titulo}
-          className="space-y-3 rounded-2xl bg-[#F4F3F8] p-4 text-sm"
+          className="space-y-3 rounded-2xl bg-[#F4F3F8] p-4 text-[#1F1F2E] text-sm"
         >
           <p className="font-semibold">{t.consentimiento_titulo}</p>
           <p>{`${t.consentimiento_aviso} ${elegido}.`}</p>
-          <div className="flex gap-2">
+          <div className="flex justify-end gap-2">
             <Button
-              className="rounded-full bg-[#1C1C22] px-5 text-white"
+              className="h-11 rounded-full bg-[#1C1C22] px-6 text-[15px] font-medium text-white hover:bg-[#33333D] disabled:opacity-50"
               onClick={aceptar}
             >
               {t.aceptar}
             </Button>
             <Button
-              variant="ghost"
-              className="rounded-full bg-[#EEEDF4] px-5"
+              className="h-11 rounded-full bg-[#F5F0E8] px-6 text-[15px] font-medium text-[#1F1F2E] hover:bg-[#EDE6DA]"
               onClick={() => setEstado({ fase: "libre" })}
             >
               {t.cancelar}
@@ -176,10 +177,12 @@ export function AnalisisAgente({ renderAprobacion, onEjecutarPlan }: Props) {
 
       {estado.fase === "listo" && (
         <div className="space-y-3">
-          <h4 className="font-medium">{t.propuestas}</h4>
+          <h4 className="font-semibold text-[#1F1F2E] text-[17px] tracking-[-0.01em]">
+            {t.propuestas}
+          </h4>
           {planIds.length > 0 && onEjecutarPlan && (
             <Button
-              className="rounded-full bg-[#FF6B3D] px-6 font-semibold text-[#1F1F2E] hover:bg-[#ff8a5c]"
+              className="h-11 rounded-full bg-[#1C1C22] px-6 text-[15px] font-medium text-white hover:bg-[#33333D] disabled:opacity-50"
               onClick={() => onEjecutarPlan(planIds)}
             >
               {`${t.ejecutar_plan} (${planIds.length})`}
@@ -188,18 +191,22 @@ export function AnalisisAgente({ renderAprobacion, onEjecutarPlan }: Props) {
           {estado.propuestas.length === 0 ? (
             <p className="text-[#6B6B80] text-sm">{t.sin_propuestas}</p>
           ) : (
-            <ol className="space-y-3">
+            <ol className="grid gap-4 md:grid-cols-2">
               {estado.propuestas.map((p) => (
                 <li
                   key={`${p.orden}-${p.recomendacion_id}`}
-                  className="space-y-2 rounded-2xl bg-[#F4F3F8] p-3 text-sm"
+                  className="space-y-2 rounded-[22px] bg-white/70 p-5 text-sm ring-1 ring-white/80 shadow-[0_6px_20px_rgb(15_15_40/0.05)]"
                 >
-                  <p>{`${p.orden}. ${textos.recomendaciones.sistema.acciones[p.accion]}`}</p>
-                  <p className="text-[#6B6B80]">{p.justificacion}</p>
+                  <h4 className="font-semibold text-[#1F1F2E] text-[17px] tracking-[-0.01em]">{`${p.orden}. ${textos.recomendaciones.sistema.acciones[p.accion]}`}</h4>
+                  <p className="text-[#6B6B80] text-[15px]">
+                    {p.justificacion}
+                  </p>
                   {p.accion === "mover_a_cuarentena"
                     ? null
                     : (renderAprobacion(p) ?? (
-                        <p className="text-[#6B6B80]">{t.solo_lectura}</p>
+                        <p className="text-[#6B6B80] text-[15px]">
+                          {t.solo_lectura}
+                        </p>
                       ))}
                 </li>
               ))}

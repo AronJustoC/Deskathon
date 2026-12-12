@@ -15,6 +15,12 @@ import { textos } from "@/textos/es";
 const t = textos.aprobacion;
 const r = textos.recomendaciones;
 
+const CHIP_RIESGO = {
+  bajo: "bg-[#FF6B3D]/12 text-[#C2410C]",
+  medio: "bg-[#FB923C]/15 text-[#C2410C]",
+  alto: "bg-[#C2410C] text-white",
+} as const;
+
 interface Props {
   ids: string[];
   abierto: boolean;
@@ -76,29 +82,43 @@ export function DialogoAprobacion({
           event.preventDefault();
           document.querySelector<HTMLButtonElement>("[data-cancelar]")?.focus();
         }}
-        className="max-h-[85vh] overflow-y-auto"
+        className="max-h-[85vh] overflow-y-auto rounded-[28px] border-0 bg-white p-7 shadow-[0_2px_16px_rgb(90_60_30/0.06)] text-[#1F1F2E]"
       >
         <DialogHeader>
-          <DialogTitle>{t.titulo}</DialogTitle>
+          <DialogTitle className="font-semibold text-[#1F1F2E] text-[17px] tracking-[-0.01em]">
+            {t.titulo}
+          </DialogTitle>
         </DialogHeader>
-        {cargando && !plan && <p>{t.cargando_plan}</p>}
-        {error && <p role="alert">{error}</p>}
+        {cargando && !plan && (
+          <p className="text-[#6B6B80] text-sm">{t.cargando_plan}</p>
+        )}
+        {error && (
+          <p role="alert" className="text-[#C2410C] text-sm">
+            {error}
+          </p>
+        )}
         {plan && !salida && (
-          <ul className="space-y-2">
+          <ul className="grid gap-4">
             {plan.elementos.map((elemento) => (
-              <li key={elemento.id} className="rounded-md border p-3">
-                <dl className="space-y-1 text-sm">
-                  <dt>{r.ruta}</dt>
-                  <dd>{elemento.ruta}</dd>
-                  <dt>{r.tamano}</dt>
+              <li key={elemento.id} className="rounded-2xl bg-[#F4F3F8] p-3">
+                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+                  <dt className="text-[#6B6B80]">{r.ruta}</dt>
+                  <dd className="break-all">{elemento.ruta}</dd>
+                  <dt className="text-[#6B6B80]">{r.tamano}</dt>
                   <dd>{formatoBytes(elemento.tamano_bytes)}</dd>
-                  <dt>{t.accion}</dt>
+                  <dt className="text-[#6B6B80]">{t.accion}</dt>
                   <dd>{r.mover_a_cuarentena}</dd>
-                  <dt>{t.destino}</dt>
-                  <dd>{elemento.destino}</dd>
-                  <dt>{t.riesgo}</dt>
-                  <dd>{r.riesgo[elemento.riesgo]}</dd>
-                  <dt>{r.consecuencias}</dt>
+                  <dt className="text-[#6B6B80]">{t.destino}</dt>
+                  <dd className="break-all">{elemento.destino}</dd>
+                  <dt className="text-[#6B6B80]">{t.riesgo}</dt>
+                  <dd>
+                    <span
+                      className={`inline-block rounded-full px-3 py-1 font-medium text-[13px] tracking-[-0.005em] ${CHIP_RIESGO[elemento.riesgo]}`}
+                    >
+                      {r.riesgo[elemento.riesgo]}
+                    </span>
+                  </dd>
+                  <dt className="text-[#6B6B80]">{r.consecuencias}</dt>
                   <dd>
                     {elemento.consecuencias?.procesos_abiertos == null
                       ? r.consecuencias_desconocidas
@@ -108,7 +128,7 @@ export function DialogoAprobacion({
                             .map((p) => `${p.nombre} (${p.pid})`)
                             .join(", ")}
                   </dd>
-                  <dt>{r.programas}</dt>
+                  <dt className="text-[#6B6B80]">{r.programas}</dt>
                   <dd>
                     {elemento.consecuencias?.programas == null
                       ? r.consecuencias_desconocidas
@@ -124,9 +144,12 @@ export function DialogoAprobacion({
           </ul>
         )}
         {salida && (
-          <ul className="space-y-2" aria-label={t.resultados}>
+          <ul className="grid gap-4" aria-label={t.resultados}>
             {salida.resultados.map((resultado) => (
-              <li key={resultado.id}>
+              <li
+                key={resultado.id}
+                className="rounded-2xl bg-[#F4F3F8] px-3 py-2 text-sm"
+              >
                 <span>{resultado.estado === "ok" ? t.ok : t.error}</span>
                 {resultado.estado === "error" && resultado.error && (
                   <span>: {resultado.error}</span>
@@ -136,11 +159,20 @@ export function DialogoAprobacion({
           </ul>
         )}
         <DialogFooter>
-          <Button data-cancelar variant="outline" onClick={onCerrar}>
+          <Button
+            data-cancelar
+            variant="ghost"
+            className="h-11 rounded-full bg-[#F5F0E8] hover:bg-[#EDE6DA] text-[15px] font-medium"
+            onClick={onCerrar}
+          >
             {salida ? t.cerrar : t.cancelar}
           </Button>
           {!salida && (
-            <Button disabled={!plan || cargando} onClick={confirmar}>
+            <Button
+              className="h-11 rounded-full bg-[#1C1C22] px-6 text-[15px] font-medium text-white hover:bg-[#33333D] disabled:opacity-50"
+              disabled={!plan || cargando}
+              onClick={confirmar}
+            >
               {cargando && plan ? t.aplicando : t.confirmar}
             </Button>
           )}
