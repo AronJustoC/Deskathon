@@ -89,6 +89,10 @@ def crear_app(
     app = FastAPI(title="Penguin Ops")
     ultimas_recomendaciones: dict[str, Candidato] = {}
     planes_vigentes: dict[str, PlanGuardado] = {}
+    # Una sola instancia: la ventana de CPU sostenida vive en ella entre snapshots.
+    analizador = AnalizarSistema(
+        sensor, escaner, rutas, inspector, cuarentena, home, ultimas_recomendaciones
+    )
 
     @app.exception_handler(ApiError)
     async def _api_error(_: Request, exc: ApiError) -> JSONResponse:
@@ -133,15 +137,7 @@ def crear_app(
 
     @app.get("/api/v1/snapshot", response_model=ReportV1, response_model_by_alias=True)
     def snapshot(so: Annotated[So, Depends(_so_actual)]) -> ReportV1:
-        return AnalizarSistema(
-            sensor,
-            escaner,
-            rutas,
-            inspector,
-            cuarentena,
-            home,
-            ultimas_recomendaciones,
-        ).ejecutar(machine_id, so)
+        return analizador.ejecutar(machine_id, so)
 
     @app.get("/api/v1/stream", response_class=EventSourceResponse)
     async def stream(
