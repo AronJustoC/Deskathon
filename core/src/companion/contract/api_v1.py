@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, model_validator
 
+from companion.contract.analisis_v1 import AnalisisV1
 from companion.contract.report_v1 import Consecuencias, Riesgo
 
 
@@ -87,6 +88,26 @@ class ReniceSalida(_Cuerpo):
     pid: int
     nice_anterior: int
     nice_nuevo: int
+
+
+# Estados de un job de análisis; el contrato TS se genera desde este Literal.
+EstadoJob = Literal["pendiente", "listo", "error", "cancelado"]
+
+
+class JobCreado(_Cuerpo):
+    """Respuesta 202 de POST /api/v1/analisis."""
+
+    id: str
+    estado: EstadoJob
+
+
+class JobSalida(_Cuerpo):
+    """Respuesta 200 de GET y DELETE /api/v1/analisis/{id}."""
+
+    id: str
+    estado: EstadoJob
+    analisis: AnalisisV1 | None = None
+    detalle: str | None = None
 
 
 class CodigoError(StrEnum):

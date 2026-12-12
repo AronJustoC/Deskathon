@@ -8,6 +8,7 @@ from dataclasses import dataclass, replace
 from uuid import uuid4
 
 from companion.contract.analisis_v1 import AnalisisV1
+from companion.contract.api_v1 import EstadoJob
 
 MAX_JOBS = 50  # terminados conservados
 MAX_PENDIENTES = 2
@@ -16,7 +17,7 @@ MAX_PENDIENTES = 2
 @dataclass(frozen=True)
 class Job:
     id: str
-    estado: str = "pendiente"  # pendiente | listo | error | cancelado
+    estado: EstadoJob = "pendiente"
     analisis: AnalisisV1 | None = None
     detalle: str | None = None
 
@@ -73,7 +74,7 @@ class AlmacenJobs:
     def terminar(
         self,
         id_: str,
-        estado: str,
+        estado: EstadoJob,
         analisis: AnalisisV1 | None = None,
         detalle: str | None = None,
     ) -> None:

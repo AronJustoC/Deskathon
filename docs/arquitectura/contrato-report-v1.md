@@ -169,6 +169,7 @@ Todos bajo `127.0.0.1`, con cookie de sesión (ADR 0007).
 | POST | `/api/v1/apply` | Recibe `plan_id` confirmado y mueve a cuarentena con registro JSON |
 | POST | `/api/v1/restore` | Restaura desde cuarentena |
 | GET | `/api/v1/quarantine` | Lista lo que hay en cuarentena |
+| POST / GET / DELETE | `/api/v1/analisis[/{id}]` | Job de análisis con agente: crear, consultar, cancelar |
 | POST | `/api/v1/explain` | Stub hasta la etapa siguiente |
 
 ## Cuerpos
@@ -240,6 +241,22 @@ Salida:
   "bytes_en_cuarentena": 2147483648
 }
 ```
+
+### Análisis con agente (`/api/v1/analisis`)
+
+Jobs en memoria; el cliente consulta por polling. Modelos: `JobCreado` y `JobSalida` en `contracts/api_v1.schema.json`.
+
+| Método | Ruta | Éxito | Errores |
+|---|---|---|---|
+| POST | `/api/v1/analisis` | 202 `JobCreado` (`{id, estado: "pendiente"}`) | 400 `accion_no_confirmada` (sin `consentimiento: true`), 404 `elemento_no_encontrado` (harness desconocido), 429 `limite_alcanzado` (2 pendientes) |
+| GET | `/api/v1/analisis/{id}` | 200 `JobSalida` | 404 `elemento_no_encontrado` |
+| DELETE | `/api/v1/analisis/{id}` | 200 `JobSalida` (cancela si está pendiente; si ya terminó, devuelve su estado) | 404 `elemento_no_encontrado` |
+
+Entrada del POST: `{ "harness": "claude", "consentimiento": true }`.
+
+`JobSalida`: `{ id, estado, analisis, detalle }`. `analisis` (`analisis@1`) solo con `estado: "listo"`; `detalle` trae el motivo con `estado: "error"`.
+
+`estado`: `pendiente`, `listo`, `error`, `cancelado`. Solo `pendiente` cambia; los otros tres son finales.
 
 ### GET `/api/v1/stream`
 
