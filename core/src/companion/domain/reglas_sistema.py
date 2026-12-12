@@ -100,8 +100,7 @@ def presion_memoria(psi_some_avg10: float | None) -> RecomendacionSistema | None
         tipo=tipo,
         proceso=None,
         pid_padre=None,
-        # ponytail: el enum Metrica no tiene psi_some_avg10; se usa el más cercano.
-        metrica=Metrica.PSI_SOME_AVG60,
+        metrica=Metrica.PSI_SOME_AVG10,
         valor=psi_some_avg10,
         umbral=UMBRAL_PSI_MEMORIA_AVG10,
         ventana_s=10,
@@ -144,10 +143,9 @@ def proceso_zombi(
         tipo=tipo,
         proceso=ProcesoSistema(pid=pid, nombre=nombre, create_time=create_time),
         pid_padre=pid_padre,
-        # ponytail: sin métrica propia en el enum; valor/umbral 0 son marcador.
-        metrica=Metrica.USS_BYTES,
-        valor=0.0,
-        umbral=0.0,
+        metrica=Metrica.PROCESOS_ZOMBI,
+        valor=1.0,
+        umbral=1.0,
         ventana_s=None,
         accion=Accion.REINICIAR_PADRE,
         reversible=False,

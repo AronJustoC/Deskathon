@@ -63,7 +63,7 @@ Campo nuevo y opcional, al lado de `recomendaciones[]`. Recomienda acciones sobr
 Enums:
 
 - `TipoSistema`: `memoria_proceso`, `cpu_sostenida`, `segundo_plano`, `proceso_zombi`, `swap_alto`, `riesgo_oom`, `presion_memoria`, `presion_cpu`.
-- `Metrica`: `uss_bytes`, `cpu_porcentaje_nucleo`, `swap_porcentaje`, `ram_porcentaje`, `psi_some_avg60`, `psi_full_avg60`.
+- `Metrica`: `uss_bytes`, `cpu_porcentaje_nucleo`, `swap_porcentaje`, `ram_porcentaje`, `psi_some_avg10`, `psi_some_avg60`, `psi_full_avg60`, `procesos_zombi`.
 - `Accion`: `renice`, `cerrar_proceso`, `reiniciar_padre`, `activar_zram`, `solo_informar`.
 
 Reglas:

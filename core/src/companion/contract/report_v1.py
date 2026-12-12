@@ -47,8 +47,10 @@ class Metrica(StrEnum):
     CPU_PORCENTAJE_NUCLEO = "cpu_porcentaje_nucleo"
     SWAP_PORCENTAJE = "swap_porcentaje"
     RAM_PORCENTAJE = "ram_porcentaje"
+    PSI_SOME_AVG10 = "psi_some_avg10"
     PSI_SOME_AVG60 = "psi_some_avg60"
     PSI_FULL_AVG60 = "psi_full_avg60"
+    PROCESOS_ZOMBI = "procesos_zombi"
 
 
 class Accion(StrEnum):
