@@ -10,7 +10,8 @@
     "test": "vitest run",
     "lint": "biome ci .",
     "contrato": "bun scripts/generar-contrato.ts",
-    "contrato:check": "bun run contrato && git diff --exit-code -- src/contrato"
+    "contrato:check": "bun run contrato && git diff --exit-code -- src/contrato",
+    "e2e": "bun run build && playwright test"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",
@@ -26,6 +27,7 @@
   "devDependencies": {
     "@apidevtools/json-schema-ref-parser": "^16.1.1",
     "@biomejs/biome": "^2.3.8",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/vite": "^4.1.18",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",
