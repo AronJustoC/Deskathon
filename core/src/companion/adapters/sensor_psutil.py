@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import threading
+from dataclasses import dataclass
 from datetime import UTC, datetime
+from pathlib import Path
 
 import psutil
 
@@ -16,6 +18,59 @@ from companion.application.ports import (
 )
 
 _DENEGADO = "acceso_denegado"
+
+# Rutas Linux; los tests las reemplazan con monkeypatch.
+_PSI_DIR = Path("/proc/pressure")
+_SYS_BLOCK = Path("/sys/block")
+
+
+@dataclass(frozen=True)
+class DetalleProceso:
+    pid: int
+    nombre: str
+    memoria_bytes: int | None
+    es_uss: bool  # False: memoria_bytes es RSS (fallback), no USS
+    zombi: bool
+    pid_padre: int | None  # solo se informa en zombis
+
+
+@dataclass(frozen=True)
+class LecturaSwap:
+    usado_bytes: int
+    total_bytes: int
+    porcentaje: float
+
+
+@dataclass(frozen=True)
+class LecturaPsi:
+    some_avg10: float | None
+    some_avg60: float | None
+    full_avg10: float | None
+    full_avg60: float | None
+
+
+@dataclass(frozen=True)
+class DispositivoZram:
+    nombre: str
+    tamano_bytes: int
+
+
+def _parsea_psi(texto: str) -> LecturaPsi:
+    vals: dict[tuple[str, str], float] = {}
+    for linea in texto.splitlines():
+        partes = linea.split()
+        if not partes or partes[0] not in ("some", "full"):
+            continue
+        for campo in partes[1:]:
+            clave, _, valor = campo.partition("=")
+            if clave in ("avg10", "avg60"):
+                vals[(partes[0], clave)] = float(valor)
+    return LecturaPsi(
+        vals.get(("some", "avg10")),
+        vals.get(("some", "avg60")),
+        vals.get(("full", "avg10")),
+        vals.get(("full", "avg60")),
+    )
 
 
 class PsutilSensor:
@@ -64,6 +119,64 @@ class PsutilSensor:
             return LecturaDisco(None, None, punto, _DENEGADO)
         except (psutil.Error, OSError):
             return LecturaDisco(None, None, punto, "no_disponible")
+
+    def procesos_detalle(self) -> list[DetalleProceso]:
+        """USS (o RSS como fallback) y zombis por proceso. Lo ilegible se omite."""
+        salida: list[DetalleProceso] = []
+        try:
+            procesos = list(psutil.process_iter())
+        except (psutil.Error, OSError):
+            return salida
+        for p in procesos:
+            try:
+                with p.oneshot():
+                    nombre = p.name()
+                    if p.status() == psutil.STATUS_ZOMBIE:
+                        salida.append(
+                            DetalleProceso(p.pid, nombre, None, False, True, p.ppid())
+                        )
+                        continue
+                    try:
+                        mem, es_uss = p.memory_full_info().uss, True
+                    except (AttributeError, NotImplementedError, psutil.AccessDenied):
+                        mem, es_uss = p.memory_info().rss, False
+                salida.append(DetalleProceso(p.pid, nombre, mem, es_uss, False, None))
+            except (psutil.Error, OSError):
+                continue  # AccessDenied / NoSuchProcess: se omite solo este proceso
+        return salida
+
+    def swap(self) -> LecturaSwap | None:
+        try:
+            s = psutil.swap_memory()
+            return LecturaSwap(s.used, s.total, s.percent)
+        except (psutil.Error, OSError):
+            return None
+
+    def psi(self) -> dict[str, LecturaPsi] | None:
+        """PSI de Linux ('memoria', 'cpu'). None si /proc/pressure no existe."""
+        res: dict[str, LecturaPsi] = {}
+        for clave, archivo in (("memoria", "memory"), ("cpu", "cpu")):
+            try:
+                res[clave] = _parsea_psi((_PSI_DIR / archivo).read_text())
+            except (OSError, ValueError):
+                continue
+        return res or None
+
+    def zram(self) -> list[DispositivoZram]:
+        """Dispositivos zram con tamaño > 0. Lista vacía fuera de Linux o sin zram."""
+        salida: list[DispositivoZram] = []
+        try:
+            dirs = sorted(_SYS_BLOCK.glob("zram*"))
+        except OSError:
+            return salida
+        for d in dirs:
+            try:
+                tam = int((d / "disksize").read_text().strip())
+            except (OSError, ValueError):
+                continue
+            if tam > 0:
+                salida.append(DispositivoZram(d.name, tam))
+        return salida
 
     def procesos_top(self, n: int) -> LecturaProcesos:
         with self._lock:
