@@ -126,7 +126,7 @@ Todos bajo `127.0.0.1`, con cookie de sesión (ADR 0007).
 | Método | Ruta | Uso |
 |---|---|---|
 | GET | `/api/v1/snapshot` | Informe `report@1` actual |
-| GET | `/api/v1/stream` | SSE con snapshots cada 1 a 2 s |
+| GET | `/api/v1/stream` | SSE con un `report@1` completo cada 2 s (ver sección `GET /api/v1/stream`) |
 | POST | `/api/v1/plan` | Dry-run: lista exacta, riesgo y consecuencias. No toca nada |
 | POST | `/api/v1/apply` | Recibe `plan_id` confirmado y mueve a cuarentena con registro JSON |
 | POST | `/api/v1/restore` | Restaura desde cuarentena |
@@ -202,3 +202,13 @@ Salida:
   "bytes_en_cuarentena": 2147483648
 }
 ```
+
+### GET `/api/v1/stream`
+
+- `Content-Type: text/event-stream`. Un evento cada 2 s; el primero, al abrir.
+- Forma de cada evento: línea `event: snapshot`, línea `data: <report@1 en JSON de una línea>` y una línea en blanco. Sin `id` ni `retry`.
+- Los comentarios `: ping` se ignoran.
+- En el stream, `recomendaciones` y `cuarentena` van en `null`, con `no_disponible["recomendaciones"] = "solo_en_snapshot"` y `no_disponible["cuarentena"] = "solo_en_snapshot"`. Para verlas: `GET /api/v1/snapshot` y `GET /api/v1/quarantine`.
+- La UI conserva las recomendaciones y la cuarentena de la última respuesta de esos endpoints, y toma del stream solo `cpu`, `ram`, `disco` y `procesos`.
+- El servidor no cierra el stream: lo cierra el cliente. Al reabrir, la UI pide primero `GET /api/v1/snapshot`.
+- Un SO no soportado responde 501 `no_implementado` con `ErrorBody`, antes de abrir el stream.
