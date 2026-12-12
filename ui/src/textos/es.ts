@@ -89,7 +89,8 @@ export const textos = {
     seguro: "Seguro",
     revisar: "Revisar",
     sin_elementos: "Nada que liberar",
-    cuarentena_nota: "Nada se borra: puedes restaurar lo que muevas.",
+    cuarentena_nota:
+      "Nada se borra solo: puedes restaurar lo que muevas o eliminarlo tú.",
   },
   recomendaciones: {
     titulo: "Recomendaciones",
@@ -212,6 +213,18 @@ export const textos = {
     restaurar: "Restaurar",
     restaurando: "Restaurando…",
     restaurado: "Restaurado en su ruta original",
+    eliminar: "Eliminar",
+    eliminado: "Eliminado definitivamente",
+    vaciar: "Vaciar cuarentena",
+    vaciada: "Cuarentena vaciada",
+    confirmar_eliminar_titulo: "¿Eliminar definitivamente?",
+    confirmar_eliminar_desc:
+      "Se borra del disco. No se puede deshacer ni restaurar.",
+    confirmar_vaciar_titulo: "¿Vaciar la cuarentena?",
+    confirmar_vaciar_desc:
+      "Se borran de forma definitiva todos los elementos. No se puede deshacer.",
+    confirmar: "Eliminar definitivamente",
+    cancelar: "Cancelar",
     movido_en: "Movido el",
     ruta_original: "Ruta original",
     tamano: "Tamaño",

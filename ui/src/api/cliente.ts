@@ -1,11 +1,13 @@
 import { PropuestaAgente } from "../contrato/analisis_v1";
 import {
   ApplySalida,
+  EliminarSalida,
   ErrorBody,
   PlanSalida,
   QuarantineSalida,
   ReniceSalida,
   RestoreSalida,
+  VaciarSalida,
 } from "../contrato/api_v1";
 import { ReportV1 } from "../contrato/report_v1";
 import { textos } from "../textos/es";
@@ -260,5 +262,22 @@ export function restaurar(id: string) {
   return solicitar("/api/v1/restore", RestoreSalida, {
     method: "POST",
     body: JSON.stringify({ id_cuarentena: id }),
+  });
+}
+
+/** Borrado definitivo de un elemento de cuarentena; solo tras confirmación de la persona. */
+export function eliminarDeCuarentena(id: string) {
+  return solicitar(
+    `/api/v1/quarantine/${encodeURIComponent(id)}`,
+    EliminarSalida,
+    { method: "DELETE" },
+  );
+}
+
+/** Borrado definitivo de toda la cuarentena; el body confirmar=true es obligatorio. */
+export function vaciarCuarentena() {
+  return solicitar("/api/v1/quarantine", VaciarSalida, {
+    method: "DELETE",
+    body: JSON.stringify({ confirmar: true }),
   });
 }
