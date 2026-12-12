@@ -61,7 +61,7 @@ def ejecutar(ruta: Path) -> tuple[str, float]:
 
     try:
         conexion = socket.create_connection(("127.0.0.1", 8765), timeout=0.5)
-    except ConnectionRefusedError:
+    except (ConnectionRefusedError, TimeoutError):
         pass
     except OSError as error:
         raise SmokeError(f"no se pudo comprobar 127.0.0.1:8765: {error}") from error
