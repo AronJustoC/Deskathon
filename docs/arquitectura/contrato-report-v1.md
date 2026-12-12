@@ -37,6 +37,10 @@ Estado: 2026-12-11. Contrato de datos entre el núcleo y la UI. Se cambia solo p
 | `recomendaciones[].consecuencias.programas` | array de `{pid, nombre}` | Solo procesos con el archivo abierto ahora; `[]` si no hay |
 | `cuarentena.bytes_en_cuarentena` | integer | Bytes que hay en cuarentena |
 | `cuarentena.elementos` | integer | Número de elementos en cuarentena |
+| `ocupacion_disco[]` | array o `null` | Qué ocupa el disco: máximo 6 carpetas del home, de mayor a menor. Opcional (default `null`) |
+| `ocupacion_disco[].nombre` | string | Solo el nombre de la carpeta, relativo al home; nunca una ruta absoluta. `"Archivos sueltos"` agrupa los archivos sueltos del home |
+| `ocupacion_disco[].bytes` | integer ≥ 0 | Suma recursiva sin seguir symlinks |
+| `incompleto` | boolean | `true` si el recorrido se cortó por tiempo (5 s) o por tope de entradas (200 000). Default `false` |
 | `no_disponible` | object | Razón por cada campo `null` |
 
 ### Recomendaciones de sistema (opcional)
