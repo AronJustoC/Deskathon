@@ -174,7 +174,9 @@ export default function App() {
         </div>
         <nav aria-label={textos.nav.aria}>
           <ul className="flex gap-1 overflow-x-auto md:flex-col">
-            {ENLACES.map((e) => {
+            {ENLACES.filter(
+              (e) => e.id !== "cuarentena" || recurso === "disco",
+            ).map((e) => {
               const activo = seccionActiva === e.id;
               return (
                 <li key={e.id}>
