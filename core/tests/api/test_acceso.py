@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from uuid import UUID
 
+import pytest
 from fastapi.testclient import TestClient
 
 from companion.adapters.cuarentena_fs import FsQuarantine
@@ -40,7 +41,6 @@ def _cliente(tmp_path: Path) -> TestClient:
         SensorFalso(),
         MAQUINA,
         cuarentena=FsQuarantine(tmp_path / "cuarentena"),
-        hosts_permitidos=frozenset({"127.0.0.1", "localhost"}),
     )
     return TestClient(app, base_url="http://127.0.0.1:8765")
 
@@ -73,11 +73,39 @@ def test_origin_ajeno_denegado_en_post(tmp_path: Path) -> None:
 def test_origin_local_o_ausente_pasa_en_post(tmp_path: Path) -> None:
     client = _cliente(tmp_path)
     r = client.post(
-        "/api/v1/restore", json=RESTORE, headers={"origin": "http://localhost:5173"}
+        "/api/v1/restore", json=RESTORE, headers={"origin": "http://127.0.0.1:8765"}
     )
     assert r.status_code == 404
     assert _codigo(r) == "elemento_no_encontrado"
     assert client.post("/api/v1/restore", json=RESTORE).status_code == 404
+
+
+@pytest.mark.parametrize(
+    "origen",
+    [
+        "http://localhost:3000",
+        "http://127.0.0.1:9999",
+        "https://127.0.0.1:8765",
+        "null",
+        "http://localhost:5173",
+    ],
+)
+def test_origin_no_exacto_denegado_en_post(tmp_path: Path, origen: str) -> None:
+    r = _cliente(tmp_path).post(
+        "/api/v1/restore", json=RESTORE, headers={"origin": origen}
+    )
+    assert r.status_code == 403
+    assert _codigo(r) == "acceso_denegado"
+
+
+def test_crear_app_local_dev_habilita_vite(monkeypatch) -> None:
+    from companion.api.__main__ import _origenes
+
+    monkeypatch.delenv("PENGUIN_OPS_DEV", raising=False)
+    assert _origenes() == {"http://127.0.0.1:8765", "http://localhost:8765"}
+    monkeypatch.setenv("PENGUIN_OPS_DEV", "1")
+    assert "http://localhost:5173" in _origenes()
+    assert "http://127.0.0.1:5173" in _origenes()
 
 
 def test_origin_se_ignora_en_get(tmp_path: Path) -> None:

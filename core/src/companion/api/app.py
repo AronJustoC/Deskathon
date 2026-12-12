@@ -131,7 +131,10 @@ def crear_app(
     registro: Mapping[str, Fabrica] = REGISTRO,
     which: Callable[[str], str | None] = shutil.which,
     almacen_jobs: AlmacenJobs | None = None,
-    hosts_permitidos: frozenset[str] | None = None,
+    hosts_permitidos: frozenset[str] = frozenset({"127.0.0.1", "localhost"}),
+    origenes_permitidos: frozenset[str] = frozenset(
+        {"http://127.0.0.1:8765", "http://localhost:8765"}
+    ),
 ) -> FastAPI:
     app = FastAPI(title="Penguin Ops")
     almacen_jobs = almacen_jobs or AlmacenJobs()
@@ -150,27 +153,27 @@ def crear_app(
         ultimas_sistema=ultimas_sistema,
     )
 
-    if hosts_permitidos is not None:
+    origenes = frozenset(o.lower() for o in origenes_permitidos)
 
-        @app.middleware("http")
-        async def _acceso(request: Request, call_next):
-            host = urlsplit(f"//{request.headers.get('host', '')}").hostname
-            origin = request.headers.get("origin")
-            permitido = host in hosts_permitidos and (
-                request.method in {"GET", "HEAD"}
-                or origin is None
-                or urlsplit(origin).hostname in hosts_permitidos
+    @app.middleware("http")
+    async def _acceso(request: Request, call_next):
+        host = urlsplit(f"//{request.headers.get('host', '')}").hostname
+        origin = request.headers.get("origin")
+        permitido = host in hosts_permitidos and (
+            request.method in {"GET", "HEAD"}
+            or origin is None
+            or origin.lower() in origenes
+        )
+        if permitido:
+            return await call_next(request)
+        body = ErrorBody(
+            error=DetalleError(
+                codigo=CodigoError.ACCESO_DENEGADO,
+                mensaje="Host u Origin no permitido",
+                detalle={},
             )
-            if permitido:
-                return await call_next(request)
-            body = ErrorBody(
-                error=DetalleError(
-                    codigo=CodigoError.ACCESO_DENEGADO,
-                    mensaje="Host u Origin no permitido",
-                    detalle={},
-                )
-            )
-            return JSONResponse(body.model_dump(mode="json", by_alias=True), 403)
+        )
+        return JSONResponse(body.model_dump(mode="json", by_alias=True), 403)
 
     @app.exception_handler(ApiError)
     async def _api_error(_: Request, exc: ApiError) -> JSONResponse:

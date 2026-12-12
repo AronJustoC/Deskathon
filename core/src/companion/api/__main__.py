@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -26,6 +27,13 @@ def _dir_ui() -> Path:
     return Path(__file__).resolve().parents[4] / "ui" / "dist"
 
 
+def _origenes() -> frozenset[str]:
+    origenes = {"http://127.0.0.1:8765", "http://localhost:8765"}
+    if os.environ.get("PENGUIN_OPS_DEV") == "1":
+        origenes |= {"http://localhost:5173", "http://127.0.0.1:5173"}
+    return frozenset(origenes)
+
+
 def crear_app_local() -> FastAPI:
     home = Path.home()
     return crear_app(
@@ -39,6 +47,7 @@ def crear_app_local() -> FastAPI:
         dir_ui=_dir_ui(),
         prioridad=PsutilPrioridad(),
         hosts_permitidos=frozenset({"127.0.0.1", "localhost"}),
+        origenes_permitidos=_origenes(),
     )
 
 

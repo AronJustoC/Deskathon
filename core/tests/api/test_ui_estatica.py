@@ -58,7 +58,10 @@ class SensorFalso:
 
 def test_ui_estatica_y_api_son_accesibles(tmp_path: Path) -> None:
     (tmp_path / "index.html").write_text('<div id="root"></div>', encoding="utf-8")
-    cliente = TestClient(crear_app(SensorFalso(), MAQUINA, dir_ui=tmp_path))
+    cliente = TestClient(
+        crear_app(SensorFalso(), MAQUINA, dir_ui=tmp_path),
+        base_url="http://127.0.0.1:8765",
+    )
 
     ui = cliente.get("/")
     assert ui.status_code == 200
@@ -70,6 +73,8 @@ def test_ui_estatica_y_api_son_accesibles(tmp_path: Path) -> None:
 
 
 def test_sin_dir_ui_la_raiz_da_404() -> None:
-    cliente = TestClient(crear_app(SensorFalso(), MAQUINA))
+    cliente = TestClient(
+        crear_app(SensorFalso(), MAQUINA), base_url="http://127.0.0.1:8765"
+    )
 
     assert cliente.get("/").status_code == 404

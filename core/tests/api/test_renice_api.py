@@ -68,7 +68,10 @@ class PrioridadFalsa:
 
 
 def _cliente(prioridad: PrioridadFalsa | None) -> TestClient:
-    return TestClient(crear_app(SensorCpu(), MAQUINA, prioridad=prioridad))  # type: ignore[arg-type]
+    return TestClient(
+        crear_app(SensorCpu(), MAQUINA, prioridad=prioridad),
+        base_url="http://127.0.0.1:8765",
+    )  # type: ignore[arg-type]
 
 
 def _id_renice(cliente: TestClient) -> str:
@@ -172,7 +175,8 @@ def test_renice_acepta_id_del_snapshot_tomado_por_analisis():
             MAQUINA,
             prioridad=PrioridadFalsa(),  # type: ignore[arg-type]
             registro={"falso": Agente},
-        )
+        ),
+        base_url="http://127.0.0.1:8765",
     )
     r = cliente.post(
         "/api/v1/analisis", json={"harness": "falso", "consentimiento": True}

@@ -48,7 +48,8 @@ def _cliente(agente: AgenteFalso, which=lambda _: None) -> TestClient:
     return TestClient(
         crear_app(
             SensorFalso(), MAQUINA, registro={"falso": lambda: agente}, which=which
-        )
+        ),
+        base_url="http://127.0.0.1:8765",
     )
 
 
