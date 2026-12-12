@@ -42,6 +42,28 @@ def test_salida_valida_y_prompt_en_el_canal_correcto(
         assert "sys-ff" in entrada
 
 
+_SOLO_LECTURA = {
+    "codex": ["--sandbox", "read-only"],
+    "gemini": ["--approval-mode", "plan"],
+    "agy": ["--mode", "plan"],
+}
+
+
+def test_args_reales_llevan_flags_de_solo_lectura(
+    clase: type[AdaptadorTexto],
+) -> None:
+    llamadas: list[list[str]] = []
+
+    def falso(args: list[str], entrada: str, timeout_s: float) -> str:
+        llamadas.append(args)
+        return _JSON
+
+    clase(ejecutor=falso).analizar(_snapshot())
+    flag, valor = _SOLO_LECTURA[clase.harness]
+    args = llamadas[0]
+    assert args[args.index(flag) + 1] == valor
+
+
 def test_salida_sin_json_devuelve_error(clase: type[AdaptadorTexto]) -> None:
     r = clase(ejecutor=lambda a, e, t: "no hay json").analizar(_snapshot())
     assert r.propuestas == [] and r.error and r.error.startswith(clase.harness)
