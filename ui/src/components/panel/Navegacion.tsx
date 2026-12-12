@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react"
-import { Layers, RefreshCw } from "lucide-react"
+import { RefreshCw } from "lucide-react"
 import { cn } from "cn"
 import { Button } from "@/components/ui/button"
+import { Lockup } from "@/components/atoms/marca"
 import { textos } from "@/textos/es"
 
 const secciones = ["estado", "liberar", "cuarentena"] as const
@@ -35,12 +36,9 @@ export function Navegacion({ enCuarentena, onAnalizar }: { enCuarentena: number;
     <header className="sticky top-0 z-40 bg-background">
       <nav
         aria-label="Zonas de la página"
-        className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2 sm:h-16 sm:flex-nowrap sm:px-6 sm:py-0 lg:px-8"
+        className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-3 sm:h-20 sm:flex-nowrap sm:px-6 sm:py-0 lg:px-8"
       >
-        <p className="flex items-center gap-2 text-lg font-semibold">
-          <Layers className="size-6" aria-hidden="true" />
-          {textos.marca}
-        </p>
+        <Lockup tamano="lg" />
         <ul className="order-3 flex w-full gap-1 overflow-x-auto rounded-full border border-[color:var(--borde-tarjeta)] bg-card p-1 sm:order-none sm:w-auto">
           {secciones.map((id) => {
             const esta = activa === id
@@ -55,7 +53,7 @@ export function Navegacion({ enCuarentena, onAnalizar }: { enCuarentena: number;
                   onClick={ir(id)}
                   aria-current={esta ? "location" : undefined}
                   className={cn(
-                    "flex h-11 items-center rounded-full px-[18px] text-base font-medium transition-colors duration-150 ease-out",
+                    "flex h-10 items-center rounded-full px-5 text-[15px] font-medium tracking-[-0.01em] outline-none transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--foco)",
                     esta
                       ? "bg-(--destacada) text-(--destacada-texto)"
                       : "text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -67,7 +65,7 @@ export function Navegacion({ enCuarentena, onAnalizar }: { enCuarentena: number;
             )
           })}
         </ul>
-        <Button variant="outline" onClick={onAnalizar} aria-label={textos.analizar} className="px-0 sm:px-5 max-sm:size-11">
+        <Button variant="secondary" onClick={onAnalizar} aria-label={textos.analizar} className="h-10 rounded-full px-0 sm:px-5 max-sm:size-11">
           <RefreshCw aria-hidden="true" />
           <span className="hidden sm:inline">{textos.analizar}</span>
         </Button>

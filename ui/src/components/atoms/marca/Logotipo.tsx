@@ -8,13 +8,13 @@ export function Logotipo({ tamano = "sm", className, ...props }: LogotipoProps) 
   return (
     <span
       className={cn(
-        "font-[650] leading-none tracking-[-0.02em]",
-        tamano === "sm" ? "text-[16px]" : "text-[18px]",
+        "font-sans font-[650] leading-none tracking-[-0.035em]",
+        tamano === "sm" ? "text-[16px]" : "text-[22px]",
         className
       )}
       {...props}
     >
-      Companion
+      PenguinOps
     </span>
   )
 }

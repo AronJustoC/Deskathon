@@ -6,7 +6,7 @@ export function LockupInvertido({ className, ...props }: React.ComponentProps<"d
   return (
     <div
       role="img"
-      aria-label="Companion"
+      aria-label="PenguinOps"
       className={cn("inline-flex items-center gap-2 rounded-2xl bg-[#171717] p-4 text-white", className)}
       {...props}
     >
