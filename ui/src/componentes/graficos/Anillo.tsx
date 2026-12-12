@@ -30,7 +30,7 @@ export function Anillo({
           data={[{ valor: porcentaje ?? 0 }]}
           innerRadius="72%"
           outerRadius="100%"
-          barSize={8}
+          barSize={10}
           startAngle={90}
           endAngle={-270}
           accessibilityLayer={false}

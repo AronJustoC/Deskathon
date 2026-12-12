@@ -58,6 +58,7 @@ describe("Recomendaciones de sistema", () => {
   it("lista ambos títulos, renice deshabilitado y sin cuarentena", () => {
     render(
       <Recomendaciones
+        recurso="cpu"
         recomendaciones={[]}
         sistema={[cpu, zombi]}
         onMover={vi.fn()}
@@ -83,6 +84,7 @@ describe("Recomendaciones de sistema", () => {
     renice.mockReturnValueOnce(new Promise((r) => (resolver = r)));
     render(
       <Recomendaciones
+        recurso="cpu"
         recomendaciones={[]}
         sistema={[cpu]}
         onMover={vi.fn()}
@@ -110,6 +112,7 @@ describe("Recomendaciones de sistema", () => {
     renice.mockRejectedValueOnce(new ErrorApi("proceso_cambiado", 409));
     render(
       <Recomendaciones
+        recurso="cpu"
         recomendaciones={[]}
         sistema={[cpu]}
         onMover={vi.fn()}
@@ -129,7 +132,12 @@ describe("Recomendaciones de sistema", () => {
 
   it("sin recomendaciones_sistema no hay sección", () => {
     render(
-      <Recomendaciones recomendaciones={[]} sistema={null} onMover={vi.fn()} />,
+      <Recomendaciones
+        recurso="cpu"
+        recomendaciones={[]}
+        sistema={null}
+        onMover={vi.fn()}
+      />,
     );
     expect(screen.queryByText(s.tipo.cpu_sostenida.titulo)).toBeNull();
     expect(screen.queryByLabelText("Rendimiento del equipo")).toBeNull();

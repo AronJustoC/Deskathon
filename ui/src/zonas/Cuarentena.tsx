@@ -37,7 +37,7 @@ export function Cuarentena({ datos, onRestaurado }: Props) {
 
   return (
     <section>
-      <h2>{t.titulo}</h2>
+      <h3 className="font-semibold text-[17px]">{t.titulo}</h3>
       <p>{`${t.bytes_en_cuarentena}: ${formatoBytes(datos?.bytes_en_cuarentena ?? null)}`}</p>
       {error && <p role="alert">{error}</p>}
       {!datos || datos.elementos.length === 0 ? (
@@ -47,7 +47,7 @@ export function Cuarentena({ datos, onRestaurado }: Props) {
           {datos.elementos.map((elemento) => (
             <li
               key={elemento.id_cuarentena}
-              className="space-y-1 rounded-md border p-3"
+              className="space-y-2 rounded-2xl bg-[#F5F0E8] p-4"
             >
               <dl className="text-sm">
                 <dt>{t.ruta_original}</dt>

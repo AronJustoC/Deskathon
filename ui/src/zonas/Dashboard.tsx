@@ -1,8 +1,24 @@
+import {
+  Archive,
+  CheckCircle,
+  FileArchive,
+  Package,
+  Pulse,
+  Shield,
+  Sparkle,
+} from "@phosphor-icons/react";
+
 import { type ReactNode, useState } from "react";
 import { Anillo } from "@/componentes/graficos/Anillo";
 import { Dona } from "@/componentes/graficos/Dona";
 import { Histograma } from "@/componentes/graficos/Histograma";
-import { COLOR, COLOR_ANTERIOR, PISTA } from "@/componentes/graficos/paleta";
+import {
+  COLOR,
+  COLOR_ANTERIOR,
+  FONDO_RECURSO,
+  PISTA,
+} from "@/componentes/graficos/paleta";
+import { ZonaCabecera } from "@/componentes/ZonaCabecera";
 import {
   detalleRecurso,
   porcentajeRecurso,
@@ -27,7 +43,29 @@ type Props = {
   onAnalizar: () => void;
   analizando?: boolean;
   enVivo?: boolean;
+  /** Recurso elegido en el paso 1; lo controla App para filtrar recomendaciones. */
+  recurso: Recurso;
+  onElegirRecurso: (recurso: Recurso) => void;
 };
+
+// Textos de zonas y grupos de acción: locales a esta vista, como en Recomendaciones.
+const etZonas = {
+  consumo_titulo: "Qué lo consume",
+  consumo_desc: "Procesos, reparto y tendencia del recurso elegido.",
+  accion_titulo: "Qué puedes liberar",
+  accion_desc: "Resumen por tipo. Revisa cada grupo antes de moverlo.",
+  tipo: {
+    cache: "Archivos temporales que el sistema vuelve a crear.",
+    instalador: "Paquetes descargados que ya no necesitas.",
+    archivo_grande: "Archivos grandes que puedes revisar.",
+  },
+} as const;
+
+const ICONO_ACCION = {
+  cache: Archive,
+  instalador: Package,
+  archivo_grande: FileArchive,
+} as const;
 
 const NOMBRE: Record<Recurso, string> = {
   ram: t.ram,
@@ -48,7 +86,7 @@ function Panel({
     <section
       id={id}
       className={cn(
-        "rounded-3xl border border-white/60 bg-white/90 p-6 shadow-[0_12px_32px_rgb(0_0_0/0.08)]",
+        "rounded-[28px] bg-white p-7 shadow-[0_2px_16px_rgb(90_60_30/0.06)]",
         className,
       )}
     >
@@ -65,15 +103,15 @@ function Chip({
   children: ReactNode;
 }) {
   const estilos = {
-    bien: "border-[#22C55E] bg-[#E6F4EC] text-[#15803D]",
-    atencion: "border-[#B7791F] bg-[#FFF4D6] text-[#7A4E0B]",
-    neutro: "border-[#6B7280] bg-white text-[#111827]",
-    blanco: "border-white bg-white/20 text-white",
+    bien: "bg-[#FF6B3D]/12 text-[#C2410C]",
+    atencion: "bg-[#C2410C] text-white",
+    neutro: "bg-white/60 text-[#1F1F2E]",
+    blanco: "bg-white/25 text-white",
   }[tono];
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[14px] font-medium",
+        "inline-flex items-center rounded-full px-3 py-1 text-[13px] font-medium tracking-[-0.005em]",
         estilos,
       )}
     >
@@ -84,9 +122,9 @@ function Chip({
 
 function Barra({ porcentaje, color }: { porcentaje: number; color: string }) {
   return (
-    <div className="h-3 w-full rounded-full bg-[#E5E7EB]">
+    <div className="h-2 w-full rounded-full bg-white/60">
       <div
-        className="h-3 rounded-full"
+        className="h-2 rounded-full transition-[width] duration-500 ease-out"
         style={{
           width: `${Math.min(Math.max(porcentaje, 0), 100)}%`,
           background: color,
@@ -98,7 +136,7 @@ function Barra({ porcentaje, color }: { porcentaje: number; color: string }) {
 
 function NoDisponible({ razon }: { razon?: string }) {
   return (
-    <p className="text-[15px] text-[#4B5563]">
+    <p className="text-[15px] text-[#6B6B80]">
       {t.no_disponible}
       {razon ? `: ${razon}` : ""}
     </p>
@@ -119,16 +157,20 @@ function Titular({
     (r) => (porcentajes[r] ?? 0) >= UMBRAL_ATENCION,
   ).sort((a, b) => (porcentajes[b] ?? 0) - (porcentajes[a] ?? 0))[0];
   return (
-    <h2 className="text-[32px] leading-tight font-normal text-[#111827]">
+    <h2 className="text-[40px] leading-[1.1] font-semibold tracking-[-0.03em] text-[#8A8A9E] max-sm:text-[32px]">
       {critico ? (
         <>
           {t.titular_pero}
-          <strong className="font-semibold">{t.atencion_frase[critico]}</strong>
+          <strong className="font-semibold text-[#1F1F2E]">
+            {t.atencion_frase[critico]}
+          </strong>
         </>
       ) : (
         <>
           {t.titular_bien}
-          <strong className="font-semibold">{t.titular_bien_fuerte}</strong>
+          <strong className="font-semibold text-[#1F1F2E]">
+            {t.titular_bien_fuerte}
+          </strong>
         </>
       )}
     </h2>
@@ -152,12 +194,10 @@ function TarjetaRecurso({
   return (
     <label
       className={cn(
-        "relative flex cursor-pointer flex-col gap-4 rounded-3xl border p-5 shadow-[0_12px_32px_rgb(0_0_0/0.08)] focus-within:ring-2 focus-within:ring-[#1D4ED8] focus-within:ring-offset-2",
-        activa
-          ? "border-transparent text-white"
-          : "border-white/60 bg-white/90 text-[#111827]",
+        "relative flex cursor-pointer flex-col gap-5 rounded-[28px] p-6 shadow-[0_1px_2px_rgb(15_15_40/0.04),0_8px_28px_rgb(15_15_40/0.06)] transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgb(15_15_40/0.05),0_16px_40px_rgb(15_15_40/0.10)] focus-within:ring-2 focus-within:ring-[#FF6B3D] focus-within:ring-offset-2",
+        activa ? "text-white" : "text-[#1F1F2E]",
       )}
-      style={activa ? { background: COLOR[recurso] } : undefined}
+      style={{ background: activa ? "#111827" : FONDO_RECURSO[recurso] }}
     >
       <input
         type="radio"
@@ -230,7 +270,7 @@ function Procesos({
   if (recurso === "disco") {
     cuerpo = <NoDisponible />;
   } else if (!visibles || visibles.length === 0) {
-    cuerpo = <p className="text-[15px] text-[#4B5563]">{t.sin_procesos}</p>;
+    cuerpo = <p className="text-[15px] text-[#6B6B80]">{t.sin_procesos}</p>;
   } else {
     cuerpo = (
       <ul className="space-y-3">
@@ -250,7 +290,7 @@ function Procesos({
             <li key={p.pid} className="space-y-1">
               <div className="flex justify-between gap-2 text-[15px]">
                 <span className="truncate font-medium">{p.nombre}</span>
-                <span className="text-[#4B5563]">{texto}</span>
+                <span className="text-[#6B6B80]">{texto}</span>
               </div>
               <Barra porcentaje={valor ?? 0} color={COLOR[recurso]} />
             </li>
@@ -265,10 +305,10 @@ function Procesos({
       <div className="flex items-start justify-between gap-3">
         <h4 className="text-[17px] font-semibold">{t.usando[recurso]}</h4>
         {enVivo && (
-          <span className="inline-flex shrink-0 items-center gap-2 text-[14px] text-[#4B5563]">
+          <span className="inline-flex shrink-0 items-center gap-2 text-[14px] text-[#6B6B80]">
             <span
               aria-hidden="true"
-              className="size-2 rounded-full bg-[#15803D] motion-safe:animate-pulse"
+              className="size-2 rounded-full bg-[#FF6B3D] motion-safe:animate-pulse"
             />
             {t.en_vivo}
           </span>
@@ -280,7 +320,7 @@ function Procesos({
           type="button"
           aria-expanded={todos}
           onClick={() => setTodos((v) => !v)}
-          className="text-[15px] font-medium underline underline-offset-4"
+          className="text-[15px] font-medium text-[#C2410C] underline underline-offset-4"
         >
           {`${todos ? t.ver_menos_procesos : t.ver_mas_procesos} (${top.length})`}
         </button>
@@ -319,7 +359,7 @@ function Reparto({
               <span className="text-[20px] font-semibold">
                 {reparto.textoLibre}
               </span>
-              <span className="text-[14px] text-[#4B5563]">{t.libre}</span>
+              <span className="text-[14px] text-[#6B6B80]">{t.libre}</span>
             </Dona>
           </div>
           <ul className="space-y-1 text-[15px]">
@@ -338,7 +378,7 @@ function Reparto({
               <span className="flex items-center gap-2">
                 <span
                   aria-hidden="true"
-                  className="size-2.5 rounded-full bg-[#E5E7EB]"
+                  className="size-2.5 rounded-full bg-[#9A9AAE]/40"
                 />
                 {t.libre}
               </span>
@@ -347,7 +387,7 @@ function Reparto({
           </ul>
         </>
       )}
-      <p className="text-[14px] text-[#4B5563]">
+      <p className="text-[14px] text-[#9A9AAE]">
         {t.desglose}: {t.no_disponible}
       </p>
     </Panel>
@@ -362,16 +402,16 @@ function Recomendacion({ informe }: { informe: ReportV1 }) {
   const libreAhora = hayDisco ? (disco.libre_bytes ?? 0) : 0;
   const totalDisco = disco?.total_bytes ?? 0;
   return (
-    <Panel className="flex flex-col gap-4">
+    <Panel className="flex flex-col gap-4 bg-[#F6EFE3]">
       <h4 className="text-[17px] font-semibold">{t.recomendamos}</h4>
       {recs.length === 0 ? (
-        <p className="text-[15px] text-[#4B5563]">{t.nada_que_liberar}</p>
+        <p className="text-[15px] text-[#6B6B80]">{t.nada_que_liberar}</p>
       ) : (
         <>
           <p className="text-[20px] font-semibold">
             {`${t.puedes_liberar} ${formatoBytes(total)}`}
           </p>
-          <p className="text-[15px] text-[#4B5563]">
+          <p className="text-[15px] text-[#6B6B80]">
             {`${recs.length} ${t.elementos}`}
           </p>
           {hayDisco && (
@@ -400,7 +440,7 @@ function Recomendacion({ informe }: { informe: ReportV1 }) {
           )}
           <a
             href="#recomendaciones"
-            className="mt-auto inline-flex h-11 items-center justify-center rounded-full bg-[#111827] px-6 text-[15px] font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
+            className="mt-auto inline-flex h-11 items-center justify-center rounded-full bg-[#1C1C22] px-6 transition-[background-color,transform] duration-150 ease-out hover:bg-[#33333D] active:scale-[0.98] text-[15px] font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B3D]"
           >
             {t.ver_recomendaciones}
           </a>
@@ -412,32 +452,63 @@ function Recomendacion({ informe }: { informe: ReportV1 }) {
 
 function TarjetasAccion({ informe }: { informe: ReportV1 }) {
   const recs = informe.recomendaciones ?? [];
-  const tipos = ["cache", "instalador", "archivo_grande"] as const;
+  const tipos = (["cache", "instalador", "archivo_grande"] as const).filter(
+    (tipo) => recs.some((r) => r.tipo === tipo),
+  );
+  const cuarentenaActiva = informe.cuarentena?.bytes_en_cuarentena != null;
+  if (tipos.length === 0 && !cuarentenaActiva) {
+    return (
+      <Panel className="flex items-center gap-4">
+        <CheckCircle
+          aria-hidden="true"
+          weight="duotone"
+          className="size-8 text-[#C2410C]"
+        />
+        <p className="text-[17px] font-semibold text-[#1F1F2E]">
+          {t.sin_elementos}
+        </p>
+      </Panel>
+    );
+  }
   return (
     <>
       {tipos.map((tipo) => {
         const grupo = recs.filter((r) => r.tipo === tipo);
         const suma = grupo.reduce((s, r) => s + r.tamano_bytes, 0);
         const seguro = grupo.every((r) => r.riesgo === "bajo");
+        const Icono = ICONO_ACCION[tipo];
         return (
           <Panel key={tipo} className="flex flex-col gap-3">
-            {grupo.length > 0 && (
-              <div>
+            <div className="flex items-center justify-between gap-2">
+              <Icono
+                aria-hidden="true"
+                weight="duotone"
+                className="size-8 text-[#C2410C]"
+              />
+              {grupo.length > 0 && (
                 <Chip tono={seguro ? "bien" : "atencion"}>
                   {seguro ? t.seguro : t.revisar}
                 </Chip>
-              </div>
-            )}
+              )}
+            </div>
             <h4 className="text-[17px] font-semibold">
               {textos.recomendaciones.tipo[tipo]}
             </h4>
-            <p className="text-[32px] leading-none font-semibold">
+            <p className="text-[15px] text-[#6B6B80]">{etZonas.tipo[tipo]}</p>
+            <p
+              className={cn(
+                "font-semibold leading-none",
+                grupo.length === 0
+                  ? "text-[17px] text-[#6B6B80]"
+                  : "text-[28px]",
+              )}
+            >
               {grupo.length === 0 ? t.sin_elementos : formatoBytes(suma)}
             </p>
             {grupo.length > 0 && (
               <a
                 href="#recomendaciones"
-                className="mt-auto inline-flex h-11 items-center justify-center rounded-full border border-[#6B7280] bg-white px-6 text-[15px] font-medium text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
+                className="mt-auto inline-flex h-11 items-center justify-center rounded-full bg-[#F5F0E8] px-6 transition-[background-color,transform] duration-150 ease-out hover:bg-[#EDE6DA] active:scale-[0.98] text-[15px] font-medium text-[#1F1F2E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B3D]"
               >
                 {textos.recomendaciones.ver_detalle}
               </a>
@@ -445,17 +516,22 @@ function TarjetasAccion({ informe }: { informe: ReportV1 }) {
           </Panel>
         );
       })}
-      <Panel className="flex flex-col gap-3 bg-[#F5F5F5]">
-        <h4 className="text-[17px] font-semibold">
-          {textos.cuarentena.titulo}
-        </h4>
-        <p className="text-[32px] leading-none font-semibold">
-          {informe.cuarentena?.bytes_en_cuarentena == null
-            ? t.no_disponible
-            : formatoBytes(informe.cuarentena.bytes_en_cuarentena)}
-        </p>
-        <p className="text-[15px] text-[#4B5563]">{t.cuarentena_nota}</p>
-      </Panel>
+      {cuarentenaActiva && (
+        <Panel className="flex flex-col gap-3 bg-[#F5F0E8]">
+          <Shield
+            aria-hidden="true"
+            weight="duotone"
+            className="size-8 text-[#1F1F2E]"
+          />
+          <h4 className="text-[17px] font-semibold">
+            {textos.cuarentena.titulo}
+          </h4>
+          <p className="text-[28px] leading-none font-semibold">
+            {formatoBytes(informe.cuarentena?.bytes_en_cuarentena ?? 0)}
+          </p>
+          <p className="text-[15px] text-[#6B6B80]">{t.cuarentena_nota}</p>
+        </Panel>
+      )}
     </>
   );
 }
@@ -466,8 +542,9 @@ export function Dashboard({
   onAnalizar,
   analizando = false,
   enVivo = false,
+  recurso,
+  onElegirRecurso,
 }: Props) {
-  const [recurso, setRecurso] = useState<Recurso>("ram");
   const porcentajes = {
     ram: porcentajeRecurso(informe, "ram"),
     cpu: porcentajeRecurso(informe, "cpu"),
@@ -479,11 +556,11 @@ export function Dashboard({
     .slice(-MAX_LECTURAS);
 
   return (
-    <section id="estado" className="space-y-8">
+    <section id="estado" className="space-y-12">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
           <Titular porcentajes={porcentajes} />
-          <p className="text-[15px] text-[#4B5563]">
+          <p className="text-[15px] text-[#6B6B80]">
             {t.ultima_lectura}:{" "}
             <time data-testid="lectura-hora" dateTime={informe.generado_en}>
               {formatoFecha(informe.generado_en)}
@@ -491,24 +568,21 @@ export function Dashboard({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <span className="inline-flex h-11 items-center rounded-full border border-[#6B7280] bg-white px-5 text-[15px] text-[#111827]">
+          <span className="inline-flex h-10 items-center rounded-full bg-white/60 px-5 text-[15px] backdrop-blur-xl font-medium text-[#1F1F2E] ring-1 ring-white/70">
             {`${t.equipo} · ${t.so[informe.so]}`}
           </span>
           <button
             type="button"
             onClick={onAnalizar}
             disabled={analizando}
-            className="inline-flex h-11 items-center justify-center rounded-full bg-[#111827] px-6 text-[15px] font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] disabled:opacity-50"
+            className="inline-flex h-11 items-center justify-center rounded-full bg-[#1C1C22] px-6 transition-[background-color,transform] duration-150 ease-out hover:bg-[#33333D] active:scale-[0.98] text-[15px] font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B3D] disabled:opacity-50"
           >
             {analizando ? t.analizando : t.analizar}
           </button>
         </div>
       </header>
 
-      <div className="space-y-4">
-        <h3 className="text-[20px] font-semibold">
-          {`${t.paso} 1 · ${t.paso1}`}
-        </h3>
+      <div className="space-y-5">
         <fieldset className="grid gap-4 md:grid-cols-3">
           <legend className="sr-only">{t.paso1}</legend>
           {RECURSOS.map((r) => (
@@ -517,17 +591,20 @@ export function Dashboard({
               recurso={r}
               informe={informe}
               activa={recurso === r}
-              onElegir={() => setRecurso(r)}
+              onElegir={() => onElegirRecurso(r)}
             />
           ))}
         </fieldset>
       </div>
 
-      <div className="space-y-4">
-        <h3 className="text-[20px] font-semibold">
-          {`${t.paso} 2 · ${t.paso2}`}
-        </h3>
-        <div className="grid gap-4 lg:grid-cols-[540px_296px_1fr]">
+      <div className="space-y-6">
+        <ZonaCabecera
+          id="zona-consumo"
+          icono={Pulse}
+          titulo={etZonas.consumo_titulo}
+          descripcion={etZonas.consumo_desc}
+        />
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)]">
           <Procesos informe={informe} recurso={recurso} enVivo={enVivo} />
           <Reparto informe={informe} recurso={recurso} />
           <Recomendacion informe={informe} />
@@ -537,7 +614,7 @@ export function Dashboard({
             <h4 className="text-[17px] font-semibold">
               {`${t.historial_titulo} · ${NOMBRE[recurso]}`}
             </h4>
-            <div className="flex items-center gap-4 text-[14px] text-[#4B5563]">
+            <div className="flex items-center gap-4 text-[14px] text-[#6B6B80]">
               <span className="flex items-center gap-2">
                 <span
                   aria-hidden="true"
@@ -571,10 +648,13 @@ export function Dashboard({
         </Panel>
       </div>
 
-      <div className="space-y-4">
-        <h3 className="text-[20px] font-semibold">
-          {`${t.paso} 3 · ${t.paso3}`}
-        </h3>
+      <div className="space-y-6">
+        <ZonaCabecera
+          id="zona-accion"
+          icono={Sparkle}
+          titulo={etZonas.accion_titulo}
+          descripcion={etZonas.accion_desc}
+        />
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <TarjetasAccion informe={informe} />
         </div>

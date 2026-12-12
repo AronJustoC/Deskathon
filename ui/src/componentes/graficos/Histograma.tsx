@@ -1,3 +1,4 @@
+import { useId } from "react";
 import {
   Area,
   AreaChart,
@@ -19,19 +20,20 @@ type Props = {
   ahora: string;
 };
 
-const EJE = "#4B5563";
-const REJILLA = "#D1D5DB";
+const EJE = "#6B6B80";
+const REJILLA = "#E4E2EE";
+const TINTA = "#1F1F2E";
 
 export function Histograma({
   valores,
   colorFuerte,
-  colorClaro,
   etiqueta,
   inicio,
   ahora,
 }: Props) {
   const ultimo = valores.length - 1;
   const datos = valores.map((valor, i) => ({ i, valor }));
+  const idGradiente = `hist-${useId().replace(/:/g, "")}`;
   return (
     <div role="img" aria-label={etiqueta} className="h-[200px] w-full">
       <ResponsiveContainer
@@ -44,6 +46,12 @@ export function Histograma({
           margin={{ top: 12, right: 16, bottom: 18, left: 8 }}
           accessibilityLayer={false}
         >
+          <defs>
+            <linearGradient id={idGradiente} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={colorFuerte} stopOpacity={0.35} />
+              <stop offset="100%" stopColor={colorFuerte} stopOpacity={0.02} />
+            </linearGradient>
+          </defs>
           <CartesianGrid
             stroke={REJILLA}
             strokeDasharray="4 4"
@@ -64,7 +72,7 @@ export function Histograma({
               value="tiempo"
               position="insideBottom"
               offset={-10}
-              style={{ fontSize: 13, fontWeight: 600, fill: "#111827" }}
+              style={{ fontSize: 13, fontWeight: 600, fill: TINTA }}
             />
           </XAxis>
           <YAxis
@@ -81,15 +89,18 @@ export function Histograma({
               angle={-90}
               position="insideLeft"
               offset={0}
-              style={{ fontSize: 13, fontWeight: 600, fill: "#111827" }}
+              style={{ fontSize: 13, fontWeight: 600, fill: TINTA }}
             />
           </YAxis>
           <Tooltip
             formatter={(v) => [`${Number(v).toFixed(1)}%`, "uso"]}
             labelFormatter={() => ""}
             contentStyle={{
-              borderRadius: 12,
-              border: "1px solid #E5E7EB",
+              borderRadius: 14,
+              border: "1px solid rgb(255 255 255 / .7)",
+              background: "rgb(255 255 255 / .85)",
+              backdropFilter: "blur(12px)",
+              boxShadow: "0 8px 24px rgb(15 15 40 / .12)",
               fontSize: 13,
             }}
           />
@@ -97,9 +108,8 @@ export function Histograma({
             type="monotone"
             dataKey="valor"
             stroke={colorFuerte}
-            strokeWidth={2}
-            fill={colorClaro}
-            fillOpacity={0.45}
+            strokeWidth={2.25}
+            fill={`url(#${idGradiente})`}
             dot={false}
             activeDot={{ r: 4, fill: colorFuerte, stroke: "#FFFFFF" }}
             isAnimationActive={false}

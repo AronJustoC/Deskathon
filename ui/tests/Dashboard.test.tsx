@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ReportV1 } from "../src/contrato/report_v1";
+import type { Recurso } from "../src/lib/recursos";
 import { textos } from "../src/textos/es";
 import { Dashboard } from "../src/zonas/Dashboard";
 import fixture from "./fixtures/report.json";
@@ -11,7 +13,14 @@ afterEach(cleanup);
 
 describe("Dashboard", () => {
   it("muestra el % de CPU, un proceso y la hora de la lectura", () => {
-    render(<Dashboard informe={informe} onAnalizar={() => {}} />);
+    render(
+      <Dashboard
+        informe={informe}
+        onAnalizar={() => {}}
+        recurso="ram"
+        onElegirRecurso={() => {}}
+      />,
+    );
     expect(screen.getByText("24%")).toBeInTheDocument();
     expect(screen.getByText("firefox")).toBeInTheDocument();
     expect(screen.getByTestId("lectura-hora")).toHaveTextContent(/2026/);
@@ -23,7 +32,14 @@ describe("Dashboard", () => {
       ram: null,
       no_disponible: { ram: "sensor_ausente" },
     };
-    render(<Dashboard informe={sinRam} onAnalizar={() => {}} />);
+    render(
+      <Dashboard
+        informe={sinRam}
+        onAnalizar={() => {}}
+        recurso="ram"
+        onElegirRecurso={() => {}}
+      />,
+    );
     expect(
       screen.getByText(`${textos.dashboard.no_disponible}: sensor_ausente`),
     ).toBeInTheDocument();
@@ -31,7 +47,14 @@ describe("Dashboard", () => {
 
   it("clic en Analizar llama a onAnalizar una vez", async () => {
     const onAnalizar = vi.fn();
-    render(<Dashboard informe={informe} onAnalizar={onAnalizar} />);
+    render(
+      <Dashboard
+        informe={informe}
+        onAnalizar={onAnalizar}
+        recurso="ram"
+        onElegirRecurso={() => {}}
+      />,
+    );
     await userEvent.click(
       screen.getByRole("button", { name: textos.dashboard.analizar }),
     );
@@ -39,7 +62,15 @@ describe("Dashboard", () => {
   });
 
   it("con analizando el botón está deshabilitado", () => {
-    render(<Dashboard informe={informe} onAnalizar={() => {}} analizando />);
+    render(
+      <Dashboard
+        informe={informe}
+        onAnalizar={() => {}}
+        analizando
+        recurso="ram"
+        onElegirRecurso={() => {}}
+      />,
+    );
     expect(
       screen.getByRole("button", { name: textos.dashboard.analizando }),
     ).toBeDisabled();
@@ -61,7 +92,18 @@ describe("Dashboard", () => {
   });
 
   it("cambiar de recurso con los radios actualiza la lista de procesos", async () => {
-    render(<Dashboard informe={informe} onAnalizar={() => {}} />);
+    function Envoltorio() {
+      const [recurso, setRecurso] = useState<Recurso>("ram");
+      return (
+        <Dashboard
+          informe={informe}
+          onAnalizar={() => {}}
+          recurso={recurso}
+          onElegirRecurso={setRecurso}
+        />
+      );
+    }
+    render(<Envoltorio />);
     await userEvent.click(screen.getByRole("radio", { name: /Procesador/ }));
     expect(screen.getByText(textos.dashboard.usando.cpu)).toBeInTheDocument();
     expect(screen.getByText("12.4%")).toBeInTheDocument();

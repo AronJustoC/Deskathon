@@ -13,11 +13,11 @@
     "contrato:check": "bun run contrato && git diff --exit-code -- src/contrato"
   },
   "dependencies": {
+    "@phosphor-icons/react": "2.1.10",
     "@radix-ui/react-dialog": "^1.1.15",
     "@radix-ui/react-popover": "^1.1.15",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "lucide-react": "^0.468.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "recharts": "^3.11.3",

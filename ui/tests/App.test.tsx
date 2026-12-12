@@ -104,6 +104,8 @@ describe("App", () => {
     render(<App />);
     await screen.findByText("firefox");
     await waitFor(() => expect(FakeEventSource.instancias).toHaveLength(1));
+    // Las recomendaciones de archivos son de disco: hay que elegir ese recurso.
+    await userEvent.click(screen.getByRole("radio", { name: /Disco/ }));
 
     expect(orden.indexOf("snapshot")).toBeLessThan(orden.indexOf("stream"));
     expect(
@@ -133,6 +135,8 @@ describe("App", () => {
         elementos: [],
       });
     render(<App />);
+    await screen.findByText("firefox");
+    await user.click(screen.getByRole("radio", { name: /Disco/ }));
     await screen.findByText(informe.recomendaciones[0].beneficio_texto);
     await user.click(
       screen.getByRole("checkbox", {
