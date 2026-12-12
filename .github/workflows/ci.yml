@@ -14,3 +14,36 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff check
       - run: uv run pytest tests/contract
+  binario:
+    name: binario (${{ matrix.os }})
+    needs: contrato-dominio
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artefacto: companion-linux-x64
+            ejecutable: dist/companion/companion
+          - os: windows-latest
+            artefacto: companion-windows-x64
+            ejecutable: dist/companion/companion.exe
+          - os: macos-latest
+            artefacto: companion-macos-arm64
+            ejecutable: dist/companion/companion
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: core
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked
+      - run: uv run pyinstaller --noconfirm --clean --onedir --name companion --paths src src/companion/api/__main__.py
+      - run: uv run python scripts/smoke_binario.py ${{ matrix.ejecutable }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artefacto }}
+          path: core/dist/companion/
+          if-no-files-found: error
+          retention-days: 7
