@@ -55,3 +55,10 @@ def test_id_recomendacion_determinista_y_distintivo():
     assert result != id_recomendacion("instalador", "/home/u/.cache/pip")
     assert result.startswith("rec-")
     assert len(result) == 16
+
+
+def test_umbral_cache_100mb():
+    mb = 1024 * 1024
+    assert supera_umbral(150 * mb, "cache")
+    assert not supera_umbral(150 * mb, "descargas")
+    assert not supera_umbral(99 * mb, "cache")

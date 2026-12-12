@@ -131,9 +131,9 @@ def _candidato(
     )
 
 
-def test_umbral_600_mb_entra_y_100_mb_se_omite() -> None:
+def test_umbral_600_mb_entra_y_50_mb_se_omite() -> None:
     cand_grande = _candidato("/home/usuario/.cache/pip", 600, origen="cache")
-    cand_chico = _candidato("/home/usuario/.cache/npm", 100, origen="cache")
+    cand_chico = _candidato("/home/usuario/.cache/npm", 50, origen="cache")
     escaner = EscanerFalso(
         LecturaCandidatos(
             candidatos=[cand_grande, cand_chico],
@@ -157,6 +157,32 @@ def test_umbral_600_mb_entra_y_100_mb_se_omite() -> None:
     assert rec.tipo == Tipo.CACHE
     assert rec.tamano_bytes == 600 * MIB
     assert rec.riesgo == Riesgo.BAJO
+
+
+def _recomendar(cand: Candidato):
+    return AnalizarSistema(
+        SensorFalso(),
+        escaner=EscanerFalso(
+            LecturaCandidatos(candidatos=[cand], raices_escaneadas=RAICES_ESCANEADAS)
+        ),
+        rutas=RutasFalsas(),
+        inspector=InspectorFalso(),
+        cuarentena=CuarentenaFalsa(),
+        home=HOME,
+    ).ejecutar(MAQUINA, So.LINUX).recomendaciones
+
+
+def test_cache_150mb_entra() -> None:
+    recs = _recomendar(_candidato("/home/usuario/.cache/yarn", 150, origen="cache"))
+    assert recs is not None
+    assert [r.ruta for r in recs] == ["/home/usuario/.cache/yarn"]
+
+
+def test_descarga_150mb_no_entra() -> None:
+    recs = _recomendar(
+        _candidato("/home/usuario/Descargas/x.iso", 150, origen="descargas")
+    )
+    assert not recs
 
 
 def test_candidatos_protegidos_no_salen_en_recomendaciones() -> None:

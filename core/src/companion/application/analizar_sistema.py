@@ -148,7 +148,7 @@ class AnalizarSistema:
         aceptados: list[tuple[str, TipoItem, str, Candidato]] = []
         vistos: set[str] = set()
         for cand in lectura_cand.candidatos:
-            if not supera_umbral(cand.tamano_bytes):
+            if not supera_umbral(cand.tamano_bytes, cand.origen):
                 continue
             ruta_resuelta = self._rutas.resolver(cand.ruta)
             if es_protegida(
