@@ -113,6 +113,56 @@ export const textos = {
     sin_consecuencias: "Ningún proceso lo está usando.",
     consecuencias_desconocidas: "No se pudo comprobar si algún proceso lo usa.",
     mover_a_cuarentena: "Mover a cuarentena",
+    sistema: {
+      tipo: {
+        memoria_proceso: {
+          titulo: "Proceso con mucha memoria",
+          explicacion:
+            "Un programa ocupa una parte grande de la memoria del equipo.",
+        },
+        cpu_sostenida: {
+          titulo: "Procesador ocupado de forma continua",
+          explicacion:
+            "Un proceso usa el procesador de forma sostenida durante un buen rato.",
+        },
+        segundo_plano: {
+          titulo: "Programa en segundo plano",
+          explicacion:
+            "Un proceso que no usas en primer plano sigue gastando procesador o memoria.",
+        },
+        proceso_zombi: {
+          titulo: "Proceso zombi",
+          explicacion:
+            "Un proceso terminó, pero su programa padre no lo ha liberado.",
+        },
+        swap_alto: {
+          titulo: "Mucho uso de swap",
+          explicacion:
+            "El equipo usa disco como memoria extra, lo que lo vuelve lento.",
+        },
+        riesgo_oom: {
+          titulo: "Riesgo de quedarse sin memoria",
+          explicacion:
+            "La memoria está tan llena que el sistema podría cerrar programas a la fuerza.",
+        },
+        presion_memoria: {
+          titulo: "Presión de memoria",
+          explicacion: "Los programas esperan memoria libre con frecuencia.",
+        },
+        presion_cpu: {
+          titulo: "Presión de procesador",
+          explicacion:
+            "Los programas esperan turno para usar el procesador con frecuencia.",
+        },
+      },
+      acciones: {
+        renice: "Bajar prioridad",
+        cerrar_proceso: "Cerrar proceso",
+        reiniciar_padre: "Reiniciar programa",
+        activar_zram: "Ver cómo activar zram",
+        solo_informar: "Entendido",
+      },
+    },
   },
   aprobacion: {
     titulo: "Confirmar movimiento",
@@ -144,5 +194,15 @@ export const textos = {
   },
   comun: {
     reintentar: "Reintentar",
+  },
+  metrica: {
+    uss_bytes: "Memoria propia",
+    cpu_porcentaje_nucleo: "CPU por núcleo",
+    swap_porcentaje: "Swap usado",
+    ram_porcentaje: "RAM usada",
+    psi_some_avg10: "Presión (10 s)",
+    psi_some_avg60: "Presión (60 s)",
+    psi_full_avg60: "Bloqueo total (60 s)",
+    procesos_zombi: "Procesos zombi",
   },
 } as const;
