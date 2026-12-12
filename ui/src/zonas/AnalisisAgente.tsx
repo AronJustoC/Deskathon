@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   analizarConHarness,
   ErrorAgente,
@@ -32,6 +32,7 @@ export function AnalisisAgente({ renderAprobacion }: Props) {
   const [harnesses, setHarnesses] = useState<Harness[]>([]);
   const [elegido, setElegido] = useState("");
   const [estado, setEstado] = useState<Estado>({ fase: "libre" });
+  const abortar = useRef<AbortController | null>(null);
 
   useEffect(() => {
     obtenerHarnesses()
@@ -39,14 +40,19 @@ export function AnalisisAgente({ renderAprobacion }: Props) {
       .catch(() => setHarnesses([]));
   }, []);
 
+  // Al desmontar se aborta el polling en curso (fetch y timer).
+  useEffect(() => () => abortar.current?.abort(), []);
+
   async function ejecutar(harness: string) {
+    abortar.current?.abort();
+    const control = new AbortController();
+    abortar.current = control;
     setEstado({ fase: "analizando" });
     try {
-      setEstado({
-        fase: "listo",
-        propuestas: await analizarConHarness(harness),
-      });
+      const propuestas = await analizarConHarness(harness, control.signal);
+      setEstado({ fase: "listo", propuestas });
     } catch (e) {
+      if (control.signal.aborted) return;
       setEstado({
         fase: "error",
         mensaje: e instanceof ErrorAgente ? e.detalle : mensajeDeError(e),

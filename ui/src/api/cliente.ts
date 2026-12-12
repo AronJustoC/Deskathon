@@ -144,41 +144,91 @@ export async function obtenerHarnesses(): Promise<Harness[]> {
   );
 }
 
+export const INTERVALO_ANALISIS_MS = 2000;
+
+function esperar(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const abortar = () => {
+      clearTimeout(id);
+      reject(new DOMException("abortado", "AbortError"));
+    };
+    const id = setTimeout(() => {
+      signal.removeEventListener("abort", abortar);
+      resolve();
+    }, ms);
+    if (signal.aborted) abortar();
+    else signal.addEventListener("abort", abortar, { once: true });
+  });
+}
+
+async function pedir(
+  url: string,
+  init: RequestInit,
+  signal: AbortSignal,
+): Promise<unknown> {
+  let r: Response;
+  try {
+    r = await fetch(url, { ...init, credentials: "same-origin", signal });
+  } catch (e) {
+    if (signal.aborted) throw e;
+    throw new ErrorRed();
+  }
+  if (r.status === 401) throw new ErrorApi("sesion", 401);
+  if (!r.ok) throw new ErrorApi("desconocido", r.status);
+  return r.json().catch(() => null);
+}
+
 /**
- * Pide el análisis al harness. Solo se llama tras aceptar el consentimiento.
+ * Pide el análisis al harness (POST -> id) y consulta cada 2 s hasta listo o error.
+ * Solo se llama tras aceptar el consentimiento. Abortar `signal` corta el polling.
  * Las propuestas con acción fuera del enum se descartan una a una.
  */
 export async function analizarConHarness(
   harness: string,
+  signal: AbortSignal,
 ): Promise<PropuestaAgente[]> {
-  let r: Response;
-  try {
-    r = await fetch("/api/v1/analisis", {
+  const creado = (await pedir(
+    "/api/v1/analisis",
+    {
       method: "POST",
-      credentials: "same-origin",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ harness, consentimiento: true }),
-    });
-  } catch {
-    throw new ErrorRed();
+    },
+    signal,
+  )) as { id?: unknown } | null;
+  if (typeof creado?.id !== "string") throw new ErrorContrato();
+  for (;;) {
+    await esperar(INTERVALO_ANALISIS_MS, signal);
+    const job = (await pedir(
+      `/api/v1/analisis/${encodeURIComponent(creado.id)}`,
+      {},
+      signal,
+    )) as {
+      estado?: unknown;
+      analisis?: { schema?: unknown; propuestas?: unknown } | null;
+      detalle?: unknown;
+    } | null;
+    if (job?.estado === "pendiente") continue;
+    if (job?.estado === "error")
+      throw new ErrorAgente(
+        typeof job.detalle === "string"
+          ? job.detalle
+          : textos.errores.desconocido,
+      );
+    const datos = job?.analisis;
+    if (
+      job?.estado !== "listo" ||
+      datos?.schema !== "analisis@1" ||
+      !Array.isArray(datos.propuestas)
+    )
+      throw new ErrorContrato();
+    return datos.propuestas
+      .flatMap((p) => {
+        const ok = PropuestaAgente.safeParse(p);
+        return ok.success ? [ok.data] : [];
+      })
+      .sort((a, b) => a.orden - b.orden);
   }
-  if (r.status === 401) throw new ErrorApi("sesion", 401);
-  const cuerpo: unknown = await r.json().catch(() => null);
-  if (!r.ok) {
-    const detalle = (cuerpo as { detalle?: unknown } | null)?.detalle;
-    throw new ErrorAgente(
-      typeof detalle === "string" ? detalle : textos.errores.desconocido,
-    );
-  }
-  const datos = cuerpo as { schema?: unknown; propuestas?: unknown } | null;
-  if (datos?.schema !== "analisis@1" || !Array.isArray(datos.propuestas))
-    throw new ErrorContrato();
-  return datos.propuestas
-    .flatMap((p) => {
-      const ok = PropuestaAgente.safeParse(p);
-      return ok.success ? [ok.data] : [];
-    })
-    .sort((a, b) => a.orden - b.orden);
 }
 
 export function restaurar(id: string) {

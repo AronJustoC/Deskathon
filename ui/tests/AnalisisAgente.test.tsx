@@ -1,6 +1,7 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { INTERVALO_ANALISIS_MS } from "../src/api/cliente";
 import type { RecomendacionSistema } from "../src/contrato/report_v1";
 import { textos } from "../src/textos/es";
 import { Recomendaciones } from "../src/zonas/Recomendaciones";
@@ -35,14 +36,19 @@ const llamadas = (metodo: string, ruta: string) =>
     ([url, init]) => url === ruta && (init?.method ?? "GET") === metodo,
   );
 
-function prepararFetch(analisis: () => Response) {
+/** POST -> 202 con id; cada GET devuelve el siguiente cuerpo (el último se repite). */
+function prepararFetch(...consultas: unknown[]) {
+  let n = 0;
   fetchMock.mockImplementation(async (url, init) => {
     if (url === "/api/v1/harnesses")
       return json([
         { nombre: "claude", disponible: true },
         { nombre: "codex", disponible: false },
       ]);
-    if (url === "/api/v1/analisis") return analisis();
+    if (url === "/api/v1/analisis" && init?.method === "POST")
+      return json({ id: "j1", estado: "pendiente" }, 202);
+    if (url === "/api/v1/analisis/j1")
+      return json(consultas[Math.min(n++, consultas.length - 1)]);
     if (url === "/api/v1/renice" && init?.method === "POST")
       return json({
         id_recomendacion: "cpu1",
@@ -70,20 +76,31 @@ async function elegirYAnalizar(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: ta.analizar }));
 }
 
+const avanzar = () =>
+  act(async () => {
+    await vi.advanceTimersByTimeAsync(INTERVALO_ANALISIS_MS);
+  });
+
 beforeEach(() => {
+  // shouldAdvanceTime: los findBy* de testing-library siguen avanzando.
+  vi.useFakeTimers({ shouldAdvanceTime: true });
   sessionStorage.clear();
   fetchMock.mockReset();
   vi.stubGlobal("fetch", fetchMock);
 });
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
 describe("Análisis con harness", () => {
   it("lista solo harnesses disponibles y no ejecuta nada sin elegir", async () => {
-    prepararFetch(() => json({}));
+    prepararFetch({});
     montar();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
     const select = await screen.findByLabelText(ta.harness);
     expect(screen.queryByRole("option", { name: "codex" })).toBeNull();
     expect(screen.getByRole("option", { name: "claude" })).toBeVisible();
@@ -93,8 +110,8 @@ describe("Análisis con harness", () => {
   });
 
   it("sin aceptar el consentimiento no hay POST", async () => {
-    prepararFetch(() => json({}));
-    const user = userEvent.setup();
+    prepararFetch({});
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     montar();
     await elegirYAnalizar(user);
     expect(
@@ -104,15 +121,19 @@ describe("Análisis con harness", () => {
     expect(llamadas("POST", "/api/v1/analisis")).toHaveLength(0);
   });
 
-  it("error 502 muestra el detalle y mantiene las recomendaciones por reglas", async () => {
-    prepararFetch(() =>
-      json({ error: "error_agente", detalle: "cli caído" }, 502),
-    );
-    const user = userEvent.setup();
+  it("estado error muestra el detalle y mantiene las recomendaciones por reglas", async () => {
+    prepararFetch({
+      id: "j1",
+      estado: "error",
+      analisis: null,
+      detalle: "cli caído",
+    });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     montar();
     await elegirYAnalizar(user);
     await user.click(screen.getByRole("button", { name: ta.aceptar }));
-    expect(await screen.findByText(/cli caído/)).toBeVisible();
+    await avanzar();
+    expect(screen.getByText(/cli caído/)).toBeVisible();
     expect(
       screen.getByText(
         textos.recomendaciones.sistema.tipo.cpu_sostenida.titulo,
@@ -127,8 +148,15 @@ describe("Análisis con harness", () => {
   });
 
   it("propuestas en orden, descarta acciones fuera del enum y aprobar dispara renice", async () => {
-    prepararFetch(() =>
-      json({
+    const listo = (analisis: unknown) => ({
+      id: "j1",
+      estado: "listo",
+      analisis,
+      detalle: null,
+    });
+    prepararFetch(
+      { id: "j1", estado: "pendiente", analisis: null, detalle: null },
+      listo({
         schema: "analisis@1",
         harness: "claude",
         propuestas: [
@@ -155,10 +183,15 @@ describe("Análisis con harness", () => {
     );
     // Consentimiento previo: no vuelve a preguntar.
     sessionStorage.setItem("analisis.consentimiento.claude", "1");
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     montar();
     await elegirYAnalizar(user);
-    const primera = await screen.findByText("primera");
+    // Primer GET: pendiente -> sigue "Analizando…"; segundo GET: listo.
+    await avanzar();
+    expect(screen.getByText(ta.analizando)).toBeVisible();
+    expect(screen.queryByText("primera")).toBeNull();
+    await avanzar();
+    const primera = screen.getByText("primera");
     const segunda = screen.getByText("segunda");
     expect(
       primera.compareDocumentPosition(segunda) &
@@ -169,5 +202,25 @@ describe("Análisis con harness", () => {
     await user.click(screen.getByRole("button", { name: ta.aprobar_renice }));
     expect(await screen.findByText(/nice 0 → 10/)).toBeVisible();
     expect(llamadas("POST", "/api/v1/renice")).toHaveLength(1);
+  });
+
+  it("desmontar corta el polling y no deja timers activos", async () => {
+    prepararFetch({
+      id: "j1",
+      estado: "pendiente",
+      analisis: null,
+      detalle: null,
+    });
+    sessionStorage.setItem("analisis.consentimiento.claude", "1");
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    montar();
+    await elegirYAnalizar(user);
+    await avanzar();
+    expect(llamadas("GET", "/api/v1/analisis/j1")).toHaveLength(1);
+    cleanup();
+    expect(vi.getTimerCount()).toBe(0);
+    await avanzar();
+    await avanzar();
+    expect(llamadas("GET", "/api/v1/analisis/j1")).toHaveLength(1);
   });
 });
