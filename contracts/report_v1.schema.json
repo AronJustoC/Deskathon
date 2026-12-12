@@ -165,8 +165,10 @@
         "cpu_porcentaje_nucleo",
         "swap_porcentaje",
         "ram_porcentaje",
+        "psi_some_avg10",
         "psi_some_avg60",
-        "psi_full_avg60"
+        "psi_full_avg60",
+        "procesos_zombi"
       ],
       "title": "Metrica",
       "type": "string"
