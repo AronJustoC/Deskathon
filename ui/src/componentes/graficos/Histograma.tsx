@@ -1,8 +1,10 @@
 import {
-  Bar,
-  BarChart,
+  Area,
+  AreaChart,
   CartesianGrid,
+  Label,
   ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
@@ -17,6 +19,9 @@ type Props = {
   ahora: string;
 };
 
+const EJE = "#4B5563";
+const REJILLA = "#D1D5DB";
+
 export function Histograma({
   valores,
   colorFuerte,
@@ -26,58 +31,80 @@ export function Histograma({
   ahora,
 }: Props) {
   const ultimo = valores.length - 1;
-  const datos = valores.map((v, i) => ({
-    i,
-    anterior: i < ultimo ? v : null,
-    actual: i === ultimo ? v : null,
-  }));
+  const datos = valores.map((valor, i) => ({ i, valor }));
   return (
-    <div role="img" aria-label={etiqueta} className="h-[180px] w-full">
+    <div role="img" aria-label={etiqueta} className="h-[200px] w-full">
       <ResponsiveContainer
         width="100%"
         height="100%"
-        initialDimension={{ width: 600, height: 180 }}
+        initialDimension={{ width: 600, height: 200 }}
       >
-        <BarChart
+        <AreaChart
           data={datos}
-          margin={{ top: 4, right: 4, bottom: 0, left: 0 }}
-          barCategoryGap={2}
+          margin={{ top: 12, right: 16, bottom: 18, left: 8 }}
           accessibilityLayer={false}
         >
-          <CartesianGrid vertical={false} stroke="#EEF0F3" />
+          <CartesianGrid
+            stroke={REJILLA}
+            strokeDasharray="4 4"
+            vertical
+            horizontal
+          />
           <XAxis
             dataKey="i"
+            type="number"
+            domain={[0, Math.max(ultimo, 1)]}
             ticks={ultimo > 0 ? [0, ultimo] : [0]}
             tickFormatter={(i: number) => (i === ultimo ? ahora : inicio)}
             tickLine={false}
-            axisLine={false}
-            interval={0}
-            tick={{ fontSize: 12, fill: "#4B5563" }}
-          />
+            axisLine={{ stroke: EJE }}
+            tick={{ fontSize: 12, fill: EJE }}
+          >
+            <Label
+              value="tiempo"
+              position="insideBottom"
+              offset={-10}
+              style={{ fontSize: 13, fontWeight: 600, fill: "#111827" }}
+            />
+          </XAxis>
           <YAxis
             domain={[0, 100]}
-            ticks={[0, 50, 100]}
-            tickFormatter={(v: number) => `${v}%`}
-            width={40}
+            ticks={[0, 25, 50, 75, 100]}
+            tickFormatter={(v: number) => `${v}`}
+            width={44}
             tickLine={false}
-            axisLine={false}
-            tick={{ fontSize: 12, fill: "#4B5563" }}
+            axisLine={{ stroke: EJE }}
+            tick={{ fontSize: 12, fill: EJE }}
+          >
+            <Label
+              value="uso [%]"
+              angle={-90}
+              position="insideLeft"
+              offset={0}
+              style={{ fontSize: 13, fontWeight: 600, fill: "#111827" }}
+            />
+          </YAxis>
+          <Tooltip
+            formatter={(v) => [`${Number(v).toFixed(1)}%`, "uso"]}
+            labelFormatter={() => ""}
+            contentStyle={{
+              borderRadius: 12,
+              border: "1px solid #E5E7EB",
+              fontSize: 13,
+            }}
           />
-          <Bar
-            dataKey="anterior"
-            stackId="consumo"
+          <Area
+            type="monotone"
+            dataKey="valor"
+            stroke={colorFuerte}
+            strokeWidth={2}
             fill={colorClaro}
-            radius={2}
+            fillOpacity={0.45}
+            dot={false}
+            activeDot={{ r: 4, fill: colorFuerte, stroke: "#FFFFFF" }}
             isAnimationActive={false}
           />
-          <Bar
-            dataKey="actual"
-            stackId="consumo"
-            fill={colorFuerte}
-            radius={2}
-            isAnimationActive={false}
-          />
-        </BarChart>
+        </AreaChart>
       </ResponsiveContainer>
     </div>
   );
