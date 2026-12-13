@@ -4,9 +4,7 @@ export const textos = {
   nav: {
     aria: "Navegación principal",
     estado: "Estado",
-    liberar: "Liberar espacio",
-    cuarentena: "Cuarentena",
-    analisis: "Análisis IA",
+    liberar: "Liberar",
     proximamente: "Próximamente",
   },
   errores: {
@@ -228,6 +226,18 @@ export const textos = {
     movido_en: "Movido el",
     ruta_original: "Ruta original",
     tamano: "Tamaño",
+  },
+  liberar: {
+    selector: "Recurso a liberar",
+    recurso: { disco: "Disco", ram: "Memoria", cpu: "CPU" },
+    titulo_disco: "Liberar disco",
+    desc: {
+      disco:
+        "Recomendaciones de archivos, análisis con asistente y cuarentena. Nada se borra solo.",
+      ram: "Procesos que más memoria usan. Cerrar un proceso pide doble confirmación.",
+      cpu: "Procesos que más CPU usan. Baja su prioridad o ciérralos con doble confirmación.",
+    },
+    cuarentena_desc: "Archivos movidos que puedes restaurar.",
   },
   liberacion: {
     titulo_cpu: "Reducir carga",

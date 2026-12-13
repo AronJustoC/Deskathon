@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  analizarConHarness,
   aplicarPlan,
+  ErrorAgente,
   ErrorApi,
   ErrorContrato,
   ErrorRed,
@@ -62,6 +64,33 @@ describe("cliente API", () => {
     expect(error).toMatchObject({ codigo: "plan_no_encontrado", status: 404 });
     expect(mensajeDeError(error)).toBe(textos.errores.plan_no_encontrado);
     expect(mensajeDeError(error)).not.toContain("servidor");
+  });
+
+  it("un análisis con código del contrato usa el texto local, no el inesperado", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(
+        {
+          error: {
+            codigo: "acceso_denegado",
+            mensaje: "denied",
+            detalle: {},
+          },
+        },
+        403,
+      ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const error = await analizarConHarness(
+      "claude",
+      new AbortController().signal,
+    ).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ErrorApi);
+    expect(mensajeDeError(error)).toBe(textos.errores.acceso_denegado);
+  });
+
+  it("mensajeDeError devuelve el detalle de un ErrorAgente", () => {
+    expect(mensajeDeError(new ErrorAgente("cli caído"))).toBe("cli caído");
   });
 
   it("mapea 401 a sesion y no reintenta", async () => {

@@ -434,7 +434,7 @@ function Recomendacion({ informe }: { informe: ReportV1 }) {
             </div>
           )}
           <a
-            href="#recomendaciones"
+            href="#liberar"
             className="mt-auto inline-flex h-11 items-center justify-center rounded-full bg-[#1C1C22] px-6 transition-[background-color,transform] duration-150 ease-out hover:bg-[#33333D] active:scale-[0.98] text-[15px] font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B3D]"
           >
             {t.ver_recomendaciones}
@@ -502,7 +502,7 @@ function TarjetasAccion({ informe }: { informe: ReportV1 }) {
             </p>
             {grupo.length > 0 && (
               <a
-                href="#recomendaciones"
+                href="#liberar"
                 className="mt-auto inline-flex h-11 items-center justify-center rounded-full bg-[#F5F0E8] px-6 transition-[background-color,transform] duration-150 ease-out hover:bg-[#EDE6DA] active:scale-[0.98] text-[15px] font-medium text-[#1F1F2E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B3D]"
               >
                 {textos.recomendaciones.ver_detalle}

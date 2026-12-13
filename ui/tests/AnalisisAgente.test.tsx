@@ -78,9 +78,9 @@ function montar() {
   );
 }
 
+// El primer asistente disponible viene elegido: basta con pulsar Analizar.
 async function elegirYAnalizar(user: ReturnType<typeof userEvent.setup>) {
-  await user.selectOptions(await screen.findByLabelText(ta.harness), "claude");
-  await user.click(screen.getByRole("button", { name: ta.analizar }));
+  await user.click(await screen.findByRole("button", { name: ta.analizar }));
 }
 
 const avanzar = () =>
@@ -102,18 +102,34 @@ afterEach(() => {
 });
 
 describe("Análisis con harness", () => {
-  it("lista solo harnesses disponibles y no ejecuta nada sin elegir", async () => {
+  it("lista solo harnesses disponibles como pastillas y no ejecuta nada al cargar", async () => {
     prepararFetch({});
     montar();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(0);
     });
-    const select = await screen.findByLabelText(ta.harness);
-    expect(screen.queryByRole("option", { name: "codex" })).toBeNull();
-    expect(screen.getByRole("option", { name: "claude" })).toBeVisible();
-    expect(screen.getByRole("button", { name: ta.analizar })).toBeDisabled();
-    expect(select).toHaveValue("");
+    const claude = await screen.findByRole("button", { name: "claude" });
+    expect(screen.queryByRole("button", { name: "codex" })).toBeNull();
+    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(claude).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: ta.analizar })).toBeEnabled();
     expect(llamadas("POST", "/api/v1/analisis")).toHaveLength(0);
+  });
+
+  it("mientras analiza el botón dice Analizando… y queda ocupado", async () => {
+    prepararFetch({
+      id: "j1",
+      estado: "pendiente",
+      analisis: null,
+      detalle: null,
+    });
+    sessionStorage.setItem("analisis.consentimiento.claude", "1");
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    montar();
+    await elegirYAnalizar(user);
+    const boton = await screen.findByRole("button", { name: ta.analizando });
+    expect(boton).toBeDisabled();
+    expect(boton).toHaveAttribute("aria-busy", "true");
   });
 
   it("sin aceptar el consentimiento no hay POST", async () => {
@@ -219,7 +235,7 @@ describe("Análisis con harness", () => {
     await elegirYAnalizar(user);
     // Primer GET: pendiente -> sigue "Analizando…"; segundo GET: listo.
     await avanzar();
-    expect(screen.getByText(ta.analizando)).toBeVisible();
+    expect(screen.getByRole("button", { name: ta.analizando })).toBeVisible();
     expect(screen.queryByText("primera")).toBeNull();
     await avanzar();
     const primera = screen.getByText("primera");
@@ -281,7 +297,8 @@ describe("Análisis con harness", () => {
     montar();
     await elegirYAnalizar(user);
     await avanzar();
-    await user.selectOptions(screen.getByLabelText(ta.harness), "");
+    // Elegir un asistente corta el análisis en curso y permite relanzar.
+    await user.click(screen.getByRole("button", { name: "claude" }));
     await elegirYAnalizar(user);
     expect(llamadas("DELETE", "/api/v1/analisis/j1")).toHaveLength(1);
     expect(llamadas("POST", "/api/v1/analisis")).toHaveLength(2);

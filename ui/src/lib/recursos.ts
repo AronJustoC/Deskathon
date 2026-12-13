@@ -5,6 +5,34 @@ import { textos } from "@/textos/es";
 export type Recurso = "ram" | "cpu" | "disco";
 export const RECURSOS: Recurso[] = ["ram", "cpu", "disco"];
 
+/**
+ * Módulos de la zona Liberar. "recomendaciones" incluye el panel del agente
+ * (AnalisisAgente), que comparte la aprobación de acciones con ella.
+ */
+export type Modulo = "recomendaciones" | "procesos" | "cuarentena";
+
+/** Único lugar que dice qué módulos monta cada recurso. */
+export const MODULOS_POR_RECURSO: Record<Recurso, readonly Modulo[]> = {
+  disco: ["recomendaciones", "cuarentena"],
+  ram: ["procesos"],
+  cpu: ["procesos"],
+};
+
+export const tieneModulo = (recurso: Recurso, modulo: Modulo) =>
+  MODULOS_POR_RECURSO[recurso].includes(modulo);
+
+const CLAVE_RECURSO = "penguinops.recurso";
+
+/** Recurso recordado en esta sesión del navegador; "disco" si no hay uno válido. */
+export function recursoGuardado(): Recurso {
+  const guardado = sessionStorage.getItem(CLAVE_RECURSO);
+  return RECURSOS.find((r) => r === guardado) ?? "disco";
+}
+
+export function guardarRecurso(recurso: Recurso) {
+  sessionStorage.setItem(CLAVE_RECURSO, recurso);
+}
+
 /** A partir de este porcentaje un recurso pasa de "Bien" a "Atención". */
 export const UMBRAL_ATENCION = 80;
 

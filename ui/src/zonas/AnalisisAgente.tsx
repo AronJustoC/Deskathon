@@ -7,6 +7,12 @@ import {
   mensajeDeError,
   obtenerHarnesses,
 } from "@/api/cliente";
+import {
+  BOTON_PRIMARIO,
+  BOTON_SECUNDARIO,
+  BotonAnalizar,
+  Pastillas,
+} from "@/componentes/controles";
 import { Button } from "@/componentes/ui/button";
 import type { PropuestaAgente } from "@/contrato/analisis_v1";
 import { textos } from "@/textos/es";
@@ -48,7 +54,12 @@ export function AnalisisAgente({ renderAprobacion, onEjecutarPlan }: Props) {
 
   useEffect(() => {
     obtenerHarnesses()
-      .then((hs) => setHarnesses(hs.filter((h) => h.disponible)))
+      .then((hs) => {
+        const disponibles = hs.filter((h) => h.disponible);
+        setHarnesses(disponibles);
+        // El primero queda elegido: el botón nunca arranca apagado. El consentimiento sigue siendo obligatorio.
+        setElegido(disponibles[0]?.nombre ?? "");
+      })
       .catch(() => setHarnesses([]));
   }, []);
 
@@ -114,31 +125,26 @@ export function AnalisisAgente({ renderAprobacion, onEjecutarPlan }: Props) {
         <p className="text-[#6B6B80] text-sm">{t.sin_disponibles}</p>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 text-[#6B6B80] text-sm">
-            {t.harness}
-            <select
-              className="rounded-full bg-[#EEEDF4] px-4 py-1.5 text-[#1F1F2E] hover:bg-[#E4E2EE]"
-              value={elegido}
-              onChange={(e) => {
-                setElegido(e.target.value);
-                setEstado({ fase: "libre" });
-              }}
-            >
-              <option value="">{t.elegir}</option>
-              {harnesses.map((h) => (
-                <option key={h.nombre} value={h.nombre}>
-                  {h.nombre}
-                </option>
-              ))}
-            </select>
-          </label>
-          <Button
-            className="rounded-full bg-[#1C1C22] px-6 text-white hover:bg-[#33333D] disabled:opacity-40"
-            disabled={!elegido || estado.fase === "analizando"}
+          <span className="text-[#6B6B80] text-sm">{t.harness}</span>
+          <Pastillas
+            etiqueta={t.harness}
+            opciones={harnesses.map((h) => ({
+              valor: h.nombre,
+              texto: h.nombre,
+            }))}
+            valor={elegido}
+            onElegir={(nombre) => {
+              // Cambiar de asistente descarta el análisis en curso.
+              soltarJob();
+              setElegido(nombre);
+              setEstado({ fase: "libre" });
+            }}
+          />
+          <BotonAnalizar
+            analizando={estado.fase === "analizando"}
+            disabled={!elegido}
             onClick={pedirAnalisis}
-          >
-            {t.analizar}
-          </Button>
+          />
         </div>
       )}
 
@@ -151,14 +157,11 @@ export function AnalisisAgente({ renderAprobacion, onEjecutarPlan }: Props) {
           <p className="font-semibold">{t.consentimiento_titulo}</p>
           <p>{`${t.consentimiento_aviso} ${elegido}.`}</p>
           <div className="flex justify-end gap-2">
-            <Button
-              className="h-11 rounded-full bg-[#1C1C22] px-6 text-[15px] font-medium text-white hover:bg-[#33333D] disabled:opacity-50"
-              onClick={aceptar}
-            >
+            <Button className={BOTON_PRIMARIO} onClick={aceptar}>
               {t.aceptar}
             </Button>
             <Button
-              className="h-11 rounded-full bg-[#F5F0E8] px-6 text-[15px] font-medium text-[#1F1F2E] hover:bg-[#EDE6DA]"
+              className={BOTON_SECUNDARIO}
               onClick={() => setEstado({ fase: "libre" })}
             >
               {t.cancelar}
@@ -168,7 +171,6 @@ export function AnalisisAgente({ renderAprobacion, onEjecutarPlan }: Props) {
       )}
 
       <p role="status" className="text-[#6B6B80] text-sm">
-        {estado.fase === "analizando" && t.analizando}
         {estado.fase === "listo" && t.listo}
         {estado.fase === "cancelado" && t.cancelado}
         {estado.fase === "error" &&
@@ -182,7 +184,7 @@ export function AnalisisAgente({ renderAprobacion, onEjecutarPlan }: Props) {
           </h4>
           {planIds.length > 0 && onEjecutarPlan && (
             <Button
-              className="h-11 rounded-full bg-[#1C1C22] px-6 text-[15px] font-medium text-white hover:bg-[#33333D] disabled:opacity-50"
+              className={BOTON_PRIMARIO}
               onClick={() => onEjecutarPlan(planIds)}
             >
               {`${t.ejecutar_plan} (${planIds.length})`}
