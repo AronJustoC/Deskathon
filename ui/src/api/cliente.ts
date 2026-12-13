@@ -45,8 +45,17 @@ export class ErrorContrato extends Error {
   }
 }
 
+/** Error de un análisis con asistente: lleva el mensaje legible del servidor. */
+export class ErrorAgente extends Error {
+  constructor(public readonly detalle: string) {
+    super(detalle);
+    this.name = "ErrorAgente";
+  }
+}
+
 export function mensajeDeError(error: unknown): string {
   if (error instanceof ErrorApi) return textos.errores[error.codigo];
+  if (error instanceof ErrorAgente) return error.detalle;
   if (error instanceof ErrorRed) return textos.errores.red;
   if (error instanceof ErrorContrato)
     return textos.errores.version_no_soportada;
@@ -129,13 +138,6 @@ export interface Harness {
   disponible: boolean;
 }
 
-export class ErrorAgente extends Error {
-  constructor(public readonly detalle: string) {
-    super(detalle);
-    this.name = "ErrorAgente";
-  }
-}
-
 export async function obtenerHarnesses(): Promise<Harness[]> {
   let r: Response;
   try {
@@ -184,10 +186,14 @@ async function pedir(
   }
   if (r.status === 401) throw new ErrorApi("sesion", 401);
   if (!r.ok) {
-    // La API responde {error:{codigo,mensaje,detalle}}; se muestra el mensaje real.
+    // La API responde {error:{codigo,mensaje,detalle}}. Un código del contrato
+    // (acceso_denegado, limite_alcanzado…) usa el texto local; si no, el mensaje real.
     const cuerpo = (await r.json().catch(() => null)) as {
       error?: { mensaje?: unknown };
     } | null;
+    const conocido = ErrorBody.safeParse(cuerpo);
+    if (conocido.success)
+      throw new ErrorApi(conocido.data.error.codigo, r.status);
     const mensaje = cuerpo?.error?.mensaje;
     if (typeof mensaje === "string" && mensaje) throw new ErrorAgente(mensaje);
     throw new ErrorApi("desconocido", r.status);

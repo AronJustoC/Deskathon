@@ -165,6 +165,42 @@ describe("LiberacionProcesos", () => {
     expect(await screen.findByText(t.aplicado)).toBeTruthy();
   });
 
+  it("analizando: el botón dice Analizando… y queda ocupado", async () => {
+    vi.spyOn(cliente, "analizarLiberacion").mockReturnValue(
+      new Promise(() => undefined),
+    );
+    const usuario = userEvent.setup();
+    render(<LiberacionProcesos recurso="ram" />);
+    await analizar(usuario);
+    const boton = await screen.findByRole("button", { name: t.analizando });
+    expect(boton).toBeDisabled();
+    expect(boton).toHaveAttribute("aria-busy", "true");
+  });
+
+  it("acceso denegado muestra un texto legible, no el error inesperado", async () => {
+    vi.spyOn(cliente, "analizarLiberacion").mockRejectedValue(
+      new cliente.ErrorApi("acceso_denegado", 403),
+    );
+    const usuario = userEvent.setup();
+    render(<LiberacionProcesos recurso="ram" />);
+    await analizar(usuario);
+    const alerta = await screen.findByRole("alert");
+    expect(alerta).toHaveTextContent(textos.errores.acceso_denegado);
+    expect(alerta).not.toHaveTextContent(textos.errores.desconocido);
+  });
+
+  it("el mensaje real del asistente se muestra tal cual", async () => {
+    vi.spyOn(cliente, "analizarLiberacion").mockRejectedValue(
+      new cliente.ErrorAgente("El asistente no respondió a tiempo"),
+    );
+    const usuario = userEvent.setup();
+    render(<LiberacionProcesos recurso="cpu" />);
+    await analizar(usuario);
+    const alerta = await screen.findByRole("alert");
+    expect(alerta).toHaveTextContent("El asistente no respondió a tiempo");
+    expect(alerta).not.toHaveTextContent(textos.errores.desconocido);
+  });
+
   it("muestra dependientes no verificables cuando la lista es null", async () => {
     vi.spyOn(cliente, "analizarLiberacion").mockResolvedValue(
       analisis("ram", [{ ...proceso, dependientes: null }]),

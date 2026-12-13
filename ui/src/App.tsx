@@ -1,4 +1,4 @@
-import { Brain, Pulse, ShieldCheck, Sparkle } from "@phosphor-icons/react";
+import { Pulse, Sparkle } from "@phosphor-icons/react";
 
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -9,54 +9,51 @@ import {
   obtenerSnapshot,
 } from "@/api/cliente";
 import { useStream } from "@/api/useStream";
+import { Pastillas, TARJETA_ZONA } from "@/componentes/controles";
 import { Logo } from "@/componentes/Logo";
 import { ZonaCabecera } from "@/componentes/ZonaCabecera";
 import type { ApplySalida, QuarantineSalida } from "@/contrato/api_v1";
 import type { ReportV1 } from "@/contrato/report_v1";
 import { formatoBytes } from "@/formato";
-import type { Recurso } from "@/lib/recursos";
+import {
+  guardarRecurso,
+  type Recurso,
+  recursoGuardado,
+  tieneModulo,
+} from "@/lib/recursos";
 import { cn } from "@/lib/utils";
 import { textos } from "@/textos/es";
-import { Cuarentena } from "@/zonas/Cuarentena";
+import { CuarentenaDisco } from "@/zonas/CuarentenaDisco";
 import { Dashboard } from "@/zonas/Dashboard";
 import { DialogoAprobacion } from "@/zonas/DialogoAprobacion";
 import { LiberacionProcesos } from "@/zonas/LiberacionProcesos";
 import { Recomendaciones } from "@/zonas/Recomendaciones";
 
-const TARJETA_ZONA =
-  "rounded-[28px] bg-white p-7 shadow-[0_2px_16px_rgb(90_60_30/0.06)]";
-
-// Textos de la navegación y zonas: viven aquí porque son propios de la estructura.
-const etZonas = {
-  cuarentena_desc: "Archivos movidos que puedes restaurar.",
-} as const;
-
-// Cabecera de la sección de acciones: cambia con el recurso elegido.
-const LIBERAR_POR_RECURSO: Record<Recurso, { titulo: string; desc: string }> = {
-  disco: {
-    titulo: textos.nav.liberar,
-    desc: "Recomendaciones para mover archivos a cuarentena.",
-  },
-  ram: {
-    titulo: "Liberar memoria",
-    desc: "Procesos que más memoria usan. Ajusta su prioridad; nunca se cierran.",
-  },
-  cpu: {
-    titulo: "Reducir carga",
-    desc: "Procesos que más CPU usan. Ajusta su prioridad; nunca se cierran.",
-  },
+// Cabecera de Liberar: cambia con el recurso elegido.
+const TITULO_LIBERAR: Record<Recurso, string> = {
+  disco: textos.liberar.titulo_disco,
+  ram: textos.liberacion.titulo_ram,
+  cpu: textos.liberacion.titulo_cpu,
 };
+
+const OPCIONES_RECURSO = (["disco", "ram", "cpu"] as const).map((valor) => ({
+  valor,
+  texto: textos.liberar.recurso[valor],
+}));
 
 const ENLACES = [
   { id: "estado", texto: textos.nav.estado, icono: Pulse },
-  { id: "recomendaciones", texto: textos.nav.liberar, icono: Sparkle },
-  { id: "cuarentena", texto: textos.nav.cuarentena, icono: ShieldCheck },
-  { id: "analisis-ia", texto: textos.nav.analisis, icono: Brain },
+  { id: "liberar", texto: textos.nav.liberar, icono: Sparkle },
 ] as const;
 
 export default function App() {
   const [informe, setInforme] = useState<ReportV1 | null>(null);
-  const [recurso, setRecurso] = useState<Recurso>("ram");
+  // Un solo recurso para Estado y Liberar; se recuerda durante la sesión.
+  const [recurso, setRecurso] = useState<Recurso>(recursoGuardado);
+  const elegirRecurso = useCallback((r: Recurso) => {
+    setRecurso(r);
+    guardarRecurso(r);
+  }, []);
   const [cuarentena, setCuarentena] = useState<QuarantineSalida | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [puedeReintentar, setPuedeReintentar] = useState(false);
@@ -244,28 +241,28 @@ export default function App() {
               analizando={analizando}
               enVivo={vivo !== null}
               recurso={recurso}
-              onElegirRecurso={setRecurso}
+              onElegirRecurso={elegirRecurso}
             />
 
-            {cambioCuarentena && (
-              <p role="status" aria-live="polite">
-                {`${textos.aprobacion.antes_despues}: ${cambioCuarentena}`}
-              </p>
-            )}
-
             <section
-              id="recomendaciones"
+              id="liberar"
               aria-labelledby="zona-liberar"
               className="space-y-5"
             >
+              <Pastillas
+                etiqueta={textos.liberar.selector}
+                opciones={OPCIONES_RECURSO}
+                valor={recurso}
+                onElegir={elegirRecurso}
+              />
               <ZonaCabecera
                 id="zona-liberar"
                 icono={Sparkle}
-                titulo={LIBERAR_POR_RECURSO[recurso].titulo}
-                descripcion={LIBERAR_POR_RECURSO[recurso].desc}
+                titulo={TITULO_LIBERAR[recurso]}
+                descripcion={textos.liberar.desc[recurso]}
               />
               <div className={TARJETA_ZONA}>
-                {recurso === "disco" ? (
+                {tieneModulo(recurso, "recomendaciones") && (
                   <Recomendaciones
                     recurso={recurso}
                     recomendaciones={informe.recomendaciones ?? []}
@@ -273,29 +270,23 @@ export default function App() {
                     noDisponible={informe.no_disponible}
                     onMover={abrirAprobacion}
                   />
-                ) : (
-                  <LiberacionProcesos key={recurso} recurso={recurso} />
+                )}
+                {tieneModulo(recurso, "procesos") && (
+                  // El mapa de recursos solo da "procesos" a ram y cpu.
+                  <LiberacionProcesos
+                    key={recurso}
+                    recurso={recurso as "ram" | "cpu"}
+                  />
                 )}
               </div>
-            </section>
 
-            <section
-              id="cuarentena"
-              aria-labelledby="zona-cuarentena"
-              className="space-y-5"
-            >
-              <ZonaCabecera
-                id="zona-cuarentena"
-                icono={ShieldCheck}
-                titulo={textos.nav.cuarentena}
-                descripcion={etZonas.cuarentena_desc}
-              />
-              <div className={TARJETA_ZONA}>
-                <Cuarentena
+              {tieneModulo(recurso, "cuarentena") && (
+                <CuarentenaDisco
                   datos={cuarentena}
+                  cambio={cambioCuarentena}
                   onCambio={() => void actualizarTrasCambio()}
                 />
-              </div>
+              )}
             </section>
           </>
         )}

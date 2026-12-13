@@ -279,10 +279,7 @@ export function Recomendaciones({
   // El panel del agente siempre aparece: no depende del recurso elegido.
   return (
     <section className="space-y-10">
-      <div
-        id="analisis-ia"
-        className="scroll-mt-24 border-[#EDE6DA] border-b pb-10"
-      >
+      <div className="border-[#EDE6DA] border-b pb-10">
         <AnalisisAgente
           renderAprobacion={aprobacion}
           onEjecutarPlan={onMover}

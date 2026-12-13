@@ -9,6 +9,12 @@ import {
   obtenerHarnesses,
   reniceLiberacion,
 } from "@/api/cliente";
+import {
+  BOTON_PRIMARIO,
+  BOTON_SECUNDARIO,
+  BotonAnalizar,
+  Pastillas,
+} from "@/componentes/controles";
 import { Button } from "@/componentes/ui/button";
 import type {
   AnalisisLiberacionV1,
@@ -33,11 +39,6 @@ const RIESGO: Record<AnalisisProceso["riesgo"], string> = {
   medio: t.riesgo_medio,
   alto: t.riesgo_alto,
 };
-
-const BOTON_PRIMARIO =
-  "h-11 rounded-full bg-[#1C1C22] px-6 text-[15px] font-medium text-white hover:bg-[#33333D] disabled:opacity-50";
-const BOTON_SECUNDARIO =
-  "h-11 rounded-full bg-[#F5F0E8] px-6 text-[15px] font-medium text-[#1F1F2E] hover:bg-[#EDE6DA] disabled:opacity-50";
 
 function Riesgo({ valor }: { valor: AnalisisProceso["riesgo"] }) {
   const tono =
@@ -344,22 +345,21 @@ export function LiberacionProcesos({ recurso }: { recurso: Recurso }) {
     }
   };
 
-  const titulo = recurso === "cpu" ? t.titulo_cpu : t.titulo_ram;
   const ocupado = fase === "analizando";
   const procesos = analisis?.datos.procesos ?? [];
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[15px] text-[#6B6B80]">{titulo}</p>
+        <h3 className="font-semibold text-[#1F1F2E] text-[17px] tracking-[-0.01em]">
+          {textos.analisis.titulo}
+        </h3>
         {fase !== "consentir" && (
-          <Button
-            className={BOTON_PRIMARIO}
-            disabled={ocupado || harnesses.length === 0}
+          <BotonAnalizar
+            analizando={ocupado}
+            disabled={harnesses.length === 0}
             onClick={() => setFase("consentir")}
-          >
-            {ocupado ? t.analizando : t.analizar}
-          </Button>
+          />
         )}
       </div>
 
@@ -375,23 +375,15 @@ export function LiberacionProcesos({ recurso }: { recurso: Recurso }) {
             {textos.analisis.consentimiento_titulo}
           </p>
           <p className="text-[15px]">{textos.analisis.consentimiento_aviso}</p>
-          <div className="flex flex-wrap gap-2">
-            {harnesses.map((h) => (
-              <button
-                key={h.nombre}
-                type="button"
-                aria-pressed={harness === h.nombre}
-                onClick={() => setHarness(h.nombre)}
-                className={`h-9 rounded-full px-4 text-[14px] ${
-                  harness === h.nombre
-                    ? "bg-[#1C1C22] text-white"
-                    : "bg-white text-[#1F1F2E]"
-                }`}
-              >
-                {h.nombre}
-              </button>
-            ))}
-          </div>
+          <Pastillas
+            etiqueta={textos.analisis.harness}
+            opciones={harnesses.map((h) => ({
+              valor: h.nombre,
+              texto: h.nombre,
+            }))}
+            valor={harness}
+            onElegir={setHarness}
+          />
           <div className="flex flex-wrap gap-3">
             <Button className={BOTON_PRIMARIO} onClick={() => void analizar()}>
               {textos.analisis.aceptar}

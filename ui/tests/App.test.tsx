@@ -1,4 +1,11 @@
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
@@ -12,6 +19,8 @@ const api = vi.hoisted(() => ({
   crearPlan: vi.fn(),
   aplicarPlan: vi.fn(),
   restaurar: vi.fn(),
+  obtenerHarnesses: vi.fn(),
+  obtenerAuditoria: vi.fn(),
 }));
 
 vi.mock("@/api/cliente", async (importOriginal) => {
@@ -66,6 +75,11 @@ class FakeEventSource {
 }
 
 beforeEach(() => {
+  sessionStorage.clear();
+  api.obtenerHarnesses.mockResolvedValue([
+    { nombre: "claude", disponible: true },
+  ]);
+  api.obtenerAuditoria.mockResolvedValue({ entradas: [] });
   orden.length = 0;
   FakeEventSource.instancias = [];
   vi.stubGlobal("EventSource", FakeEventSource);
@@ -102,10 +116,9 @@ function ultimoStream() {
 describe("App", () => {
   it("carga snapshot antes del stream y actualiza el estado vivo sin perder recomendaciones", async () => {
     render(<App />);
-    await screen.findByText("firefox");
+    // Disco es el recurso por defecto: sus recomendaciones están a la vista.
+    await screen.findByText(informe.recomendaciones[0].beneficio_texto);
     await waitFor(() => expect(FakeEventSource.instancias).toHaveLength(1));
-    // Las recomendaciones de archivos son de disco: hay que elegir ese recurso.
-    await userEvent.click(screen.getByRole("radio", { name: /Disco/ }));
 
     expect(orden.indexOf("snapshot")).toBeLessThan(orden.indexOf("stream"));
     expect(
@@ -135,8 +148,6 @@ describe("App", () => {
         elementos: [],
       });
     render(<App />);
-    await screen.findByText("firefox");
-    await user.click(screen.getByRole("radio", { name: /Disco/ }));
     await screen.findByText(informe.recomendaciones[0].beneficio_texto);
     await user.click(
       screen.getByRole("checkbox", {
@@ -185,7 +196,95 @@ describe("App", () => {
       screen.getByRole("button", { name: textos.comun.reintentar }),
     );
 
-    expect(await screen.findByText("firefox")).toBeInTheDocument();
+    expect(await screen.findByTestId("lectura-hora")).toBeInTheDocument();
     expect(api.obtenerSnapshot).toHaveBeenCalledTimes(2);
+  });
+
+  describe("navegación por recurso", () => {
+    const pastilla = (nombre: string) =>
+      screen.getByRole("button", { name: nombre });
+    const seccionCuarentena = () =>
+      screen.queryByRole("region", { name: textos.cuarentena.titulo });
+
+    it("la barra lateral solo tiene Estado y Liberar", async () => {
+      render(<App />);
+      await screen.findByTestId("lectura-hora");
+      const nav = screen.getByRole("navigation", { name: textos.nav.aria });
+      const enlaces = within(nav).getAllByRole("link");
+      expect(enlaces.map((e) => e.textContent)).toEqual([
+        textos.nav.estado,
+        textos.nav.liberar,
+      ]);
+      expect(enlaces.map((e) => e.getAttribute("href"))).toEqual([
+        "#estado",
+        "#liberar",
+      ]);
+    });
+
+    it("el selector cambia el contenido de Liberar", async () => {
+      const user = userEvent.setup();
+      render(<App />);
+      await screen.findByText(informe.recomendaciones[0].beneficio_texto);
+      expect(
+        screen.getByRole("heading", { name: textos.liberar.titulo_disco }),
+      ).toBeInTheDocument();
+      expect(pastilla("Disco")).toHaveAttribute("aria-pressed", "true");
+
+      await user.click(pastilla("Memoria"));
+      expect(
+        screen.getByRole("heading", { name: textos.liberacion.titulo_ram }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText(informe.recomendaciones[0].beneficio_texto),
+      ).not.toBeInTheDocument();
+      expect(
+        await screen.findByText(textos.liberacion.sin_analisis),
+      ).toBeVisible();
+
+      await user.click(pastilla("CPU"));
+      expect(
+        screen.getByRole("heading", { name: textos.liberacion.titulo_cpu }),
+      ).toBeInTheDocument();
+      expect(pastilla("CPU")).toHaveAttribute("aria-pressed", "true");
+    });
+
+    it("Disco muestra la cuarentena; Memoria y CPU no", async () => {
+      const user = userEvent.setup();
+      render(<App />);
+      await screen.findByText(informe.recomendaciones[0].beneficio_texto);
+      expect(seccionCuarentena()).toBeInTheDocument();
+
+      await user.click(pastilla("Memoria"));
+      expect(seccionCuarentena()).not.toBeInTheDocument();
+      await user.click(pastilla("CPU"));
+      expect(seccionCuarentena()).not.toBeInTheDocument();
+      await user.click(pastilla("Disco"));
+      expect(seccionCuarentena()).toBeInTheDocument();
+    });
+
+    it("recuerda el recurso elegido en sessionStorage", async () => {
+      const user = userEvent.setup();
+      const { unmount } = render(<App />);
+      await screen.findByTestId("lectura-hora");
+      expect(sessionStorage.getItem("penguinops.recurso")).toBeNull();
+
+      await user.click(pastilla("CPU"));
+      expect(sessionStorage.getItem("penguinops.recurso")).toBe("cpu");
+
+      unmount();
+      render(<App />);
+      await screen.findByTestId("lectura-hora");
+      expect(pastilla("CPU")).toHaveAttribute("aria-pressed", "true");
+      expect(
+        screen.getByRole("heading", { name: textos.liberacion.titulo_cpu }),
+      ).toBeInTheDocument();
+    });
+
+    it("un valor guardado inválido cae en disco", async () => {
+      sessionStorage.setItem("penguinops.recurso", "red");
+      render(<App />);
+      await screen.findByTestId("lectura-hora");
+      expect(pastilla("Disco")).toHaveAttribute("aria-pressed", "true");
+    });
   });
 });
