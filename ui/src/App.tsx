@@ -1,5 +1,4 @@
 import { Pulse, Sparkle } from "@phosphor-icons/react";
-
 import { useCallback, useEffect, useState } from "react";
 import {
   ErrorApi,
@@ -9,46 +8,43 @@ import {
   obtenerSnapshot,
 } from "@/api/cliente";
 import { useStream } from "@/api/useStream";
-import { Pastillas, TARJETA_ZONA } from "@/componentes/controles";
 import { Logo } from "@/componentes/Logo";
-import { ZonaCabecera } from "@/componentes/ZonaCabecera";
 import type { ApplySalida, QuarantineSalida } from "@/contrato/api_v1";
 import type { ReportV1 } from "@/contrato/report_v1";
 import { formatoBytes } from "@/formato";
-import {
-  guardarRecurso,
-  type Recurso,
-  recursoGuardado,
-  tieneModulo,
-} from "@/lib/recursos";
+import { guardarRecurso, type Recurso, recursoGuardado } from "@/lib/recursos";
 import { cn } from "@/lib/utils";
+import { PaginaEstado } from "@/paginas/PaginaEstado";
+import { PaginaLiberar } from "@/paginas/PaginaLiberar";
 import { textos } from "@/textos/es";
-import { CuarentenaDisco } from "@/zonas/CuarentenaDisco";
-import { Dashboard } from "@/zonas/Dashboard";
 import { DialogoAprobacion } from "@/zonas/DialogoAprobacion";
-import { LiberacionProcesos } from "@/zonas/LiberacionProcesos";
-import { Recomendaciones } from "@/zonas/Recomendaciones";
-
-// Cabecera de Liberar: cambia con el recurso elegido.
-const TITULO_LIBERAR: Record<Recurso, string> = {
-  disco: textos.liberar.titulo_disco,
-  ram: textos.liberacion.titulo_ram,
-  cpu: textos.liberacion.titulo_cpu,
-};
-
-const OPCIONES_RECURSO = (["disco", "ram", "cpu"] as const).map((valor) => ({
-  valor,
-  texto: textos.liberar.recurso[valor],
-}));
 
 const ENLACES = [
-  { id: "estado", texto: textos.nav.estado, icono: Pulse },
-  { id: "liberar", texto: textos.nav.liberar, icono: Sparkle },
+  { id: "estado", ruta: "/estado", texto: textos.nav.estado, icono: Pulse },
+  {
+    id: "liberar",
+    ruta: "/liberar",
+    texto: textos.nav.liberar,
+    icono: Sparkle,
+  },
 ] as const;
+
+type Pagina = (typeof ENLACES)[number]["id"];
+
+// Rutas antiguas que ahora son la misma página: se normalizan con replaceState.
+const RUTAS_ANTIGUAS: Record<string, Pagina> = { "/analisis": "liberar" };
+
+// Página de la ruta actual (sin "/" final); una ruta desconocida cae en Estado.
+function paginaDeRuta(): Pagina {
+  const ruta = window.location.pathname.replace(/\/+$/, "");
+  return (
+    ENLACES.find((e) => e.ruta === ruta)?.id ?? RUTAS_ANTIGUAS[ruta] ?? "estado"
+  );
+}
 
 export default function App() {
   const [informe, setInforme] = useState<ReportV1 | null>(null);
-  // Un solo recurso para Estado y Liberar; se recuerda durante la sesión.
+  // Un solo recurso para Estado y Analizar y liberar; se recuerda durante la sesión.
   const [recurso, setRecurso] = useState<Recurso>(recursoGuardado);
   const elegirRecurso = useCallback((r: Recurso) => {
     setRecurso(r);
@@ -58,34 +54,45 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [puedeReintentar, setPuedeReintentar] = useState(false);
   const [sesionCaducada, setSesionCaducada] = useState(false);
-  const [analizando, setAnalizando] = useState(false);
+  const [reconectando, setReconectando] = useState(false);
   const [cargando, setCargando] = useState(true);
   const [idsAprobados, setIdsAprobados] = useState<string[]>([]);
   const [dialogoAbierto, setDialogoAbierto] = useState(false);
   const [cambioCuarentena, setCambioCuarentena] = useState<string | null>(null);
   const [historial, setHistorial] = useState<ReportV1[]>([]);
-  const [seccionActiva, setSeccionActiva] = useState("estado");
+  const [pagina, setPagina] = useState<Pagina>(paginaDeRuta);
 
-  // Marca en la barra lateral la sección que está en pantalla.
+  // Los enlaces hacen pushState; atrás/adelante dispara popstate.
   useEffect(() => {
-    if (!informe || typeof IntersectionObserver === "undefined") return;
-    const observador = new IntersectionObserver(
-      (entradas) => {
-        const visible = entradas
-          .filter((e) => e.isIntersecting)
-          .sort(
-            (a, b) => a.boundingClientRect.top - b.boundingClientRect.top,
-          )[0];
-        if (visible) setSeccionActiva(visible.target.id);
-      },
-      { rootMargin: "-30% 0px -60% 0px" },
-    );
-    for (const { id } of ENLACES) {
-      const el = document.getElementById(id);
-      if (el) observador.observe(el);
-    }
-    return () => observador.disconnect();
-  }, [informe]);
+    const alCambiar = () => setPagina(paginaDeRuta());
+    window.addEventListener("popstate", alCambiar);
+    return () => window.removeEventListener("popstate", alCambiar);
+  }, []);
+
+  // "/" y rutas desconocidas se normalizan a la URL real de la página.
+  useEffect(() => {
+    const ruta = ENLACES.find((e) => e.id === pagina)?.ruta;
+    if (ruta && window.location.pathname !== ruta)
+      window.history.replaceState(null, "", ruta);
+  }, [pagina]);
+
+  // Todo enlace interno a una página (barra lateral o "Ver detalle") navega sin recargar.
+  useEffect(() => {
+    const alClic = (e: globalThis.MouseEvent) => {
+      // Ctrl/Cmd/Mayús/botón central abren pestaña: que lo haga el navegador.
+      if (e.defaultPrevented || e.button !== 0) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element).closest("a[href^='/']");
+      const destino = ENLACES.find((x) => x.ruta === a?.getAttribute("href"));
+      if (!destino) return;
+      e.preventDefault();
+      if (window.location.pathname !== destino.ruta)
+        window.history.pushState(null, "", destino.ruta);
+      setPagina(destino.id);
+    };
+    document.addEventListener("click", alClic);
+    return () => document.removeEventListener("click", alClic);
+  }, []);
 
   const guardarError = useCallback((e: unknown) => {
     if (e instanceof ErrorApi && e.codigo === "sesion") {
@@ -133,8 +140,8 @@ export default function App() {
     });
   }, [vivo]);
 
-  async function analizar() {
-    setAnalizando(true);
+  async function reconectar() {
+    setReconectando(true);
     setError(null);
     setPuedeReintentar(false);
     try {
@@ -142,7 +149,7 @@ export default function App() {
     } catch (e) {
       guardarError(e);
     } finally {
-      setAnalizando(false);
+      setReconectando(false);
     }
   }
 
@@ -189,11 +196,11 @@ export default function App() {
         <nav aria-label={textos.nav.aria}>
           <ul className="flex gap-1 overflow-x-auto md:flex-col">
             {ENLACES.map((e) => {
-              const activo = seccionActiva === e.id;
+              const activo = pagina === e.id;
               return (
                 <li key={e.id}>
                   <a
-                    href={`#${e.id}`}
+                    href={e.ruta}
                     aria-current={activo ? "page" : undefined}
                     className={cn(
                       "inline-flex h-10 items-center gap-3 whitespace-nowrap rounded-full px-4 font-medium text-[15px] transition-colors duration-150 ease-out",
@@ -232,63 +239,28 @@ export default function App() {
           <p role="status">Cargando el estado del equipo…</p>
         )}
 
-        {informe && (
-          <>
-            <Dashboard
-              informe={vivo ?? informe}
-              historial={historial}
-              onAnalizar={() => void analizar()}
-              analizando={analizando}
-              enVivo={vivo !== null}
-              recurso={recurso}
-              onElegirRecurso={elegirRecurso}
-            />
+        {informe && pagina === "estado" && (
+          <PaginaEstado
+            informe={vivo ?? informe}
+            historial={historial}
+            onReconectar={() => void reconectar()}
+            reconectando={reconectando}
+            enVivo={vivo !== null}
+            recurso={recurso}
+            onElegirRecurso={elegirRecurso}
+          />
+        )}
 
-            <section
-              id="liberar"
-              aria-labelledby="zona-liberar"
-              className="space-y-5"
-            >
-              <Pastillas
-                etiqueta={textos.liberar.selector}
-                opciones={OPCIONES_RECURSO}
-                valor={recurso}
-                onElegir={elegirRecurso}
-              />
-              <ZonaCabecera
-                id="zona-liberar"
-                icono={Sparkle}
-                titulo={TITULO_LIBERAR[recurso]}
-                descripcion={textos.liberar.desc[recurso]}
-              />
-              <div className={TARJETA_ZONA}>
-                {tieneModulo(recurso, "recomendaciones") && (
-                  <Recomendaciones
-                    recurso={recurso}
-                    recomendaciones={informe.recomendaciones ?? []}
-                    sistema={informe.recomendaciones_sistema}
-                    noDisponible={informe.no_disponible}
-                    onMover={abrirAprobacion}
-                  />
-                )}
-                {tieneModulo(recurso, "procesos") && (
-                  // El mapa de recursos solo da "procesos" a ram y cpu.
-                  <LiberacionProcesos
-                    key={recurso}
-                    recurso={recurso as "ram" | "cpu"}
-                  />
-                )}
-              </div>
-
-              {tieneModulo(recurso, "cuarentena") && (
-                <CuarentenaDisco
-                  datos={cuarentena}
-                  cambio={cambioCuarentena}
-                  onCambio={() => void actualizarTrasCambio()}
-                />
-              )}
-            </section>
-          </>
+        {informe && pagina === "liberar" && (
+          <PaginaLiberar
+            informe={informe}
+            recurso={recurso}
+            onElegirRecurso={elegirRecurso}
+            cuarentena={cuarentena}
+            cambioCuarentena={cambioCuarentena}
+            onMover={abrirAprobacion}
+            onCambioCuarentena={() => void actualizarTrasCambio()}
+          />
         )}
 
         <DialogoAprobacion

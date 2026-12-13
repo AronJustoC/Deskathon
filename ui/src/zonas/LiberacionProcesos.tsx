@@ -1,80 +1,76 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import {
   analizarLiberacion,
   cerrarProceso,
   ErrorApi,
-  type Harness,
   mensajeDeError,
   obtenerAuditoria,
-  obtenerHarnesses,
   reniceLiberacion,
 } from "@/api/cliente";
+import { CabeceraAnalisis } from "@/componentes/analisis/CabeceraAnalisis";
+import { ListaAnalisis } from "@/componentes/analisis/ListaAnalisis";
 import {
-  BOTON_PRIMARIO,
-  BOTON_SECUNDARIO,
-  BotonAnalizar,
-  Pastillas,
-} from "@/componentes/controles";
+  PanelConfirmacion,
+  type Resultado,
+  type Seccion,
+  TarjetaAnalisis,
+} from "@/componentes/analisis/TarjetaAnalisis";
+import { useAnalisis } from "@/componentes/analisis/useAnalisis";
+import { BOTON_PRIMARIO, BOTON_SECUNDARIO } from "@/componentes/controles";
+import { EstadoPanel } from "@/componentes/Panel";
 import { Button } from "@/componentes/ui/button";
 import type {
   AnalisisLiberacionV1,
   AnalisisProceso,
   AuditoriaSalida,
 } from "@/contrato/liberacion_v1";
+import { formatoBytes } from "@/formato";
 import { textos } from "@/textos/es";
 
 const t = textos.liberacion;
 
 type Recurso = "cpu" | "ram";
 
-type Fase = "libre" | "consentir" | "analizando" | "listo" | "error";
-
 type Cierre =
   { pid: number; paso: 1 } | { pid: number; paso: 2; casilla: boolean };
 
-type Resultado = { tipo: "ok" | "error"; mensaje: string };
-
-const RIESGO: Record<AnalisisProceso["riesgo"], string> = {
-  bajo: t.riesgo_bajo,
-  medio: t.riesgo_medio,
-  alto: t.riesgo_alto,
-};
-
-function Riesgo({ valor }: { valor: AnalisisProceso["riesgo"] }) {
-  const tono =
-    valor === "alto"
-      ? "bg-[#C2410C] text-white"
-      : "bg-[#FF6B3D]/12 text-[#C2410C]";
-  return (
-    <span
-      className={`inline-flex h-7 items-center rounded-full px-3 text-[13px] font-medium ${tono}`}
-    >
-      {t.riesgo}: {RIESGO[valor]}
-    </span>
-  );
+interface Analisis {
+  id: string;
+  analisis: AnalisisLiberacionV1;
 }
 
 function Dependientes({ lista }: { lista: AnalisisProceso["dependientes"] }) {
-  if (lista === null)
-    return (
-      <p className="text-[15px] text-[#6B6B80]">
-        {t.dependientes_no_verificable}
-      </p>
-    );
-  if (lista.length === 0)
-    return (
-      <p className="text-[15px] text-[#6B6B80]">{t.dependientes_ninguno}</p>
-    );
   return (
-    <ul className="space-y-1 text-[15px]">
-      {lista.map((d) => (
-        <li key={`${d.pid}-${d.relacion}`}>
-          {d.nombre} (PID {d.pid}) ·{" "}
-          {d.relacion === "padre" ? t.dependientes_padre : t.dependientes_hijo}
-        </li>
-      ))}
-    </ul>
+    <div className="space-y-1 text-[15px]">
+      <p className="font-semibold">{t.dependientes}</p>
+      {lista === null ? (
+        <p className="text-[#6B6B80]">{t.dependientes_no_verificable}</p>
+      ) : lista.length === 0 ? (
+        <p className="text-[#6B6B80]">{t.dependientes_ninguno}</p>
+      ) : (
+        <ul className="space-y-1 text-[#4B4B5E]">
+          {lista.map((d) => (
+            <li key={`${d.pid}-${d.relacion}`}>
+              {d.nombre} (PID {d.pid}) ·{" "}
+              {d.relacion === "padre"
+                ? t.dependientes_padre
+                : t.dependientes_hijo}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
+}
+
+/** "PID 4321 · 35 % CPU" o "PID 4321 · 900 MB": lo que el proceso consume del recurso. */
+function subtitulo(proceso: AnalisisProceso, recurso: Recurso) {
+  const base = `PID ${proceso.pid}`;
+  if (recurso === "cpu" && proceso.cpu_porcentaje != null)
+    return `${base} · ${Math.round(proceso.cpu_porcentaje)} % CPU`;
+  if (recurso === "ram" && proceso.memoria_bytes != null)
+    return `${base} · ${formatoBytes(proceso.memoria_bytes)}`;
+  return base;
 }
 
 function TarjetaProceso({
@@ -98,6 +94,7 @@ function TarjetaProceso({
   recurso: Recurso;
   cierre: Cierre | null;
   bajando: boolean;
+  /** Hay una acción en curso: se bloquean los botones para no repetirla. */
   ocupado: boolean;
   resultado: Resultado | null;
   onIniciarBajar: (pid: number) => void;
@@ -111,44 +108,49 @@ function TarjetaProceso({
   onCerrar: () => void;
 }) {
   const cerrando = cierre?.pid === proceso.pid;
+  const secciones: Seccion[] = [
+    { etiqueta: t.explicacion, texto: proceso.que_es },
+  ];
+  if (recurso === "cpu")
+    secciones.push({ etiqueta: t.si_se_baja, texto: proceso.si_se_baja });
+  secciones.push({ etiqueta: t.si_se_cierra, texto: proceso.si_se_cierra });
+
   return (
-    <li className="space-y-4 rounded-2xl bg-white p-5 shadow-[0_2px_16px_rgb(90_60_30/0.06)]">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="text-[17px] font-semibold">
-          {proceso.nombre}{" "}
-          <span className="text-[14px] font-normal text-[#6B6B80]">
-            PID {proceso.pid}
-          </span>
-        </h4>
-        <Riesgo valor={proceso.riesgo} />
-      </div>
-
-      <div className="space-y-2 text-[15px]">
-        <p>
-          <span className="font-semibold">{t.explicacion}: </span>
-          {proceso.que_es}
-        </p>
-        <p>
-          <span className="font-semibold">{t.si_se_baja}: </span>
-          {proceso.si_se_baja}
-        </p>
-        <p>
-          <span className="font-semibold">{t.si_se_cierra}: </span>
-          {proceso.si_se_cierra}
-        </p>
-      </div>
-
-      <div className="space-y-1">
-        <p className="text-[14px] font-semibold text-[#6B6B80]">
-          {t.dependientes}
-        </p>
-        <Dependientes lista={proceso.dependientes} />
-      </div>
+    <TarjetaAnalisis
+      titulo={proceso.nombre}
+      subtitulo={subtitulo(proceso, recurso)}
+      riesgo={proceso.riesgo}
+      secciones={secciones}
+      resultado={resultado}
+      acciones={
+        !cerrando &&
+        !bajando && (
+          <>
+            {recurso === "cpu" && (
+              <Button
+                className={BOTON_PRIMARIO}
+                onClick={() => onIniciarBajar(proceso.pid)}
+                disabled={ocupado}
+              >
+                {t.liberar_cpu}
+              </Button>
+            )}
+            <Button
+              className={recurso === "ram" ? BOTON_PRIMARIO : BOTON_SECUNDARIO}
+              onClick={() => onIniciarCierre(proceso.pid)}
+              disabled={ocupado}
+            >
+              {recurso === "ram" ? t.liberar_ram : t.cerrar}
+            </Button>
+          </>
+        )
+      }
+    >
+      <Dependientes lista={proceso.dependientes} />
 
       {cerrando && cierre?.paso === 1 && (
-        <div className="space-y-3 rounded-2xl bg-[#F5F0E8] p-4">
-          <p className="font-semibold">{t.paso1_titulo}</p>
-          <p className="text-[15px]">{t.paso1_aviso}</p>
+        <PanelConfirmacion titulo={t.paso1_titulo}>
+          <p>{t.paso1_aviso}</p>
           <div className="flex flex-wrap gap-3">
             <Button className={BOTON_PRIMARIO} onClick={onAvanzar}>
               {t.continuar}
@@ -157,15 +159,15 @@ function TarjetaProceso({
               {t.cancelar}
             </Button>
           </div>
-        </div>
+        </PanelConfirmacion>
       )}
 
       {cerrando && cierre?.paso === 2 && (
-        <div className="space-y-3 rounded-2xl bg-[#F5F0E8] p-4">
-          <label className="flex items-start gap-3 text-[15px]">
+        <PanelConfirmacion titulo={`${t.paso1_titulo} ${proceso.nombre}`}>
+          <label className="flex items-start gap-3">
             <input
               type="checkbox"
-              className="mt-1 size-4"
+              className="mt-1 size-4 accent-[#FF6B3D]"
               checked={cierre.casilla}
               onChange={(e) => onCambiarCasilla(e.target.checked)}
             />
@@ -183,15 +185,12 @@ function TarjetaProceso({
               {t.cerrar}
             </Button>
           </div>
-        </div>
+        </PanelConfirmacion>
       )}
 
       {bajando && (
-        <div className="space-y-3 rounded-2xl bg-[#F5F0E8] p-4">
-          <p className="font-semibold">
-            {t.bajar_titulo} {proceso.nombre}
-          </p>
-          <p className="text-[15px]">{t.bajar_aviso}</p>
+        <PanelConfirmacion titulo={`${t.bajar_titulo} ${proceso.nombre}`}>
+          <p>{t.bajar_aviso}</p>
           <div className="flex flex-wrap gap-3">
             <Button
               className={BOTON_PRIMARIO}
@@ -204,214 +203,130 @@ function TarjetaProceso({
               {t.cancelar}
             </Button>
           </div>
-        </div>
+        </PanelConfirmacion>
       )}
-
-      {!cerrando && !bajando && (
-        <div className="flex flex-wrap gap-3">
-          {recurso === "cpu" && (
-            <Button
-              className={BOTON_PRIMARIO}
-              onClick={() => onIniciarBajar(proceso.pid)}
-              disabled={ocupado}
-            >
-              {t.liberar_cpu}
-            </Button>
-          )}
-          <Button
-            className={recurso === "ram" ? BOTON_PRIMARIO : BOTON_SECUNDARIO}
-            onClick={() => onIniciarCierre(proceso.pid)}
-            disabled={ocupado}
-          >
-            {recurso === "ram" ? t.liberar_ram : t.cerrar}
-          </Button>
-        </div>
-      )}
-
-      {resultado && (
-        <p role="status" className="text-[15px] text-[#6B6B80]">
-          {resultado.tipo === "ok"
-            ? resultado.mensaje
-            : `${t.error}: ${resultado.mensaje}`}
-        </p>
-      )}
-    </li>
+    </TarjetaAnalisis>
   );
 }
 
+function Auditoria({ auditoria }: { auditoria: AuditoriaSalida | null }) {
+  const tituloId = useId();
+  const entradas = auditoria?.entradas ?? [];
+  return (
+    <section aria-labelledby={tituloId} className="space-y-2">
+      <h4
+        id={tituloId}
+        className="text-[17px] font-semibold tracking-[-0.01em]"
+      >
+        {t.auditoria_titulo}
+      </h4>
+      {entradas.length > 0 ? (
+        <ul className="space-y-1 text-[15px] text-[#4B4B5E]">
+          {entradas
+            .slice(-10)
+            .reverse()
+            .map((e) => (
+              <li key={`${e.fecha}-${e.accion}-${e.pid}`}>
+                {e.fecha} · {e.accion} · {e.nombre} (PID {e.pid})
+              </li>
+            ))}
+        </ul>
+      ) : (
+        <EstadoPanel tipo="vacio" mensaje={t.auditoria_vacia} />
+      )}
+    </section>
+  );
+}
+
+/** Análisis con asistente de memoria o CPU: mismas cabecera, lista y tarjetas que disco. */
 export function LiberacionProcesos({ recurso }: { recurso: Recurso }) {
-  const [fase, setFase] = useState<Fase>("libre");
-  const [harnesses, setHarnesses] = useState<Harness[]>([]);
-  const [harness, setHarness] = useState<string | null>(null);
-  const [analisis, setAnalisis] = useState<{
-    id: string;
-    datos: AnalisisLiberacionV1;
-  } | null>(null);
   const [cierre, setCierre] = useState<Cierre | null>(null);
   const [bajando, setBajando] = useState<number | null>(null);
+  const [enCurso, setEnCurso] = useState<number | null>(null);
   const [resultados, setResultados] = useState<Record<number, Resultado>>({});
   const [auditoria, setAuditoria] = useState<AuditoriaSalida | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const controlador = useRef<AbortController | null>(null);
+
+  const control = useAnalisis<Analisis>({
+    clave: recurso,
+    ejecutar: (harness, signal, alCrear) =>
+      analizarLiberacion(recurso, harness, signal, alCrear),
+    alListo: () => {
+      setResultados({});
+      setBajando(null);
+      setCierre(null);
+    },
+  });
+  const { estado } = control;
+  const analisis = estado.fase === "listo" ? estado.resultado : null;
+  const procesos = analisis?.analisis.procesos ?? [];
 
   useEffect(() => {
-    obtenerHarnesses()
-      .then((h) => {
-        const disponibles = h.filter((x) => x.disponible);
-        setHarnesses(disponibles);
-        setHarness(disponibles[0]?.nombre ?? null);
-      })
-      .catch(() => setHarnesses([]));
     obtenerAuditoria()
       .then(setAuditoria)
       .catch(() => setAuditoria(null));
-    const actual = controlador;
-    return () => actual.current?.abort();
   }, []);
-
-  const analizar = async () => {
-    if (!harness) return;
-    controlador.current?.abort();
-    const c = new AbortController();
-    controlador.current = c;
-    setFase("analizando");
-    setError(null);
-    try {
-      const r = await analizarLiberacion(recurso, harness, c.signal);
-      if (!r) {
-        setFase("libre");
-        return;
-      }
-      setAnalisis({ id: r.id, datos: r.analisis });
-      setResultados({});
-      setBajando(null);
-      setFase("listo");
-    } catch (e) {
-      if (c.signal.aborted) return;
-      setError(mensajeDeError(e));
-      setFase("error");
-    }
-  };
 
   const refrescarAuditoria = () =>
     obtenerAuditoria()
       .then(setAuditoria)
       .catch(() => undefined);
 
+  const registrar = (pid: number, resultado: Resultado) =>
+    setResultados((prev) => ({ ...prev, [pid]: resultado }));
+
   const ejecutarCierre = async (pid: number) => {
     if (!analisis) return;
     setCierre(null);
+    setEnCurso(pid);
     try {
       const r = await cerrarProceso(analisis.id, pid);
-      setResultados((prev) => ({
-        ...prev,
-        [pid]: r.terminado
+      registrar(
+        pid,
+        r.terminado
           ? { tipo: "ok", mensaje: t.aplicado }
-          : { tipo: "error", mensaje: "El proceso no terminó con SIGTERM" },
-      }));
+          : { tipo: "error", mensaje: t.no_termino },
+      );
       void refrescarAuditoria();
     } catch (e) {
-      const mensaje = mensajeDeError(e);
-      setResultados((prev) => ({ ...prev, [pid]: { tipo: "error", mensaje } }));
       // Si el proceso cambió o el análisis venció, hay que volver a analizar.
-      setAnalisis(null);
-      setFase("libre");
+      control.invalidar(mensajeDeError(e));
+    } finally {
+      setEnCurso(null);
     }
   };
 
   const ejecutarBajar = async (pid: number) => {
     if (!analisis) return;
     setBajando(null);
+    setEnCurso(pid);
     try {
       const r = await reniceLiberacion(analisis.id, pid);
-      setResultados((prev) => ({
-        ...prev,
-        [pid]: {
-          tipo: "ok",
-          mensaje: `${t.prioridad_ajustada} (nice ${r.nice_anterior} → ${r.nice_nuevo})`,
-        },
-      }));
+      registrar(pid, {
+        tipo: "ok",
+        mensaje: `${t.prioridad_ajustada} (nice ${r.nice_anterior} → ${r.nice_nuevo})`,
+      });
       void refrescarAuditoria();
     } catch (e) {
       const mensaje = mensajeDeError(e);
-      if (e instanceof ErrorApi && e.codigo === "proceso_cambiado") {
-        // El PID ya no es el analizado: el análisis no vale, hay que repetirlo.
-        setAnalisis(null);
-        setError(mensaje);
-        setFase("error");
-        return;
-      }
-      setResultados((prev) => ({ ...prev, [pid]: { tipo: "error", mensaje } }));
+      // El PID ya no es el analizado: el análisis no vale, hay que repetirlo.
+      if (e instanceof ErrorApi && e.codigo === "proceso_cambiado")
+        control.invalidar(mensaje);
+      else registrar(pid, { tipo: "error", mensaje: `${t.error}: ${mensaje}` });
+    } finally {
+      setEnCurso(null);
     }
   };
 
-  const ocupado = fase === "analizando";
-  const procesos = analisis?.datos.procesos ?? [];
-
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="font-semibold text-[#1F1F2E] text-[17px] tracking-[-0.01em]">
-          {textos.analisis.titulo}
-        </h3>
-        {fase !== "consentir" && (
-          <BotonAnalizar
-            analizando={ocupado}
-            disabled={harnesses.length === 0}
-            onClick={() => setFase("consentir")}
-          />
-        )}
-      </div>
+    <section aria-label={textos.analisis.titulo} className="space-y-6">
+      <CabeceraAnalisis control={control} />
 
-      {harnesses.length === 0 && (
-        <p className="text-[15px] text-[#6B6B80]">
-          {textos.analisis.sin_disponibles}
-        </p>
+      {(estado.fase === "libre" || estado.fase === "cancelado") && (
+        <EstadoPanel tipo="vacio" mensaje={t.sin_analisis} />
       )}
 
-      {fase === "consentir" && (
-        <div className="space-y-4 rounded-2xl bg-[#F5F0E8] p-5">
-          <p className="font-semibold">
-            {textos.analisis.consentimiento_titulo}
-          </p>
-          <p className="text-[15px]">{textos.analisis.consentimiento_aviso}</p>
-          <Pastillas
-            etiqueta={textos.analisis.harness}
-            opciones={harnesses.map((h) => ({
-              valor: h.nombre,
-              texto: h.nombre,
-            }))}
-            valor={harness}
-            onElegir={setHarness}
-          />
-          <div className="flex flex-wrap gap-3">
-            <Button className={BOTON_PRIMARIO} onClick={() => void analizar()}>
-              {textos.analisis.aceptar}
-            </Button>
-            <Button
-              className={BOTON_SECUNDARIO}
-              onClick={() => setFase("libre")}
-            >
-              {textos.analisis.cancelar}
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {fase === "error" && error && (
-        <p role="alert" className="text-[15px] text-[#C2410C]">
-          {textos.analisis.error}: {error}
-        </p>
-      )}
-
-      {fase === "listo" && procesos.length === 0 && (
-        <p className="text-[15px] text-[#6B6B80]">
-          {textos.analisis.sin_propuestas}
-        </p>
-      )}
-
-      {fase === "listo" && procesos.length > 0 && (
-        <ul className="space-y-4">
+      {estado.fase === "listo" && (
+        <ListaAnalisis total={procesos.length}>
           {procesos.map((p) => (
             <TarjetaProceso
               key={p.pid}
@@ -419,7 +334,7 @@ export function LiberacionProcesos({ recurso }: { recurso: Recurso }) {
               recurso={recurso}
               cierre={cierre}
               bajando={bajando === p.pid}
-              ocupado={ocupado}
+              ocupado={enCurso !== null}
               resultado={resultados[p.pid] ?? null}
               onIniciarBajar={(pid) => {
                 setCierre(null);
@@ -444,32 +359,10 @@ export function LiberacionProcesos({ recurso }: { recurso: Recurso }) {
               onCerrar={() => void ejecutarCierre(p.pid)}
             />
           ))}
-        </ul>
+        </ListaAnalisis>
       )}
 
-      {fase === "libre" && (
-        <p className="text-[15px] text-[#6B6B80]">{t.sin_analisis}</p>
-      )}
-
-      <div className="space-y-2">
-        <p className="text-[14px] font-semibold text-[#6B6B80]">
-          {t.auditoria_titulo}
-        </p>
-        {auditoria && auditoria.entradas.length > 0 ? (
-          <ul className="space-y-1 text-[14px]">
-            {auditoria.entradas
-              .slice(-10)
-              .reverse()
-              .map((e) => (
-                <li key={`${e.fecha}-${e.accion}-${e.pid}`}>
-                  {e.fecha} · {e.accion} · {e.nombre} (PID {e.pid})
-                </li>
-              ))}
-          </ul>
-        ) : (
-          <p className="text-[14px] text-[#6B6B80]">{t.auditoria_vacia}</p>
-        )}
-      </div>
-    </div>
+      <Auditoria auditoria={auditoria} />
+    </section>
   );
 }

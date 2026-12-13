@@ -40,6 +40,8 @@ async function analizar(usuario: ReturnType<typeof userEvent.setup>) {
 
 describe("LiberacionProcesos", () => {
   beforeEach(() => {
+    // El consentimiento se recuerda por sesión: cada prueba empieza sin él.
+    sessionStorage.clear();
     vi.spyOn(cliente, "obtenerHarnesses").mockResolvedValue([
       { nombre: "claude", disponible: true },
     ]);
@@ -199,6 +201,47 @@ describe("LiberacionProcesos", () => {
     const alerta = await screen.findByRole("alert");
     expect(alerta).toHaveTextContent("El asistente no respondió a tiempo");
     expect(alerta).not.toHaveTextContent(textos.errores.desconocido);
+  });
+
+  it("sin aceptar el consentimiento no se analiza; aceptar lo recuerda en la sesión", async () => {
+    const analizarMock = vi
+      .spyOn(cliente, "analizarLiberacion")
+      .mockResolvedValue(analisis("ram"));
+    const usuario = userEvent.setup();
+    render(<LiberacionProcesos recurso="ram" />);
+    await usuario.click(
+      await screen.findByRole("button", { name: t.analizar }),
+    );
+    expect(screen.getByRole("alertdialog")).toBeTruthy();
+    await usuario.click(screen.getByRole("button", { name: t.cancelar }));
+    expect(analizarMock).not.toHaveBeenCalled();
+
+    await usuario.click(screen.getByRole("button", { name: t.analizar }));
+    await usuario.click(
+      screen.getByRole("button", { name: textos.analisis.aceptar }),
+    );
+    await screen.findByText("chrome");
+    expect(analizarMock).toHaveBeenCalledTimes(1);
+
+    // Ya aceptado: el siguiente análisis arranca sin volver a preguntar.
+    await usuario.click(screen.getByRole("button", { name: t.analizar }));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    await waitFor(() => expect(analizarMock).toHaveBeenCalledTimes(2));
+  });
+
+  it("las propuestas usan la misma tarjeta que disco y muestran el consumo", async () => {
+    vi.spyOn(cliente, "analizarLiberacion").mockResolvedValue(analisis("ram"));
+    const usuario = userEvent.setup();
+    render(<LiberacionProcesos recurso="ram" />);
+    await analizar(usuario);
+    const titulo = await screen.findByRole("heading", { level: 5 });
+    expect(titulo).toHaveTextContent("chrome");
+    expect(titulo).toHaveTextContent("PID 4321");
+    expect(titulo).toHaveTextContent("858");
+    expect(screen.getByText(textos.recomendaciones.riesgo.medio)).toBeTruthy();
+    // En memoria no se ofrece bajar prioridad, así que no se explica.
+    expect(screen.queryByText(t.si_se_baja)).toBeNull();
+    expect(screen.getByText(t.si_se_cierra)).toBeTruthy();
   });
 
   it("muestra dependientes no verificables cuando la lista es null", async () => {

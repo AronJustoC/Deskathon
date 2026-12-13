@@ -6,16 +6,17 @@ export type Recurso = "ram" | "cpu" | "disco";
 export const RECURSOS: Recurso[] = ["ram", "cpu", "disco"];
 
 /**
- * Módulos de la zona Liberar. "recomendaciones" incluye el panel del agente
- * (AnalisisAgente), que comparte la aprobación de acciones con ella.
+ * Módulos extra de la página Analizar y liberar (/liberar), además del análisis
+ * con IA que montan todos los recursos. Ram y cpu no tienen más: sus acciones
+ * solo salen del análisis. Las reglas fijas de disco son solo apoyo.
  */
-export type Modulo = "recomendaciones" | "procesos" | "cuarentena";
+export type Modulo = "recomendaciones" | "cuarentena";
 
 /** Único lugar que dice qué módulos monta cada recurso. */
 export const MODULOS_POR_RECURSO: Record<Recurso, readonly Modulo[]> = {
   disco: ["recomendaciones", "cuarentena"],
-  ram: ["procesos"],
-  cpu: ["procesos"],
+  ram: [],
+  cpu: [],
 };
 
 export const tieneModulo = (recurso: Recurso, modulo: Modulo) =>
