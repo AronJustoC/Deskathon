@@ -9,6 +9,7 @@ from uuid import uuid4
 
 from companion.contract.analisis_v1 import AnalisisV1
 from companion.contract.api_v1 import EstadoJob
+from companion.contract.liberacion_v1 import AnalisisLiberacionV1
 
 MAX_JOBS = 50  # terminados conservados
 MAX_PENDIENTES = 2
@@ -18,7 +19,7 @@ MAX_PENDIENTES = 2
 class Job:
     id: str
     estado: EstadoJob = "pendiente"
-    analisis: AnalisisV1 | None = None
+    analisis: AnalisisV1 | AnalisisLiberacionV1 | None = None
     detalle: str | None = None
 
 
@@ -75,7 +76,7 @@ class AlmacenJobs:
         self,
         id_: str,
         estado: EstadoJob,
-        analisis: AnalisisV1 | None = None,
+        analisis: AnalisisV1 | AnalisisLiberacionV1 | None = None,
         detalle: str | None = None,
     ) -> None:
         with self._lock:

@@ -8,6 +8,7 @@ from datetime import datetime
 from typing import Literal, Protocol
 
 from companion.contract.analisis_v1 import PropuestaAgente
+from companion.contract.liberacion_v1 import Dependiente, EntradaAuditoria
 from companion.contract.report_v1 import ReportV1
 
 OrigenCandidato = Literal["cache", "descargas"]
@@ -210,3 +211,42 @@ class OcupacionDiscoPort(Protocol):
     def top(self, home: str) -> tuple[list[CarpetaOcupada], bool] | None:
         """Carpetas más grandes del home (mayor a menor) e `incompleto`; None si falla."""
         ...
+
+
+class ConsultaAgentePort(Protocol):
+    """Envía un prompt libre al agente y devuelve su texto; lanza ErrorAgente si falla."""
+
+    def consultar(
+        self, prompt: str, cancelar: threading.Event | None = None
+    ) -> str: ...
+
+
+@dataclass(frozen=True)
+class LecturaDependientes:
+    dependientes: list[Dependiente] | None  # None: no verificable
+    razon: str | None = None
+
+
+class DependentsPort(Protocol):
+    """Padre e hijos (recursivo) de un proceso. Nunca lanza: lo no legible es None + razón."""
+
+    def dependientes(self, pid: int, create_time: datetime) -> LecturaDependientes: ...
+
+
+@dataclass(frozen=True)
+class ResultadoCierre:
+    terminado: bool  # False: SIGTERM enviado pero el proceso sigue vivo tras la espera
+
+
+class ProcessCloserPort(Protocol):
+    """Envía SIGTERM y espera poco. Lanza ErrorAplicacion si no puede o no debe."""
+
+    def cerrar(
+        self, pid: int, create_time: datetime, espera_s: float
+    ) -> ResultadoCierre: ...
+
+
+class AuditPort(Protocol):
+    def registrar(self, entrada: EntradaAuditoria) -> None: ...
+
+    def ultimas(self, n: int) -> list[EntradaAuditoria]: ...

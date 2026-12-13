@@ -1,0 +1,464 @@
+{
+  "$defs": {
+    "AnalisisLiberacionEntrada": {
+      "additionalProperties": false,
+      "properties": {
+        "consentimiento": {
+          "default": null,
+          "title": "Consentimiento"
+        },
+        "harness": {
+          "title": "Harness",
+          "type": "string"
+        },
+        "recurso": {
+          "enum": [
+            "cpu",
+            "ram"
+          ],
+          "title": "Recurso",
+          "type": "string"
+        }
+      },
+      "required": [
+        "harness",
+        "recurso"
+      ],
+      "title": "AnalisisLiberacionEntrada",
+      "type": "object"
+    },
+    "AnalisisLiberacionV1": {
+      "additionalProperties": false,
+      "properties": {
+        "harness": {
+          "title": "Harness",
+          "type": "string"
+        },
+        "procesos": {
+          "items": {
+            "$ref": "#/$defs/AnalisisProceso"
+          },
+          "maxItems": 5,
+          "title": "Procesos",
+          "type": "array"
+        },
+        "recurso": {
+          "enum": [
+            "cpu",
+            "ram"
+          ],
+          "title": "Recurso",
+          "type": "string"
+        },
+        "schema": {
+          "const": "liberacion@1",
+          "title": "Schema",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "recurso",
+        "harness",
+        "procesos"
+      ],
+      "title": "AnalisisLiberacionV1",
+      "type": "object"
+    },
+    "AnalisisProceso": {
+      "additionalProperties": false,
+      "properties": {
+        "cpu_porcentaje": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cpu Porcentaje"
+        },
+        "create_time": {
+          "format": "date-time",
+          "title": "Create Time",
+          "type": "string"
+        },
+        "dependientes": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Dependiente"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Dependientes"
+        },
+        "memoria_bytes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Memoria Bytes"
+        },
+        "nombre": {
+          "title": "Nombre",
+          "type": "string"
+        },
+        "pid": {
+          "title": "Pid",
+          "type": "integer"
+        },
+        "que_es": {
+          "maxLength": 400,
+          "title": "Que Es",
+          "type": "string"
+        },
+        "riesgo": {
+          "$ref": "#/$defs/Riesgo"
+        },
+        "si_se_baja": {
+          "maxLength": 400,
+          "title": "Si Se Baja",
+          "type": "string"
+        },
+        "si_se_cierra": {
+          "maxLength": 400,
+          "title": "Si Se Cierra",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pid",
+        "nombre",
+        "create_time",
+        "cpu_porcentaje",
+        "memoria_bytes",
+        "que_es",
+        "si_se_baja",
+        "si_se_cierra",
+        "riesgo",
+        "dependientes"
+      ],
+      "title": "AnalisisProceso",
+      "type": "object"
+    },
+    "AuditoriaSalida": {
+      "additionalProperties": false,
+      "properties": {
+        "entradas": {
+          "items": {
+            "$ref": "#/$defs/EntradaAuditoria"
+          },
+          "title": "Entradas",
+          "type": "array"
+        }
+      },
+      "required": [
+        "entradas"
+      ],
+      "title": "AuditoriaSalida",
+      "type": "object"
+    },
+    "CerrarEntrada": {
+      "additionalProperties": false,
+      "properties": {
+        "confirmacion": {
+          "const": true,
+          "title": "Confirmacion",
+          "type": "boolean"
+        },
+        "id_analisis": {
+          "title": "Id Analisis",
+          "type": "string"
+        },
+        "pid": {
+          "title": "Pid",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id_analisis",
+        "pid",
+        "confirmacion"
+      ],
+      "title": "CerrarEntrada",
+      "type": "object"
+    },
+    "CerrarSalida": {
+      "additionalProperties": false,
+      "properties": {
+        "nombre": {
+          "title": "Nombre",
+          "type": "string"
+        },
+        "pid": {
+          "title": "Pid",
+          "type": "integer"
+        },
+        "senal": {
+          "const": "SIGTERM",
+          "title": "Senal",
+          "type": "string"
+        },
+        "terminado": {
+          "title": "Terminado",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "pid",
+        "nombre",
+        "senal",
+        "terminado"
+      ],
+      "title": "CerrarSalida",
+      "type": "object"
+    },
+    "Dependiente": {
+      "additionalProperties": false,
+      "properties": {
+        "nombre": {
+          "title": "Nombre",
+          "type": "string"
+        },
+        "pid": {
+          "title": "Pid",
+          "type": "integer"
+        },
+        "relacion": {
+          "enum": [
+            "padre",
+            "hijo"
+          ],
+          "title": "Relacion",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pid",
+        "nombre",
+        "relacion"
+      ],
+      "title": "Dependiente",
+      "type": "object"
+    },
+    "EntradaAuditoria": {
+      "additionalProperties": false,
+      "properties": {
+        "accion": {
+          "enum": [
+            "renice",
+            "cerrar_proceso"
+          ],
+          "title": "Accion",
+          "type": "string"
+        },
+        "dependientes": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Dependiente"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Dependientes"
+        },
+        "fecha": {
+          "format": "date-time",
+          "title": "Fecha",
+          "type": "string"
+        },
+        "nombre": {
+          "title": "Nombre",
+          "type": "string"
+        },
+        "pid": {
+          "title": "Pid",
+          "type": "integer"
+        },
+        "prioridad_anterior": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Prioridad Anterior"
+        },
+        "prioridad_nueva": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Prioridad Nueva"
+        },
+        "recurso": {
+          "enum": [
+            "cpu",
+            "ram"
+          ],
+          "title": "Recurso",
+          "type": "string"
+        },
+        "resultado": {
+          "title": "Resultado",
+          "type": "string"
+        },
+        "riesgo": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Riesgo"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "fecha",
+        "recurso",
+        "pid",
+        "nombre",
+        "accion",
+        "prioridad_anterior",
+        "prioridad_nueva",
+        "dependientes",
+        "riesgo",
+        "resultado"
+      ],
+      "title": "EntradaAuditoria",
+      "type": "object"
+    },
+    "JobLiberacionSalida": {
+      "additionalProperties": false,
+      "properties": {
+        "analisis": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AnalisisLiberacionV1"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "detalle": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detalle"
+        },
+        "estado": {
+          "enum": [
+            "pendiente",
+            "listo",
+            "error",
+            "cancelado"
+          ],
+          "title": "Estado",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "estado"
+      ],
+      "title": "JobLiberacionSalida",
+      "type": "object"
+    },
+    "ReniceLiberacionEntrada": {
+      "additionalProperties": false,
+      "properties": {
+        "confirmacion": {
+          "const": true,
+          "title": "Confirmacion",
+          "type": "boolean"
+        },
+        "id_analisis": {
+          "title": "Id Analisis",
+          "type": "string"
+        },
+        "pid": {
+          "title": "Pid",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id_analisis",
+        "pid",
+        "confirmacion"
+      ],
+      "title": "ReniceLiberacionEntrada",
+      "type": "object"
+    },
+    "ReniceLiberacionSalida": {
+      "additionalProperties": false,
+      "properties": {
+        "nice_anterior": {
+          "title": "Nice Anterior",
+          "type": "integer"
+        },
+        "nice_nuevo": {
+          "title": "Nice Nuevo",
+          "type": "integer"
+        },
+        "nombre": {
+          "title": "Nombre",
+          "type": "string"
+        },
+        "pid": {
+          "title": "Pid",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pid",
+        "nombre",
+        "nice_anterior",
+        "nice_nuevo"
+      ],
+      "title": "ReniceLiberacionSalida",
+      "type": "object"
+    },
+    "Riesgo": {
+      "enum": [
+        "bajo",
+        "medio",
+        "alto"
+      ],
+      "title": "Riesgo",
+      "type": "string"
+    }
+  }
+}

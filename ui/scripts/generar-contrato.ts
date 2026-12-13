@@ -12,6 +12,7 @@ const contratos = [
   ["report_v1.schema.json", "report_v1.ts"],
   ["analisis_v1.schema.json", "analisis_v1.ts"],
   ["api_v1.schema.json", "api_v1.ts"],
+  ["liberacion_v1.schema.json", "liberacion_v1.ts"],
 ] as const;
 
 type Esquema = { $defs?: Record<string, object>; title?: string };
