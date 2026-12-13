@@ -178,7 +178,7 @@ export function useAnalisis<T>(opciones: Opciones<T>) {
         enCurso.delete(control);
       }
     },
-    [soltar],
+    [soltar, setEstado],
   );
 
   return {
