@@ -73,8 +73,9 @@ test("ciclo completo de MVP: analizar, mover a cuarentena y restaurar", async ({
   await expect(dialogo.getByText(textos.aprobacion.ok)).toBeVisible();
   expect(existsSync(instalador)).toBe(false);
 
+  // Tras aplicar, el botón del diálogo pasa de "Cancelar" a "Cerrar".
   await dialogo
-    .getByRole("button", { name: textos.aprobacion.cancelar })
+    .getByRole("button", { name: textos.aprobacion.cerrar })
     .click();
 
   // Zona Cuarentena lo lista y Restaurar lo devuelve.
