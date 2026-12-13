@@ -24,13 +24,12 @@ test("ciclo completo de MVP: analizar, mover a cuarentena y restaurar", async ({
     timeout: 15_000,
   });
 
-  // Las recomendaciones de disco solo se muestran con el recurso Disco elegido.
-  // El input es sr-only: se fuerza el check porque Playwright lo ve como oculto.
-  await page.getByRole("radio", { name: /^Disco:/ }).check({ force: true });
+  // El análisis y la liberación viven en /liberar. Disco es el recurso por defecto
+  // (sesión nueva), y sus reglas fijas se muestran sin pasar por el asistente de IA.
   await page
-    .locator("#estado")
-    .getByRole("button", { name: textos.dashboard.analizar })
+    .getByRole("link", { name: textos.nav.liberar })
     .click();
+  await expect(page).toHaveURL(/\/liberar$/);
   await expect(
     page.getByRole("heading", { name: textos.recomendaciones.titulo }),
   ).toBeVisible();
