@@ -113,6 +113,17 @@ _CAMPO_CONFIRMACION = {
 VIGENCIA_ANALISIS_S = 600.0
 
 
+# Páginas de la UI (rutas reales, no hash): al recargar se sirve index.html.
+_RUTAS_UI = frozenset({"estado", "analisis", "liberar"})
+
+
+class _UiEstatica(StaticFiles):
+    async def get_response(self, path: str, scope):
+        if path.strip("/") in _RUTAS_UI:
+            path = "index.html"
+        return await super().get_response(path, scope)
+
+
 def _so_actual() -> So:
     so = _SO.get(platform.system())
     if so is None:
@@ -593,6 +604,6 @@ def crear_app(
         return VaciarCuarentena(cuarentena).ejecutar()
 
     if dir_ui is not None and (dir_ui / "index.html").is_file():
-        app.mount("/", StaticFiles(directory=dir_ui, html=True), name="ui")
+        app.mount("/", _UiEstatica(directory=dir_ui, html=True), name="ui")
 
     return app

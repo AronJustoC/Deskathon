@@ -16,7 +16,6 @@ function Envoltorio() {
   return (
     <Dashboard
       informe={informe}
-      onAnalizar={() => {}}
       recurso={recurso}
       onElegirRecurso={setRecurso}
     />
@@ -26,12 +25,7 @@ function Envoltorio() {
 describe("Dashboard", () => {
   it("muestra el % de CPU, un proceso y la hora de la lectura", () => {
     render(
-      <Dashboard
-        informe={informe}
-        onAnalizar={() => {}}
-        recurso="ram"
-        onElegirRecurso={() => {}}
-      />,
+      <Dashboard informe={informe} recurso="ram" onElegirRecurso={() => {}} />,
     );
     expect(screen.getByText("24%")).toBeInTheDocument();
     expect(screen.getByText("firefox")).toBeInTheDocument();
@@ -45,46 +39,57 @@ describe("Dashboard", () => {
       no_disponible: { ram: "sensor_ausente" },
     };
     render(
-      <Dashboard
-        informe={sinRam}
-        onAnalizar={() => {}}
-        recurso="ram"
-        onElegirRecurso={() => {}}
-      />,
+      <Dashboard informe={sinRam} recurso="ram" onElegirRecurso={() => {}} />,
     );
     expect(
       screen.getByText(`${textos.dashboard.no_disponible}: sensor_ausente`),
     ).toBeInTheDocument();
   });
 
-  it("clic en Analizar llama a onAnalizar una vez", async () => {
-    const onAnalizar = vi.fn();
+  it("no ofrece Actualizar lectura: el estado llega en vivo", () => {
     render(
       <Dashboard
         informe={informe}
-        onAnalizar={onAnalizar}
+        enVivo
+        onReconectar={() => {}}
+        recurso="ram"
+        onElegirRecurso={() => {}}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: /Actualizar/ })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: textos.dashboard.reconectar }),
+    ).toBeNull();
+  });
+
+  it("sin datos en vivo, Reconectar llama a onReconectar una vez", async () => {
+    const onReconectar = vi.fn();
+    render(
+      <Dashboard
+        informe={informe}
+        onReconectar={onReconectar}
         recurso="ram"
         onElegirRecurso={() => {}}
       />,
     );
     await userEvent.click(
-      screen.getByRole("button", { name: textos.dashboard.analizar }),
+      screen.getByRole("button", { name: textos.dashboard.reconectar }),
     );
-    expect(onAnalizar).toHaveBeenCalledTimes(1);
+    expect(onReconectar).toHaveBeenCalledTimes(1);
   });
 
-  it("con analizando el botón está deshabilitado", () => {
+  it("con reconectando el botón está deshabilitado", () => {
     render(
       <Dashboard
         informe={informe}
-        onAnalizar={() => {}}
-        analizando
+        onReconectar={() => {}}
+        reconectando
         recurso="ram"
         onElegirRecurso={() => {}}
       />,
     );
     expect(
-      screen.getByRole("button", { name: textos.dashboard.analizando }),
+      screen.getByRole("button", { name: textos.dashboard.reconectando }),
     ).toBeDisabled();
   });
 
@@ -93,7 +98,6 @@ describe("Dashboard", () => {
       <Dashboard
         informe={informe}
         historial={[informe, informe, informe, informe]}
-        onAnalizar={() => {}}
       />,
     );
     expect(

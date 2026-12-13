@@ -72,6 +72,24 @@ def test_ui_estatica_y_api_son_accesibles(tmp_path: Path) -> None:
     assert snapshot.json()["schema"] == "report@1"
 
 
+def test_rutas_de_pagina_sirven_index_sin_tapar_la_api(tmp_path: Path) -> None:
+    (tmp_path / "index.html").write_text('<div id="root"></div>', encoding="utf-8")
+    cliente = TestClient(
+        crear_app(SensorFalso(), MAQUINA, dir_ui=tmp_path),
+        base_url="http://127.0.0.1:8765",
+    )
+
+    for ruta in ("/estado", "/analisis", "/liberar", "/liberar/"):
+        r = cliente.get(ruta)
+        assert r.status_code == 200, ruta
+        assert '<div id="root">' in r.text
+
+    assert cliente.get("/otra").status_code == 404
+    assert cliente.get("/api/v1/snapshot").json()["schema"] == "report@1"
+    assert cliente.get("/api/v1/analisis/x").status_code == 404
+    assert "root" not in cliente.get("/api/v1/analisis/x").text
+
+
 def test_sin_dir_ui_la_raiz_da_404() -> None:
     cliente = TestClient(
         crear_app(SensorFalso(), MAQUINA), base_url="http://127.0.0.1:8765"

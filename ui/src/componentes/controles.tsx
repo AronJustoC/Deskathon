@@ -7,6 +7,11 @@ export const BOTON_PRIMARIO =
   "h-11 rounded-full bg-[#1C1C22] px-6 text-[15px] font-medium text-white hover:bg-[#33333D] disabled:opacity-50";
 export const TARJETA_ZONA =
   "rounded-[28px] bg-white p-7 shadow-[0_2px_16px_rgb(90_60_30/0.06)]";
+/** Tarjeta de un elemento dentro de una zona (propuesta, proceso). */
+export const TARJETA_ITEM =
+  "rounded-[22px] bg-[#FBF9F5] p-5 ring-1 ring-[#EDE6DA]";
+/** Bloque de confirmación dentro de una tarjeta o zona. */
+export const PANEL_CONFIRMACION = "rounded-2xl bg-[#F5F0E8] p-4";
 export const BOTON_SECUNDARIO =
   "h-11 rounded-full bg-[#F5F0E8] px-6 text-[15px] font-medium text-[#1F1F2E] hover:bg-[#EDE6DA] disabled:opacity-50";
 

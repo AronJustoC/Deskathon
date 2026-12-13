@@ -9,9 +9,9 @@ describe("módulos por recurso", () => {
     ]);
   });
 
-  it("Memoria y CPU montan procesos y no cuarentena", () => {
+  it("Memoria y CPU no montan reglas ni cuarentena: solo el análisis con IA actúa", () => {
     for (const r of ["ram", "cpu"] as const) {
-      expect(MODULOS_POR_RECURSO[r]).toEqual(["procesos"]);
+      expect(MODULOS_POR_RECURSO[r]).toEqual([]);
       expect(tieneModulo(r, "cuarentena")).toBe(false);
       expect(tieneModulo(r, "recomendaciones")).toBe(false);
     }

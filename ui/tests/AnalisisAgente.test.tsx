@@ -1,10 +1,11 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { INTERVALO_ANALISIS_MS } from "../src/api/cliente";
 import type { RecomendacionSistema } from "../src/contrato/report_v1";
 import { textos } from "../src/textos/es";
-import { Recomendaciones } from "../src/zonas/Recomendaciones";
+import { AnalisisAgente } from "../src/zonas/AnalisisAgente";
 
 const ta = textos.analisis;
 
@@ -67,15 +68,16 @@ function prepararFetch(...consultas: unknown[]) {
   });
 }
 
-function montar() {
+function montar(props: Partial<ComponentProps<typeof AnalisisAgente>> = {}) {
+  const onEjecutarPlan = vi.fn();
   render(
-    <Recomendaciones
-      recurso="cpu"
-      recomendaciones={[]}
+    <AnalisisAgente
       sistema={[cpu]}
-      onMover={vi.fn()}
+      onEjecutarPlan={onEjecutarPlan}
+      {...props}
     />,
   );
+  return { onEjecutarPlan };
 }
 
 // El primer asistente disponible viene elegido: basta con pulsar Analizar.
@@ -157,11 +159,7 @@ describe("Análisis con harness", () => {
     await user.click(screen.getByRole("button", { name: ta.aceptar }));
     await avanzar();
     expect(screen.getByText(/cli caído/)).toBeVisible();
-    expect(
-      screen.getByText(
-        textos.recomendaciones.sistema.tipo.cpu_sostenida.titulo,
-      ),
-    ).toBeVisible();
+    expect(screen.getByText(new RegExp(ta.error_fallback))).toBeVisible();
     const [, init] = llamadas("POST", "/api/v1/analisis")[0];
     expect(JSON.parse(String(init?.body))).toEqual({
       harness: "claude",
@@ -251,11 +249,76 @@ describe("Análisis con harness", () => {
     expect(llamadas("POST", "/api/v1/renice")).toHaveLength(1);
   });
 
-  it("desmontar corta el polling y no deja timers activos", async () => {
+  it("cada propuesta es una tarjeta con riesgo, explicación y su acción", async () => {
+    const listo = (propuestas: unknown[]) => ({
+      id: "j1",
+      estado: "listo",
+      analisis: { schema: "analisis@1", harness: "claude", propuestas },
+      detalle: null,
+    });
+    prepararFetch(
+      listo([
+        {
+          recomendacion_id: "rec-1",
+          accion: "mover_a_cuarentena",
+          justificacion: "caché vieja",
+          orden: 1,
+        },
+        {
+          recomendacion_id: "rec-2",
+          accion: "mover_a_cuarentena",
+          justificacion: "instalador",
+          orden: 2,
+        },
+      ]),
+    );
+    sessionStorage.setItem("analisis.consentimiento.claude", "1");
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { onEjecutarPlan } = montar({
+      recomendaciones: [
+        {
+          id: "rec-1",
+          ruta: "/home/demo/.cache/x",
+          tamano_bytes: 2147483648,
+          tipo: "cache",
+          riesgo: "medio",
+          beneficio_texto: "b",
+          riesgo_texto: "r",
+          consecuencias: null,
+        },
+      ],
+    });
+    await elegirYAnalizar(user);
+    await avanzar();
+    const tarjetas = await screen.findAllByRole("heading", { level: 5 });
+    const accion = textos.recomendaciones.sistema.acciones.mover_a_cuarentena;
+    expect(tarjetas).toHaveLength(2);
+    expect(tarjetas[0]).toHaveTextContent(`1. ${accion}`);
+    expect(tarjetas[0]).toHaveTextContent("2 GB");
+    expect(tarjetas[1]).toHaveTextContent(`2. ${accion}`);
+    expect(screen.getByText("caché vieja")).toBeVisible();
+    expect(screen.getByText("/home/demo/.cache/x")).toBeVisible();
+    expect(screen.getByText(textos.recomendaciones.riesgo.medio)).toBeVisible();
+
+    // Acción por tarjeta: solo ese elemento va a la aprobación.
+    const botones = screen.getAllByRole("button", {
+      name: textos.recomendaciones.mover_a_cuarentena,
+    });
+    expect(botones).toHaveLength(2);
+    await user.click(botones[1]);
+    expect(onEjecutarPlan).toHaveBeenCalledWith(["rec-2"]);
+    // Con varios elementos también hay acción sobre toda la lista.
+    await user.click(
+      screen.getByRole("button", { name: `${ta.ejecutar_plan} (2)` }),
+    );
+    expect(onEjecutarPlan).toHaveBeenLastCalledWith(["rec-1", "rec-2"]);
+  });
+
+  it("sin propuestas muestra el estado vacío", async () => {
     prepararFetch({
       id: "j1",
-      estado: "pendiente",
-      analisis: null,
+      estado: "listo",
+      analisis: { schema: "analisis@1", harness: "claude", propuestas: [] },
       detalle: null,
     });
     sessionStorage.setItem("analisis.consentimiento.claude", "1");
@@ -263,12 +326,7 @@ describe("Análisis con harness", () => {
     montar();
     await elegirYAnalizar(user);
     await avanzar();
-    expect(llamadas("GET", "/api/v1/analisis/j1")).toHaveLength(1);
-    cleanup();
-    expect(vi.getTimerCount()).toBe(0);
-    await avanzar();
-    await avanzar();
-    expect(llamadas("GET", "/api/v1/analisis/j1")).toHaveLength(1);
+    expect(screen.getByText(ta.sin_propuestas)).toBeVisible();
   });
 
   const pendiente = {
@@ -278,16 +336,24 @@ describe("Análisis con harness", () => {
     detalle: null,
   };
 
-  it("desmontar con job pendiente envía DELETE", async () => {
+  it("cambiar de página no cancela ni repite el análisis", async () => {
     prepararFetch(pendiente);
     sessionStorage.setItem("analisis.consentimiento.claude", "1");
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     montar();
     await elegirYAnalizar(user);
     await avanzar();
-    expect(llamadas("DELETE", "/api/v1/analisis/j1")).toHaveLength(0);
     cleanup();
-    expect(llamadas("DELETE", "/api/v1/analisis/j1")).toHaveLength(1);
+    // Sin DELETE: el job sigue vivo y su polling continúa.
+    expect(llamadas("DELETE", "/api/v1/analisis/j1")).toHaveLength(0);
+    await avanzar();
+    expect(
+      llamadas("GET", "/api/v1/analisis/j1").length,
+    ).toBeGreaterThanOrEqual(2);
+    // Al volver se recupera el mismo análisis: no hay un segundo POST.
+    montar();
+    await avanzar();
+    expect(llamadas("POST", "/api/v1/analisis")).toHaveLength(1);
   });
 
   it("relanzar cancela el job anterior antes de crear el nuevo", async () => {

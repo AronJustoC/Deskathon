@@ -16,15 +16,14 @@ describe("App", () => {
     expect(
       screen.getByRole("heading", { name: "Penguin Ops" }),
     ).toBeInTheDocument();
-    // La barra lateral es genérica: solo Estado y Liberar.
+    // La barra lateral es genérica: Estado y Analizar y liberar.
     expect(screen.getByRole("link", { name: "Estado" })).toHaveAttribute(
       "href",
-      "#estado",
+      "/estado",
     );
-    expect(screen.getByRole("link", { name: "Liberar" })).toHaveAttribute(
-      "href",
-      "#liberar",
-    );
+    expect(
+      screen.getByRole("link", { name: "Analizar y liberar" }),
+    ).toHaveAttribute("href", "/liberar");
     expect(screen.getAllByRole("link")).toHaveLength(2);
   });
 });

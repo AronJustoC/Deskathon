@@ -1,5 +1,14 @@
 import "@testing-library/jest-dom/vitest";
-import { vi } from "vitest";
+import { afterEach, vi } from "vitest";
+
+// La caché de análisis es de módulo: sin limpiar, un test vería el de otro.
+// Import dinámico: uno estático ataría el hook al cliente real antes del vi.mock de cada test.
+afterEach(async () => {
+  const { limpiarCacheAnalisis } = await import(
+    "@/componentes/analisis/useAnalisis"
+  );
+  limpiarCacheAnalisis();
+});
 
 // jsdom no trae ResizeObserver; recharts (ResponsiveContainer) lo necesita.
 globalThis.ResizeObserver ??= class {

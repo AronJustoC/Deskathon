@@ -1,220 +1,144 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { analizarConHarness, cancelarAnalisis } from "@/api/cliente";
+import { CabeceraAnalisis } from "@/componentes/analisis/CabeceraAnalisis";
+import { ListaAnalisis } from "@/componentes/analisis/ListaAnalisis";
 import {
-  analizarConHarness,
-  cancelarAnalisis,
-  ErrorAgente,
-  type Harness,
-  mensajeDeError,
-  obtenerHarnesses,
-} from "@/api/cliente";
-import {
-  BOTON_PRIMARIO,
-  BOTON_SECUNDARIO,
-  BotonAnalizar,
-  Pastillas,
-} from "@/componentes/controles";
+  type Seccion,
+  TarjetaAnalisis,
+} from "@/componentes/analisis/TarjetaAnalisis";
+import { useAnalisis } from "@/componentes/analisis/useAnalisis";
+import { BOTON_PRIMARIO } from "@/componentes/controles";
+import { EstadoPanel } from "@/componentes/Panel";
 import { Button } from "@/componentes/ui/button";
 import type { PropuestaAgente } from "@/contrato/analisis_v1";
+import type { Recomendacion, RecomendacionSistema } from "@/contrato/report_v1";
+import { formatoBytes } from "@/formato";
 import { textos } from "@/textos/es";
+import { AccionRenice } from "./Recomendaciones";
 
 const t = textos.analisis;
 
-const clave = (harness: string) => `analisis.consentimiento.${harness}`;
-const yaAceptado = (harness: string) =>
-  sessionStorage.getItem(clave(harness)) === "1";
-
-type Estado =
-  | { fase: "libre" }
-  | { fase: "consentir" }
-  | { fase: "analizando" }
-  | { fase: "listo"; propuestas: PropuestaAgente[] }
-  | { fase: "cancelado" }
-  | { fase: "error"; mensaje: string };
-
 interface Props {
-  /** Botón de aprobación de una propuesta; null si solo es informativa. */
-  renderAprobacion: (propuesta: PropuestaAgente) => ReactNode;
+  /** Recomendaciones de rendimiento del informe: solo las de renice se aprueban aquí. */
+  sistema?: RecomendacionSistema[] | null;
+  /** Recomendaciones de archivos: dan ruta, tamaño y riesgo a las propuestas de cuarentena. */
+  recomendaciones?: Recomendacion[] | null;
   /** Abre la aprobación con los ids del plan (cuarentena); reutiliza el diálogo. */
   onEjecutarPlan?: (ids: string[]) => void;
 }
 
-export function AnalisisAgente({ renderAprobacion, onEjecutarPlan }: Props) {
-  const [harnesses, setHarnesses] = useState<Harness[]>([]);
-  const [elegido, setElegido] = useState("");
-  const [estado, setEstado] = useState<Estado>({ fase: "libre" });
-  const abortar = useRef<AbortController | null>(null);
-  const jobId = useRef<string | null>(null);
+function TarjetaPropuesta({
+  propuesta: p,
+  sistema,
+  recomendaciones,
+  onEjecutarPlan,
+}: {
+  propuesta: PropuestaAgente;
+  sistema: RecomendacionSistema[];
+  recomendaciones: Recomendacion[];
+  onEjecutarPlan?: (ids: string[]) => void;
+}) {
+  const archivo = recomendaciones.find((r) => r.id === p.recomendacion_id);
+  const rendimiento = sistema.find((r) => r.id === p.recomendacion_id);
+  const proceso = rendimiento?.proceso;
+  const secciones: Seccion[] = [
+    { etiqueta: t.por_que, texto: p.justificacion },
+  ];
+  if (archivo)
+    secciones.push({
+      etiqueta: textos.recomendaciones.ruta,
+      texto: archivo.ruta,
+    });
 
-  /** Corta el polling y cancela en el servidor el job pendiente, si hay. */
-  function soltarJob() {
-    abortar.current?.abort();
-    if (jobId.current) void cancelarAnalisis(jobId.current);
-    jobId.current = null;
+  // Lo único propio de disco: qué botón de acción lleva cada propuesta.
+  let acciones: ReactNode = (
+    <p className="text-[#6B6B80] text-[15px]">{t.solo_lectura}</p>
+  );
+  if (p.accion === "mover_a_cuarentena") {
+    // El servidor valida el plan al abrir la aprobación; aquí solo se solicita.
+    acciones = onEjecutarPlan && (
+      <Button
+        className={BOTON_PRIMARIO}
+        onClick={() => onEjecutarPlan([p.recomendacion_id])}
+      >
+        {textos.recomendaciones.mover_a_cuarentena}
+      </Button>
+    );
+  } else if (p.accion === "renice" && rendimiento) {
+    acciones = (
+      <AccionRenice id={p.recomendacion_id} etiqueta={t.aprobar_renice} />
+    );
   }
 
-  useEffect(() => {
-    obtenerHarnesses()
-      .then((hs) => {
-        const disponibles = hs.filter((h) => h.disponible);
-        setHarnesses(disponibles);
-        // El primero queda elegido: el botón nunca arranca apagado. El consentimiento sigue siendo obligatorio.
-        setElegido(disponibles[0]?.nombre ?? "");
-      })
-      .catch(() => setHarnesses([]));
-  }, []);
+  return (
+    <TarjetaAnalisis
+      titulo={`${p.orden}. ${textos.recomendaciones.sistema.acciones[p.accion]}`}
+      subtitulo={
+        archivo
+          ? formatoBytes(archivo.tamano_bytes)
+          : proceso
+            ? `${proceso.nombre} · PID ${proceso.pid}`
+            : undefined
+      }
+      riesgo={(archivo ?? rendimiento)?.riesgo}
+      secciones={secciones}
+      acciones={acciones}
+    />
+  );
+}
 
-  // Al desmontar se corta el polling (fetch y timer) y se cancela el job.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: soltarJob solo usa refs
-  useEffect(() => soltarJob, []);
-
-  async function ejecutar(harness: string) {
-    soltarJob();
-    const control = new AbortController();
-    abortar.current = control;
-    setEstado({ fase: "analizando" });
-    try {
-      const propuestas = await analizarConHarness(
-        harness,
-        control.signal,
-        (id) => {
-          jobId.current = id;
-        },
-      );
-      if (control.signal.aborted) return;
-      jobId.current = null;
-      setEstado(
-        propuestas ? { fase: "listo", propuestas } : { fase: "cancelado" },
-      );
-    } catch (e) {
-      if (control.signal.aborted) return;
-      jobId.current = null;
-      setEstado({
-        fase: "error",
-        mensaje: e instanceof ErrorAgente ? e.detalle : mensajeDeError(e),
-      });
-    }
-  }
-
-  function pedirAnalisis() {
-    if (!elegido) return;
-    if (yaAceptado(elegido)) void ejecutar(elegido);
-    else setEstado({ fase: "consentir" });
-  }
-
-  function aceptar() {
-    sessionStorage.setItem(clave(elegido), "1");
-    void ejecutar(elegido);
-  }
+/** Análisis con asistente de disco: mismas cabecera, lista y tarjetas que memoria y CPU. */
+export function AnalisisAgente({
+  sistema,
+  recomendaciones,
+  onEjecutarPlan,
+}: Props) {
+  const control = useAnalisis<PropuestaAgente[]>({
+    clave: "disco",
+    ejecutar: analizarConHarness,
+    cancelar: cancelarAnalisis,
+  });
+  const { estado } = control;
+  const propuestas = estado.fase === "listo" ? estado.resultado : [];
 
   // Plan: los archivos que el agente propone mover a cuarentena (ids de disco).
-  const planIds =
-    estado.fase === "listo"
-      ? estado.propuestas
-          .filter((p) => p.accion === "mover_a_cuarentena")
-          .map((p) => p.recomendacion_id)
-      : [];
+  const planIds = propuestas
+    .filter((p) => p.accion === "mover_a_cuarentena")
+    .map((p) => p.recomendacion_id);
 
   return (
     <section aria-label={t.titulo} className="space-y-5">
-      <header className="flex items-center justify-between gap-3">
-        <h3 className="font-semibold text-[#1F1F2E] text-[17px] tracking-[-0.01em]">
-          {t.titulo}
-        </h3>
-      </header>
-      {harnesses.length === 0 ? (
-        <p className="text-[#6B6B80] text-sm">{t.sin_disponibles}</p>
-      ) : (
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="text-[#6B6B80] text-sm">{t.harness}</span>
-          <Pastillas
-            etiqueta={t.harness}
-            opciones={harnesses.map((h) => ({
-              valor: h.nombre,
-              texto: h.nombre,
-            }))}
-            valor={elegido}
-            onElegir={(nombre) => {
-              // Cambiar de asistente descarta el análisis en curso.
-              soltarJob();
-              setElegido(nombre);
-              setEstado({ fase: "libre" });
-            }}
-          />
-          <BotonAnalizar
-            analizando={estado.fase === "analizando"}
-            disabled={!elegido}
-            onClick={pedirAnalisis}
-          />
-        </div>
-      )}
+      <CabeceraAnalisis control={control} ayudaError={t.error_fallback} />
 
-      {estado.fase === "consentir" && (
-        <div
-          role="alertdialog"
-          aria-label={t.consentimiento_titulo}
-          className="space-y-3 rounded-2xl bg-[#F4F3F8] p-4 text-[#1F1F2E] text-sm"
-        >
-          <p className="font-semibold">{t.consentimiento_titulo}</p>
-          <p>{`${t.consentimiento_aviso} ${elegido}.`}</p>
-          <div className="flex justify-end gap-2">
-            <Button className={BOTON_PRIMARIO} onClick={aceptar}>
-              {t.aceptar}
-            </Button>
-            <Button
-              className={BOTON_SECUNDARIO}
-              onClick={() => setEstado({ fase: "libre" })}
-            >
-              {t.cancelar}
-            </Button>
-          </div>
-        </div>
+      {(estado.fase === "libre" || estado.fase === "cancelado") && (
+        <EstadoPanel tipo="vacio" mensaje={t.sin_analisis_disco} />
       )}
-
-      <p role="status" className="text-[#6B6B80] text-sm">
-        {estado.fase === "listo" && t.listo}
-        {estado.fase === "cancelado" && t.cancelado}
-        {estado.fase === "error" &&
-          `${t.error}: ${estado.mensaje}. ${t.error_fallback}`}
-      </p>
 
       {estado.fase === "listo" && (
-        <div className="space-y-3">
-          <h4 className="font-semibold text-[#1F1F2E] text-[17px] tracking-[-0.01em]">
-            {t.propuestas}
-          </h4>
-          {planIds.length > 0 && onEjecutarPlan && (
-            <Button
-              className={BOTON_PRIMARIO}
-              onClick={() => onEjecutarPlan(planIds)}
-            >
-              {`${t.ejecutar_plan} (${planIds.length})`}
-            </Button>
-          )}
-          {estado.propuestas.length === 0 ? (
-            <p className="text-[#6B6B80] text-sm">{t.sin_propuestas}</p>
-          ) : (
-            <ol className="grid gap-4 md:grid-cols-2">
-              {estado.propuestas.map((p) => (
-                <li
-                  key={`${p.orden}-${p.recomendacion_id}`}
-                  className="space-y-2 rounded-[22px] bg-white/70 p-5 text-sm ring-1 ring-white/80 shadow-[0_6px_20px_rgb(15_15_40/0.05)]"
-                >
-                  <h4 className="font-semibold text-[#1F1F2E] text-[17px] tracking-[-0.01em]">{`${p.orden}. ${textos.recomendaciones.sistema.acciones[p.accion]}`}</h4>
-                  <p className="text-[#6B6B80] text-[15px]">
-                    {p.justificacion}
-                  </p>
-                  {p.accion === "mover_a_cuarentena"
-                    ? null
-                    : (renderAprobacion(p) ?? (
-                        <p className="text-[#6B6B80] text-[15px]">
-                          {t.solo_lectura}
-                        </p>
-                      ))}
-                </li>
-              ))}
-            </ol>
-          )}
-        </div>
+        <ListaAnalisis
+          total={propuestas.length}
+          accionesLista={
+            planIds.length > 1 &&
+            onEjecutarPlan && (
+              <Button
+                className={BOTON_PRIMARIO}
+                onClick={() => onEjecutarPlan(planIds)}
+              >
+                {`${t.ejecutar_plan} (${planIds.length})`}
+              </Button>
+            )
+          }
+        >
+          {propuestas.map((p) => (
+            <TarjetaPropuesta
+              key={`${p.orden}-${p.recomendacion_id}`}
+              propuesta={p}
+              sistema={sistema ?? []}
+              recomendaciones={recomendaciones ?? []}
+              onEjecutarPlan={onEjecutarPlan}
+            />
+          ))}
+        </ListaAnalisis>
       )}
     </section>
   );
