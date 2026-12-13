@@ -9,6 +9,13 @@ import {
   RestoreSalida,
   VaciarSalida,
 } from "../contrato/api_v1";
+import {
+  type AnalisisLiberacionV1,
+  AuditoriaSalida,
+  CerrarSalida,
+  JobLiberacionSalida,
+  ReniceLiberacionSalida,
+} from "../contrato/liberacion_v1";
 import { ReportV1 } from "../contrato/report_v1";
 import { textos } from "../textos/es";
 
@@ -256,6 +263,74 @@ export async function cancelarAnalisis(id: string): Promise<void> {
   } catch {
     // mejor esfuerzo
   }
+}
+
+/**
+ * Análisis de liberación de un recurso (cpu o ram) con el harness elegido.
+ * Solo tras consentimiento. Devuelve null si el job fue cancelado.
+ */
+export async function analizarLiberacion(
+  recurso: "cpu" | "ram",
+  harness: string,
+  signal: AbortSignal,
+  alCrear?: (id: string) => void,
+): Promise<{ id: string; analisis: AnalisisLiberacionV1 } | null> {
+  const creado = (await pedir(
+    "/api/v1/liberacion/analisis",
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ consentimiento: true, harness, recurso }),
+    },
+    signal,
+  )) as { id?: unknown } | null;
+  if (typeof creado?.id !== "string") throw new ErrorContrato();
+  alCrear?.(creado.id);
+  for (;;) {
+    await esperar(INTERVALO_ANALISIS_MS, signal);
+    const cuerpo = await pedir(
+      `/api/v1/liberacion/analisis/${encodeURIComponent(creado.id)}`,
+      {},
+      signal,
+    );
+    const job = JobLiberacionSalida.safeParse(cuerpo);
+    if (!job.success) throw new ErrorContrato();
+    const j = job.data;
+    if (j.estado === "pendiente") continue;
+    if (j.estado === "cancelado") return null;
+    if (j.estado === "error")
+      throw new ErrorAgente(j.detalle ?? textos.errores.desconocido);
+    if (!j.analisis) throw new ErrorContrato();
+    return { id: creado.id, analisis: j.analisis };
+  }
+}
+
+/** Cierra un proceso validado por el análisis indicado; exige confirmación de la persona. */
+export function cerrarProceso(idAnalisis: string, pid: number) {
+  return solicitar("/api/v1/liberacion/cerrar", CerrarSalida, {
+    method: "POST",
+    body: JSON.stringify({
+      confirmacion: true,
+      id_analisis: idAnalisis,
+      pid,
+    }),
+  });
+}
+
+/** Baja la prioridad (nice) de un proceso validado por el análisis; no lo cierra. */
+export function reniceLiberacion(idAnalisis: string, pid: number) {
+  return solicitar("/api/v1/liberacion/renice", ReniceLiberacionSalida, {
+    method: "POST",
+    body: JSON.stringify({
+      id_analisis: idAnalisis,
+      pid,
+      confirmacion: true,
+    }),
+  });
+}
+
+export function obtenerAuditoria() {
+  return solicitar("/api/v1/liberacion/auditoria", AuditoriaSalida);
 }
 
 export function restaurar(id: string) {

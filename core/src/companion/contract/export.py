@@ -30,6 +30,16 @@ from companion.contract.api_v1 import (
     VaciarEntrada,
     VaciarSalida,
 )
+from companion.contract.liberacion_v1 import (
+    AnalisisLiberacionEntrada,
+    AnalisisLiberacionV1,
+    AuditoriaSalida,
+    CerrarEntrada,
+    CerrarSalida,
+    JobLiberacionSalida,
+    ReniceLiberacionEntrada,
+    ReniceLiberacionSalida,
+)
 from companion.contract.report_v1 import ReportV1
 
 RAIZ_REPO = Path(__file__).resolve().parents[4]
@@ -75,6 +85,26 @@ def esquema_api_v1() -> dict[str, Any]:
     return esquema
 
 
+def esquema_liberacion_v1() -> dict[str, Any]:
+    _, esquema = models_json_schema(
+        [
+            (modelo, "validation")
+            for modelo in (
+                AnalisisLiberacionV1,
+                AnalisisLiberacionEntrada,
+                JobLiberacionSalida,
+                CerrarEntrada,
+                CerrarSalida,
+                ReniceLiberacionEntrada,
+                ReniceLiberacionSalida,
+                AuditoriaSalida,
+            )
+        ],
+        by_alias=True,
+    )
+    return esquema
+
+
 def exportar(directorio: Path) -> None:
     directorio.mkdir(parents=True, exist_ok=True)
     (directorio / "report_v1.schema.json").write_text(
@@ -85,6 +115,9 @@ def exportar(directorio: Path) -> None:
     )
     (directorio / "api_v1.schema.json").write_text(
         _serializar(esquema_api_v1()), encoding="utf-8"
+    )
+    (directorio / "liberacion_v1.schema.json").write_text(
+        _serializar(esquema_liberacion_v1()), encoding="utf-8"
     )
 
 

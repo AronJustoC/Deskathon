@@ -20,6 +20,7 @@ import { textos } from "@/textos/es";
 import { Cuarentena } from "@/zonas/Cuarentena";
 import { Dashboard } from "@/zonas/Dashboard";
 import { DialogoAprobacion } from "@/zonas/DialogoAprobacion";
+import { LiberacionProcesos } from "@/zonas/LiberacionProcesos";
 import { Recomendaciones } from "@/zonas/Recomendaciones";
 
 const TARJETA_ZONA =
@@ -27,9 +28,24 @@ const TARJETA_ZONA =
 
 // Textos de la navegación y zonas: viven aquí porque son propios de la estructura.
 const etZonas = {
-  liberar_desc: "Recomendaciones para mover archivos a cuarentena.",
   cuarentena_desc: "Archivos movidos que puedes restaurar.",
 } as const;
+
+// Cabecera de la sección de acciones: cambia con el recurso elegido.
+const LIBERAR_POR_RECURSO: Record<Recurso, { titulo: string; desc: string }> = {
+  disco: {
+    titulo: textos.nav.liberar,
+    desc: "Recomendaciones para mover archivos a cuarentena.",
+  },
+  ram: {
+    titulo: "Liberar memoria",
+    desc: "Procesos que más memoria usan. Ajusta su prioridad; nunca se cierran.",
+  },
+  cpu: {
+    titulo: "Reducir carga",
+    desc: "Procesos que más CPU usan. Ajusta su prioridad; nunca se cierran.",
+  },
+};
 
 const ENLACES = [
   { id: "estado", texto: textos.nav.estado, icono: Pulse },
@@ -245,17 +261,21 @@ export default function App() {
               <ZonaCabecera
                 id="zona-liberar"
                 icono={Sparkle}
-                titulo={textos.nav.liberar}
-                descripcion={etZonas.liberar_desc}
+                titulo={LIBERAR_POR_RECURSO[recurso].titulo}
+                descripcion={LIBERAR_POR_RECURSO[recurso].desc}
               />
               <div className={TARJETA_ZONA}>
-                <Recomendaciones
-                  recurso={recurso}
-                  recomendaciones={informe.recomendaciones ?? []}
-                  sistema={informe.recomendaciones_sistema}
-                  noDisponible={informe.no_disponible}
-                  onMover={abrirAprobacion}
-                />
+                {recurso === "disco" ? (
+                  <Recomendaciones
+                    recurso={recurso}
+                    recomendaciones={informe.recomendaciones ?? []}
+                    sistema={informe.recomendaciones_sistema}
+                    noDisponible={informe.no_disponible}
+                    onMover={abrirAprobacion}
+                  />
+                ) : (
+                  <LiberacionProcesos key={recurso} recurso={recurso} />
+                )}
               </div>
             </section>
 

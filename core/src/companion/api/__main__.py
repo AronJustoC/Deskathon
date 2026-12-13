@@ -9,10 +9,16 @@ from pathlib import Path
 import uvicorn
 from fastapi import FastAPI
 
+from companion.adapters.auditoria_jsonl import (
+    AuditoriaJsonl,
+    ruta_auditoria_por_defecto,
+)
+from companion.adapters.cierre_psutil import PsutilCierre
 from companion.adapters.cuarentena_fs import (
     FsQuarantine,
     raiz_cuarentena_por_defecto,
 )
+from companion.adapters.dependientes_psutil import PsutilDependientes
 from companion.adapters.fs_escaner import FsDirectoryScanner, FsPathResolver
 from companion.adapters.inspector_psutil import PsutilInspector
 from companion.adapters.machine_id_archivo import cargar_o_crear
@@ -50,6 +56,9 @@ def crear_app_local() -> FastAPI:
         dir_ui=_dir_ui(),
         prioridad=PsutilPrioridad(),
         registro=REGISTRO,
+        dependientes=PsutilDependientes(),
+        cierre=PsutilCierre(),
+        auditoria=AuditoriaJsonl(ruta_auditoria_por_defecto(home)),
         hosts_permitidos=frozenset({"127.0.0.1", "localhost"}),
         origenes_permitidos=_origenes(),
     )

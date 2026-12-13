@@ -123,15 +123,20 @@ class AdaptadorTexto:
         """(argv, stdin). Por defecto el prompt viaja por stdin."""
         return list(self.args), prompt
 
+    def consultar(self, prompt: str, cancelar: threading.Event | None = None) -> str:
+        """Texto de la respuesta a un prompt libre; lanza ErrorAgente si falla."""
+        args, entrada = self._comando(prompt)
+        salida = self._ejecutor(args, entrada, self._timeout_s, cancelar)
+        return _ANSI.sub("", salida)
+
     def analizar(
         self, snapshot: ReportV1, cancelar: threading.Event | None = None
     ) -> RespuestaAgente:
-        args, entrada = self._comando(construir_prompt(snapshot))
         try:
-            salida = self._ejecutor(args, entrada, self._timeout_s, cancelar)
+            salida = self.consultar(construir_prompt(snapshot), cancelar)
         except ErrorAgente as e:
             return RespuestaAgente(propuestas=[], error=str(e))
-        return validar_salida(_ANSI.sub("", salida), snapshot, self.harness)
+        return validar_salida(salida, snapshot, self.harness)
 
 
 class AdaptadorClaude:
@@ -145,14 +150,16 @@ class AdaptadorClaude:
         self._ejecutor = ejecutor
         self._timeout_s = timeout_s
 
+    def consultar(self, prompt: str, cancelar: threading.Event | None = None) -> str:
+        """Texto de la respuesta a un prompt libre; lanza ErrorAgente si falla."""
+        salida = self._ejecutor(list(self.args), prompt, self._timeout_s, cancelar)
+        return _texto_final(salida)
+
     def analizar(
         self, snapshot: ReportV1, cancelar: threading.Event | None = None
     ) -> RespuestaAgente:
         try:
-            salida = self._ejecutor(
-                list(self.args), construir_prompt(snapshot), self._timeout_s, cancelar
-            )
-            texto = _texto_final(salida)
+            texto = self.consultar(construir_prompt(snapshot), cancelar)
         except ErrorAgente as e:
             return RespuestaAgente(propuestas=[], error=str(e))
         return validar_salida(texto, snapshot, self.harness)

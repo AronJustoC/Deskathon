@@ -6,13 +6,14 @@ import asyncio
 import platform
 import shutil
 import threading
+import time
 from collections.abc import AsyncIterator, Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Annotated
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, Query, Request
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -22,6 +23,7 @@ from pydantic import BaseModel
 
 from companion.application.analisis_jobs import AlmacenJobs
 from companion.application.analizar_sistema import AnalizarSistema, analizar_en_vivo
+from companion.application.cerrar_proceso import CerrarProceso
 from companion.application.cuarentena import (
     EliminarElemento,
     ListarCuarentena,
@@ -30,22 +32,29 @@ from companion.application.cuarentena import (
 )
 from companion.application.errores import ErrorAplicacion
 from companion.application.harnesses import Fabrica, detectar
+from companion.application.liberacion_analisis import (
+    analizar_liberacion,
+    candidatos_top,
+)
 from companion.application.planificar import (
     AplicarPlan,
     ConstruirPlan,
     PlanGuardado,
 )
 from companion.application.ports import (
+    AuditPort,
     Candidato,
+    DependentsPort,
     DirectoryScannerPort,
     OcupacionDiscoPort,
     PathResolverPort,
+    ProcessCloserPort,
     ProcessInspectorPort,
     ProcessPriorityPort,
     QuarantinePort,
     SensorPort,
 )
-from companion.application.renice import ReniceProceso
+from companion.application.renice import ReniceLiberacion, ReniceProceso
 from companion.contract.analisis_v1 import AnalisisV1
 from companion.contract.api_v1 import (
     ApplyEntrada,
@@ -65,6 +74,16 @@ from companion.contract.api_v1 import (
     RestoreSalida,
     VaciarEntrada,
     VaciarSalida,
+)
+from companion.contract.liberacion_v1 import (
+    AnalisisLiberacionEntrada,
+    AnalisisLiberacionV1,
+    AuditoriaSalida,
+    CerrarEntrada,
+    CerrarSalida,
+    JobLiberacionSalida,
+    ReniceLiberacionEntrada,
+    ReniceLiberacionSalida,
 )
 from companion.contract.report_v1 import RecomendacionSistema, ReportV1, So
 
@@ -86,7 +105,12 @@ _CAMPO_CONFIRMACION = {
     "/api/v1/apply": "confirmar",
     "/api/v1/renice": "confirmacion",
     "/api/v1/quarantine": "confirmar",
+    "/api/v1/liberacion/cerrar": "confirmacion",
+    "/api/v1/liberacion/renice": "confirmacion",
 }
+# Cuánto sirve un análisis de liberación para cerrar un proceso.
+# ponytail: constante; ADR 0014 deja abierta la reutilización de análisis.
+VIGENCIA_ANALISIS_S = 600.0
 
 
 def _so_actual() -> So:
@@ -131,6 +155,10 @@ def crear_app(
     prioridad: ProcessPriorityPort | None = None,
     registro: Mapping[str, Fabrica] | None = None,
     which: Callable[[str], str | None] = shutil.which,
+    dependientes: DependentsPort | None = None,
+    cierre: ProcessCloserPort | None = None,
+    auditoria: AuditPort | None = None,
+    reloj: Callable[[], float] = time.monotonic,
     almacen_jobs: AlmacenJobs | None = None,
     hosts_permitidos: frozenset[str] = frozenset({"127.0.0.1", "localhost"}),
     origenes_permitidos: frozenset[str] = frozenset(
@@ -140,6 +168,9 @@ def crear_app(
     app = FastAPI(title="Penguin Ops")
     registro = registro or {}
     almacen_jobs = almacen_jobs or AlmacenJobs()
+    almacen_liberacion = AlmacenJobs()
+    # id del job -> (análisis listo, instante en que terminó); base de "análisis vigente".
+    vigentes_liberacion: dict[str, tuple[AnalisisLiberacionV1, float]] = {}
     ultimas_recomendaciones: dict[str, Candidato] = {}
     ultimas_sistema: dict[str, RecomendacionSistema] = {}
     planes_vigentes: dict[str, PlanGuardado] = {}
@@ -290,7 +321,7 @@ def crear_app(
                 "Servicio de prioridad no configurado",
                 501,
             )
-        return ReniceProceso(ultimas_sistema, prioridad).ejecutar(
+        return ReniceProceso(ultimas_sistema, prioridad, auditoria).ejecutar(
             entrada.id_recomendacion
         )
 
@@ -381,6 +412,155 @@ def crear_app(
         return JobSalida(
             id=job.id, estado=job.estado, analisis=job.analisis, detalle=job.detalle
         )
+
+    def _correr_liberacion(
+        id_job: str,
+        fabrica: Fabrica,
+        entrada: AnalisisLiberacionEntrada,
+        candidatos: list,
+        dependientes: DependentsPort,
+    ) -> None:
+        try:
+            agente = fabrica()
+            if not hasattr(agente, "consultar"):
+                almacen_liberacion.terminar(
+                    id_job, "error", detalle=f"{entrada.harness}: sin consulta libre"
+                )
+                return
+            respuesta = analizar_liberacion(
+                agente,  # type: ignore[arg-type]
+                candidatos,
+                entrada.recurso,
+                entrada.harness,
+                dependientes,
+                almacen_liberacion.evento_cancelacion(id_job),
+            )
+            if respuesta.analisis is None:
+                almacen_liberacion.terminar(id_job, "error", detalle=respuesta.error)
+                return
+            almacen_liberacion.terminar(id_job, "listo", analisis=respuesta.analisis)
+            job = almacen_liberacion.obtener(id_job)
+            if job is not None and job.estado == "listo":  # no si lo cancelaron
+                ahora = reloj()
+                for i in [
+                    i
+                    for i, (_, t) in vigentes_liberacion.items()
+                    if ahora - t > VIGENCIA_ANALISIS_S
+                ]:
+                    vigentes_liberacion.pop(i, None)
+                vigentes_liberacion[id_job] = (respuesta.analisis, ahora)
+        except Exception as e:  # noqa: BLE001 - un fallo del hilo no debe tumbar el servidor
+            almacen_liberacion.terminar(
+                id_job, "error", detalle=str(e) or type(e).__name__
+            )
+
+    @app.post("/api/v1/liberacion/analisis", status_code=202, response_model=JobCreado)
+    def liberacion_analisis(entrada: AnalisisLiberacionEntrada) -> JobCreado:
+        if entrada.consentimiento is not True:
+            raise ApiError(
+                CodigoError.ACCION_NO_CONFIRMADA,
+                "Debes dar consentimiento con consentimiento=true",
+                400,
+            )
+        if dependientes is None:
+            raise ApiError(
+                CodigoError.NO_IMPLEMENTADO,
+                "Servicio de liberación no configurado",
+                501,
+            )
+        fabrica = registro.get(entrada.harness)
+        if fabrica is None:
+            raise ApiError(
+                CodigoError.ELEMENTO_NO_ENCONTRADO,
+                f"Harness desconocido: {entrada.harness}",
+                404,
+            )
+        # ponytail: lee todos los procesos para ordenar por CPU; cachear si pesa
+        candidatos = candidatos_top(sensor.procesos_top(1_000_000).top, entrada.recurso)
+        id_job = almacen_liberacion.crear()
+        if id_job is None:
+            raise ApiError(
+                CodigoError.LIMITE_ALCANZADO,
+                "Ya hay análisis en curso; espera o cancela uno",
+                429,
+            )
+        threading.Thread(
+            target=_correr_liberacion,
+            args=(id_job, fabrica, entrada, candidatos, dependientes),
+            daemon=True,
+        ).start()
+        return JobCreado(id=id_job, estado="pendiente")
+
+    @app.get(
+        "/api/v1/liberacion/analisis/{id_job}",
+        response_model=JobLiberacionSalida,
+        response_model_by_alias=True,
+    )
+    def liberacion_analisis_estado(id_job: str) -> JobLiberacionSalida:
+        job = almacen_liberacion.obtener(id_job)
+        if job is None:
+            raise ApiError(
+                CodigoError.ELEMENTO_NO_ENCONTRADO,
+                f"Análisis desconocido: {id_job}",
+                404,
+            )
+        return JobLiberacionSalida(
+            id=job.id,
+            estado=job.estado,
+            analisis=job.analisis
+            if isinstance(job.analisis, AnalisisLiberacionV1)
+            else None,
+            detalle=job.detalle,
+        )
+
+    def _proceso_vigente(id_analisis: str, pid: int):
+        """(recurso, proceso) del análisis vigente; 409 si ya no vale."""
+        vigente = vigentes_liberacion.get(id_analisis)
+        proceso = None
+        if vigente is not None and reloj() - vigente[1] <= VIGENCIA_ANALISIS_S:
+            proceso = next((p for p in vigente[0].procesos if p.pid == pid), None)
+        if vigente is None or proceso is None:
+            # 409 con el código existente: la información en que se basa ya no es válida.
+            raise ApiError(
+                CodigoError.PROCESO_CAMBIADO,
+                "No hay un análisis vigente de ese proceso; analiza de nuevo",
+                409,
+            )
+        return vigente[0].recurso, proceso
+
+    @app.post("/api/v1/liberacion/cerrar", response_model=CerrarSalida)
+    def liberacion_cerrar(entrada: CerrarEntrada) -> CerrarSalida:
+        if cierre is None:
+            raise ApiError(
+                CodigoError.NO_IMPLEMENTADO,
+                "Servicio de cierre no configurado",
+                501,
+            )
+        recurso, proceso = _proceso_vigente(entrada.id_analisis, entrada.pid)
+        return CerrarProceso(cierre, auditoria).ejecutar(recurso, proceso)
+
+    @app.post("/api/v1/liberacion/renice", response_model=ReniceLiberacionSalida)
+    def liberacion_renice(entrada: ReniceLiberacionEntrada) -> ReniceLiberacionSalida:
+        if prioridad is None:
+            raise ApiError(
+                CodigoError.NO_IMPLEMENTADO,
+                "Servicio de prioridad no configurado",
+                501,
+            )
+        recurso, proceso = _proceso_vigente(entrada.id_analisis, entrada.pid)
+        return ReniceLiberacion(prioridad, auditoria).ejecutar(recurso, proceso)
+
+    @app.get("/api/v1/liberacion/auditoria", response_model=AuditoriaSalida)
+    def liberacion_auditoria(
+        limite: Annotated[int, Query(ge=1, le=200)] = 50,
+    ) -> AuditoriaSalida:
+        if auditoria is None:
+            raise ApiError(
+                CodigoError.NO_IMPLEMENTADO,
+                "Servicio de auditoría no configurado",
+                501,
+            )
+        return AuditoriaSalida(entradas=auditoria.ultimas(limite))
 
     @app.get("/api/v1/quarantine", response_model=QuarantineSalida)
     def quarantine() -> QuarantineSalida:
