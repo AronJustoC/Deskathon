@@ -26,9 +26,7 @@ test("ciclo completo de MVP: analizar, mover a cuarentena y restaurar", async ({
 
   // El análisis y la liberación viven en /liberar. Disco es el recurso por defecto
   // (sesión nueva), y sus reglas fijas se muestran sin pasar por el asistente de IA.
-  await page
-    .getByRole("link", { name: textos.nav.liberar })
-    .click();
+  await page.getByRole("link", { name: textos.nav.liberar }).click();
   await expect(page).toHaveURL(/\/liberar$/);
   await expect(
     page.getByRole("heading", { name: textos.recomendaciones.titulo }),
